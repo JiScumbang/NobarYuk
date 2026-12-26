@@ -1,247 +1,221 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="midnight">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NobarYuk</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#050507" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23FF5D22'/%3E%3Cpath d='M14 11l12 7-12 7V11z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="themes.css" />
   <style>
     body {
-      background: #060609;
-      overflow: hidden;
+      background-color: #FAF6F0;
+      color: #141414;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 20, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.055) 1px, transparent 1px);
+      background-size: 44px 44px;
     }
-
-    @keyframes spinSpotlight {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    .folder-card {
+      border-radius: 18px;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .spotlight-layer {
-      background: conic-gradient(
-        from 0deg at 50% 50%,
-        transparent 0deg,
-        var(--accent-soft) 28deg,
-        transparent 62deg,
-        transparent 180deg,
-        rgba(255, 255, 255, 0.08) 205deg,
-        transparent 240deg
-      );
-      filter: blur(42px);
-      animation: spinSpotlight 14s linear infinite;
+    .folder-card:active {
+      transform: scale(0.96);
     }
-
-    .tv-perspective {
-      perspective: 1100px;
-    }
-
-    .retro-tv {
-      background: linear-gradient(155deg, #f4f4f5 0%, #a1a1aa 32%, #52525b 72%, #d4d4d8 100%);
-      box-shadow:
-        inset 0 3px 6px rgba(255,255,255,0.85),
-        inset 0 -6px 12px rgba(0,0,0,0.6),
-        0 35px 70px -15px rgba(0,0,0,0.95),
-        0 0 60px -12px var(--accent-soft);
-      transform: rotateX(3deg);
-    }
-
-    .tv-bezel {
-      background: linear-gradient(145deg, #18181b, #09090b);
-      box-shadow:
-        inset 0 6px 18px rgba(0,0,0,0.95),
-        0 1px 0 rgba(255,255,255,0.45);
-    }
-
-    .crt-screen {
-      background: radial-gradient(circle at 50% 42%, #18181b 0%, #050507 82%);
-      box-shadow:
-        inset 0 0 40px rgba(0,0,0,0.95),
-        inset 0 0 12px rgba(255,255,255,0.08);
-    }
-
-    .crt-scanlines {
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0,0,0,0.28) 0px,
-        rgba(0,0,0,0.28) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-    }
-
-    @keyframes shimmerSweep {
-      0% { transform: translateX(-160%) skewX(-22deg); }
-      100% { transform: translateX(260%) skewX(-22deg); }
-    }
-    .crt-shimmer::after {
-      content: "";
+    .folder-tab {
       position: absolute;
-      inset: 0;
-      width: 42%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
-      animation: shimmerSweep 3.8s ease-in-out infinite;
-      pointer-events: none;
+      top: -11px;
+      left: 0;
+      width: 44%;
+      height: 16px;
+      border-radius: 10px 10px 0 0;
     }
-
-    @keyframes glitchText {
-      0%, 92%, 100% { text-shadow: 0 0 0 transparent; transform: translate(0); }
-      93% { text-shadow: -3px 0 #ff004c, 3px 0 #00e5ff; transform: translate(-2px, 1px); }
-      95% { text-shadow: 3px 0 #ff004c, -3px 0 #00e5ff; transform: translate(2px, -1px); }
-      97% { text-shadow: -2px 0 #ff004c, 2px 0 #00e5ff; transform: translate(0); }
-    }
-    .glitch-title {
-      animation: glitchText 3.4s infinite;
-    }
-
-    @keyframes staticFlicker {
-      0%, 94%, 100% { opacity: 0.04; }
-      95% { opacity: 0.22; }
-      97% { opacity: 0.08; }
-      98% { opacity: 0.18; }
-    }
-    .crt-static {
-      background-image: radial-gradient(rgba(255,255,255,0.5) 1px, transparent 0);
-      background-size: 3px 3px;
-      animation: staticFlicker 2.8s infinite;
-    }
-
-    .tv-dial {
-      background: radial-gradient(circle at 32% 30%, #71717a, #18181b 70%);
-      box-shadow:
-        inset 0 2px 4px rgba(255,255,255,0.35),
-        inset 0 -3px 6px rgba(0,0,0,0.9),
-        0 4px 10px rgba(0,0,0,0.7);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .tv-dial:active {
-      transform: scale(0.92) rotate(35deg);
+    .paper-peek {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center relative px-4 select-none">
+<body class="min-h-screen font-sans antialiased pb-28">
 
-  <div class="fixed inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-    <div class="spotlight-layer w-[160vmax] h-[160vmax]"></div>
-  </div>
-
-  <div class="tv-perspective relative z-10 w-full max-w-[420px] flex flex-col items-center">
-
-    <div class="relative w-full h-16 flex items-end justify-center pointer-events-none">
-      <div class="w-1 h-20 bg-gradient-to-t from-zinc-400 via-zinc-100 to-zinc-400 rounded-full origin-bottom -rotate-[34deg] translate-x-1 shadow-lg relative">
-        <span class="w-2.5 h-2.5 rounded-full bg-zinc-200 border border-zinc-500 absolute -top-1 -left-[3px]"></span>
+  <main class="w-full max-w-[430px] mx-auto px-5 pt-7">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h1 class="text-[clamp(2.5rem,11vw,3.4rem)] font-black tracking-[-0.04em] leading-[0.9]">Saved</h1>
+        <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">0 playlist tersimpan</p>
       </div>
-      <div class="w-1 h-20 bg-gradient-to-t from-zinc-400 via-zinc-100 to-zinc-400 rounded-full origin-bottom rotate-[34deg] -translate-x-1 shadow-lg relative">
-        <span class="w-2.5 h-2.5 rounded-full bg-zinc-200 border border-zinc-500 absolute -top-1 -left-[3px]"></span>
-      </div>
-      <div class="w-14 h-5 rounded-t-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 border border-zinc-300/60 absolute bottom-0 shadow-md"></div>
-    </div>
-
-    <div class="retro-tv w-full rounded-[34px] p-3 sm:p-4 border border-white/60 relative">
-      <div class="flex gap-2.5 sm:gap-3 items-stretch">
-
-        <div class="tv-bezel flex-1 rounded-[26px] p-2 sm:p-2.5">
-          <div class="crt-screen crt-shimmer rounded-[20px] aspect-[4/3] relative overflow-hidden flex flex-col items-center justify-center p-4 text-center">
-            <div class="crt-static fixed inset-0 pointer-events-none"></div>
-            <div class="crt-scanlines absolute inset-0 pointer-events-none"></div>
-
-            <div class="relative z-10 flex flex-col items-center w-full">
-              <div class="w-10 h-10 rounded-full bg-white/5 border border-white/15 flex items-center justify-center mb-2">
-                <svg class="w-5 h-5" style="color: var(--accent)" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z"/>
-                </svg>
-              </div>
-              <h1 class="glitch-title text-2xl sm:text-3xl font-black tracking-tight text-white">NobarYuk</h1>
-
-              <input id="nameInput" type="text" placeholder="Nama kamu..."
-                class="mt-3 w-[88%] px-3 py-1.5 text-xs text-center bg-black/55 border border-white/20 rounded-full text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/50 backdrop-blur-sm transition" />
-            </div>
-          </div>
-        </div>
-
-        <div class="w-[74px] sm:w-[86px] rounded-[20px] bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-900 border border-white/20 p-2 flex flex-col items-center justify-between shadow-inner">
-          <button onclick="goTo('host.html')" class="flex flex-col items-center gap-1 group">
-            <div class="tv-dial w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-zinc-400/70 flex items-center justify-center relative">
-              <span class="w-1 h-4 rounded-full absolute top-1.5" style="background: var(--accent)"></span>
-              <span class="w-3 h-3 rounded-full bg-zinc-400/40"></span>
-            </div>
-            <span class="text-[9px] font-black uppercase tracking-widest text-zinc-200 group-hover:text-white">Host</span>
-          </button>
-
-          <button onclick="goTo('join.html')" class="flex flex-col items-center gap-1 group">
-            <div class="tv-dial w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-zinc-400/70 flex items-center justify-center relative">
-              <span class="w-1 h-4 rounded-full bg-cyan-400 absolute top-1.5"></span>
-              <span class="w-3 h-3 rounded-full bg-zinc-400/40"></span>
-            </div>
-            <span class="text-[9px] font-black uppercase tracking-widest text-zinc-200 group-hover:text-white">Join</span>
-          </button>
-        </div>
-
-      </div>
-
-      <div class="mt-3 px-2 py-2 rounded-xl bg-gradient-to-b from-zinc-900/90 to-zinc-800/80 border border-white/15 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full shadow-lg" style="background: var(--accent)"></span>
-          <div class="flex flex-col gap-0.5 ml-1">
-            <span class="w-10 h-[2px] bg-zinc-500/70 rounded-full"></span>
-            <span class="w-10 h-[2px] bg-zinc-500/70 rounded-full"></span>
-            <span class="w-10 h-[2px] bg-zinc-500/70 rounded-full"></span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="cycleTheme()" aria-label="Tema"
-            class="px-2.5 py-1 rounded-md bg-zinc-700 hover:bg-zinc-600 border border-white/25 text-[9px] font-black uppercase tracking-wider text-white shadow active:scale-95 transition">
-            Tema
-          </button>
-          <button onclick="installApp()" aria-label="App"
-            class="px-2.5 py-1 rounded-md bg-zinc-700 hover:bg-zinc-600 border border-white/25 text-[9px] font-black uppercase tracking-wider text-white shadow active:scale-95 transition">
-            App
-          </button>
-        </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="resetAllPlaylists()" title="Reset semua playlist" aria-label="Reset semua playlist"
+          class="w-10 h-10 rounded-full bg-neutral-200/80 hover:bg-neutral-300 text-neutral-800 flex items-center justify-center transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button onclick="openAddModal()" aria-label="Tambah playlist"
+          class="w-10 h-10 rounded-full bg-[#141414] hover:bg-neutral-800 text-[#FAF6F0] flex items-center justify-center shadow-md transition active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </button>
       </div>
     </div>
 
-    <div class="w-[82%] flex justify-between -mt-1 pointer-events-none">
-      <div class="w-5 h-6 bg-gradient-to-b from-zinc-400 to-zinc-700 border border-zinc-300/60 rounded-b-md origin-top rotate-[18deg] shadow-xl"></div>
-      <div class="w-5 h-6 bg-gradient-to-b from-zinc-400 to-zinc-700 border border-zinc-300/60 rounded-b-md origin-top -rotate-[18deg] shadow-xl"></div>
+    <div class="mt-5">
+      <input id="nameInput" type="text" placeholder="Nama panggilan kamu..."
+        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl text-neutral-900 placeholder:text-neutral-400 shadow-sm focus:outline-none focus:border-[#FF5D22] transition" />
     </div>
 
+    <section id="folderGrid" class="grid grid-cols-2 gap-x-4 gap-y-7 mt-8"></section>
+  </main>
+
+  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-[360px] z-40 px-3 py-2 rounded-full bg-white/95 backdrop-blur-md border border-neutral-200/90 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16)] flex items-center justify-between">
+    <a href="index.html" class="w-11 h-11 rounded-full bg-[#141414] text-white flex items-center justify-center transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button onclick="goTo('join.html')" class="w-11 h-11 rounded-full text-neutral-500 hover:bg-neutral-100 flex items-center justify-center transition" aria-label="Join">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    </button>
+    <button onclick="goTo('host.html')" class="px-5 h-11 rounded-full bg-[#FF5D22] hover:bg-[#ea4c14] text-white text-xs font-extrabold tracking-wide flex items-center gap-1.5 shadow-md active:scale-95 transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <span>HOST</span>
+    </button>
+    <button onclick="installApp()" class="w-11 h-11 rounded-full text-neutral-500 hover:bg-neutral-100 flex items-center justify-center transition" aria-label="Pasang App">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+  </nav>
+
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-[390px] bg-[#FAF6F0] rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black tracking-tight">Draft Playlist Baru</h2>
+        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <input id="tapeTitleInput" type="text" placeholder="Judul film / playlist"
+        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#FF5D22]" />
+      <input id="ytUrlInput" type="text" placeholder="Link YouTube (https://youtu.be/...)"
+        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#FF5D22]" />
+      <button onclick="savePlaylist()" class="w-full py-3.5 rounded-2xl bg-[#141414] hover:bg-neutral-800 text-white text-sm font-bold active:scale-[0.98] transition">
+        Simpan ke Folder
+      </button>
+    </div>
   </div>
 
   <script>
-    const THEMES = ["midnight", "crt", "brutal"];
-    document.documentElement.setAttribute("data-theme", localStorage.getItem("nobar_theme") || "midnight");
+    const PALETTE = [
+      { bg: "#FFD426", tab: "#F5C400", ink: "#141414", badge: "Anime" },
+      { bg: "#3B82F6", tab: "#2563EB", ink: "#FFFFFF", badge: "Sci-Fi" },
+      { bg: "#FF9F1C", tab: "#F08C00", ink: "#141414", badge: "Comedy" },
+      { bg: "#C4B5FD", tab: "#A78BFA", ink: "#141414", badge: "Classic" },
+      { bg: "#FF6B6B", tab: "#FA5252", ink: "#FFFFFF", badge: "Action" },
+      { bg: "#34D399", tab: "#10B981", ink: "#141414", badge: "Indie" }
+    ];
+
     document.getElementById("nameInput").value = localStorage.getItem("nobar_name") || "";
 
-    function cycleTheme() {
-      const curr = document.documentElement.getAttribute("data-theme");
-      const next = THEMES[(THEMES.indexOf(curr) + 1) % THEMES.length];
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("nobar_theme", next);
+    function extractYouTubeId(url) {
+      const match = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+      return (match && match[2].length === 11) ? match[2] : (url.length === 11 ? url : null);
     }
 
-    function goTo(page) {
+    let playlist = JSON.parse(localStorage.getItem("nobar_playlist") || "[]");
+
+    function renderFolders() {
+      const grid = document.getElementById("folderGrid");
+      document.getElementById("folderCount").textContent = `${playlist.length} playlist tersimpan`;
+      grid.innerHTML = "";
+
+      if (!playlist.length) {
+        grid.innerHTML = `
+          <button onclick="openAddModal()" class="col-span-2 py-12 rounded-3xl border-2 border-dashed border-neutral-300 text-neutral-500 flex flex-col items-center justify-center gap-2 hover:border-[#FF5D22] hover:text-[#FF5D22] transition">
+            <span class="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </span>
+            <span class="text-xs font-bold">Buat draft playlist pertama</span>
+          </button>`;
+        return;
+      }
+
+      playlist.forEach((item, idx) => {
+        const theme = PALETTE[idx % PALETTE.length];
+        const card = document.createElement("div");
+        card.className = "folder-card pt-7 pb-3.5 px-3.5 cursor-pointer shadow-[0_10px_20px_-10px_rgba(0,0,0,0.18)]";
+        card.style.backgroundColor = theme.bg;
+        card.style.color = theme.ink;
+        card.onclick = () => playFromHome(idx);
+
+        card.innerHTML = `
+          <div class="folder-tab" style="background-color:${theme.tab}"></div>
+          <div class="absolute -top-4 right-3 flex items-center">
+            <div class="paper-peek w-11 h-12 rounded-lg bg-white -rotate-6 border border-black/5 overflow-hidden">
+              <img src="https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg" alt="" class="w-full h-full object-cover" />
+            </div>
+            <div class="paper-peek w-11 h-12 rounded-lg bg-white rotate-6 -ml-5 border border-black/5 flex items-center justify-center">
+              <svg class="w-4 h-4 text-neutral-800" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-1 mt-3">
+            <div class="min-w-0">
+              <p class="font-extrabold text-sm leading-tight truncate">${item.title}</p>
+              <p class="text-[11px] opacity-75 mt-0.5">${theme.badge}</p>
+            </div>
+            <button onclick="event.stopPropagation(); deletePlaylist(${idx})" class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center text-[10px] shrink-0">✕</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function playFromHome(idx) {
+      const name = document.getElementById("nameInput").value.trim();
+      if (name) localStorage.setItem("nobar_name", name);
+      localStorage.setItem("nobar_selected_idx", String(idx));
+      window.location.href = "host.html";
+    }
+
+    window.openAddModal = () => document.getElementById("addModal").classList.remove("hidden");
+    window.closeAddModal = () => document.getElementById("addModal").classList.add("hidden");
+
+    window.savePlaylist = () => {
+      const title = document.getElementById("tapeTitleInput").value.trim() || `Tape #${playlist.length + 1}`;
+      const id = extractYouTubeId(document.getElementById("ytUrlInput").value.trim());
+      if (!id) return alert("Link YouTube tidak valid.");
+      playlist.unshift({ title, videoId: id });
+      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
+      document.getElementById("tapeTitleInput").value = "";
+      document.getElementById("ytUrlInput").value = "";
+      closeAddModal();
+      renderFolders();
+    };
+
+    window.deletePlaylist = (idx) => {
+      playlist.splice(idx, 1);
+      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
+      renderFolders();
+    };
+
+    window.resetAllPlaylists = () => {
+      if (!playlist.length) return;
+      if (confirm("Hapus semua draft playlist?")) {
+        playlist = [];
+        localStorage.removeItem("nobar_playlist");
+        localStorage.removeItem("nobar_selected_idx");
+        renderFolders();
+      }
+    };
+
+    window.goTo = (page) => {
       const name = document.getElementById("nameInput").value.trim();
       if (name) localStorage.setItem("nobar_name", name);
       window.location.href = page;
-    }
+    };
+
+    renderFolders();
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-
-    async function installApp() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-      } else {
-        alert("Menu browser (⋮) → Tambahkan ke layar utama");
-      }
-    }
+    window.installApp = async () => {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else alert("Menu browser (⋮) → Tambahkan ke layar utama");
+    };
   </script>
 </body>
 </html>
