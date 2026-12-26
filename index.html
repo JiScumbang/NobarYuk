@@ -2,24 +2,57 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NobarYuk</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NobarYuk — Saved</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FAF6F0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23FF5D22'/%3E%3Cpath d='M14 11l12 7-12 7V11z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            ink: '#141414',
+            pop: '#FF5D22'
+          },
+          fontFamily: {
+            heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
   <style>
     body {
+      font-family: 'Inter', sans-serif;
       background-color: #FAF6F0;
       color: #141414;
       background-image:
-        linear-gradient(to right, rgba(20, 20, 20, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 20, 20, 0.055) 1px, transparent 1px);
-      background-size: 44px 44px;
+        linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      overflow-x: hidden;
     }
+
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
     .folder-card {
-      border-radius: 18px;
       position: relative;
+      border-radius: 20px;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .folder-card:active {
@@ -29,193 +62,593 @@
       position: absolute;
       top: -11px;
       left: 0;
-      width: 44%;
+      width: 46%;
       height: 16px;
       border-radius: 10px 10px 0 0;
     }
     .paper-peek {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .video-row.dragging {
+      opacity: 0.92;
+      transform: scale(1.02);
+      border-color: #FF5D22 !important;
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.22);
+      z-index: 20;
+    }
+    .drag-handle {
+      touch-action: none;
+      cursor: grab;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    #bottom-nav .bn-bar {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: 100%;
+      height: 70px;
+      padding: 0 8px 10px;
+      margin: 0 auto;
+      background: #141414;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(20, 20, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: width 0.5s cubic-bezier(0.34, 1.3, 0.64, 1),
+                  height 0.5s cubic-bezier(0.34, 1.3, 0.64, 1),
+                  padding 0.5s cubic-bezier(0.34, 1.3, 0.64, 1),
+                  border-radius 0.5s ease,
+                  box-shadow 0.5s ease;
+    }
+
+    .bn-shine {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .bn-shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
+      transform: skewX(-18deg);
+      animation: bnShine 3.2s ease-in-out infinite;
+    }
+    @keyframes bnShine {
+      0% { left: -60%; }
+      55%, 100% { left: 130%; }
+    }
+
+    #bottom-nav.is-mini .bn-bar {
+      width: 48px;
+      height: 10px;
+      padding: 0;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(20, 20, 20, 0.24);
+      cursor: pointer;
+    }
+    #bottom-nav.is-mini .bn-shine { display: none; }
+    #bottom-nav.is-mini .bn-item {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.5);
+    }
+
+    #bottom-nav .bn-item {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      color: #A3A3A3;
+      font: 600 11px Inter, system-ui, sans-serif;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.28s ease;
+    }
+
+    #bottom-nav .bn-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1),
+                  background-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  color 0.28s ease;
+    }
+    #bottom-nav .bn-icon svg { width: 20px; height: 20px; }
+    #bottom-nav .bn-label { line-height: 1; }
+
+    #bottom-nav .bn-item.is-active .bn-icon {
+      background: #FF5D22;
+      color: #FFFFFF;
+      transform: translateY(-20px);
+      box-shadow: 0 0 0 6px #141414;
+    }
+    #bottom-nav .bn-item.is-active .bn-label {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    #bottom-nav .bn-item:active .bn-icon { transform: translateY(1px); }
+    #bottom-nav .bn-item.is-active:active .bn-icon { transform: translateY(-19px); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bn-shine::after { animation: none; display: none; }
+      #bottom-nav .bn-bar, #bottom-nav .bn-item, #bottom-nav .bn-icon { transition: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased pb-28">
+<body class="min-h-screen antialiased pb-28">
 
   <main class="w-full max-w-[430px] mx-auto px-5 pt-7">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <h1 class="text-[clamp(2.5rem,11vw,3.4rem)] font-black tracking-[-0.04em] leading-[0.9]">Saved</h1>
-        <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">0 playlist tersimpan</p>
+        <h1 class="text-[clamp(2.4rem,10vw,3.1rem)] leading-[0.9] text-ink">Saved</h1>
+        <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">0 draft folder</p>
       </div>
       <div class="flex items-center gap-2 pt-1">
-        <button onclick="resetAllPlaylists()" title="Reset semua playlist" aria-label="Reset semua playlist"
-          class="w-10 h-10 rounded-full bg-neutral-200/80 hover:bg-neutral-300 text-neutral-800 flex items-center justify-center transition active:scale-95">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <button onclick="resetAllFolders()" title="Reset semua folder" aria-label="Reset semua folder"
+          class="w-10 h-10 rounded-full bg-white border border-neutral-200 hover:bg-neutral-100 text-ink flex items-center justify-center shadow-sm transition active:scale-95">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
         </button>
-        <button onclick="openAddModal()" aria-label="Tambah playlist"
-          class="w-10 h-10 rounded-full bg-[#141414] hover:bg-neutral-800 text-[#FAF6F0] flex items-center justify-center shadow-md transition active:scale-95">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <button onclick="openCreateFolderModal()" title="Buat folder baru" aria-label="Buat folder baru"
+          class="w-10 h-10 rounded-full bg-ink hover:bg-neutral-800 text-cream flex items-center justify-center shadow-md transition active:scale-95">
+          <i data-lucide="plus" class="w-5 h-5"></i>
         </button>
       </div>
     </div>
 
-    <div class="mt-5">
-      <input id="nameInput" type="text" placeholder="Nama panggilan kamu..."
-        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl text-neutral-900 placeholder:text-neutral-400 shadow-sm focus:outline-none focus:border-[#FF5D22] transition" />
+    <div class="mt-4 flex items-center gap-2 bg-white/80 border border-neutral-200/90 rounded-full px-3.5 py-2 shadow-sm">
+      <i data-lucide="user" class="w-4 h-4 text-neutral-400 shrink-0"></i>
+      <input id="nameInput" type="text" placeholder="Nama kamu..."
+        class="w-full text-sm bg-transparent text-ink placeholder:text-neutral-400 focus:outline-none font-medium" />
     </div>
 
     <section id="folderGrid" class="grid grid-cols-2 gap-x-4 gap-y-7 mt-8"></section>
   </main>
 
-  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-[360px] z-40 px-3 py-2 rounded-full bg-white/95 backdrop-blur-md border border-neutral-200/90 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16)] flex items-center justify-between">
-    <a href="index.html" class="w-11 h-11 rounded-full bg-[#141414] text-white flex items-center justify-center transition">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-    </a>
-    <button onclick="goTo('join.html')" class="w-11 h-11 rounded-full text-neutral-500 hover:bg-neutral-100 flex items-center justify-center transition" aria-label="Join">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-    </button>
-    <button onclick="goTo('host.html')" class="px-5 h-11 rounded-full bg-[#FF5D22] hover:bg-[#ea4c14] text-white text-xs font-extrabold tracking-wide flex items-center gap-1.5 shadow-md active:scale-95 transition">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      <span>HOST</span>
-    </button>
-    <button onclick="installApp()" class="w-11 h-11 rounded-full text-neutral-500 hover:bg-neutral-100 flex items-center justify-center transition" aria-label="Pasang App">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    </button>
+  <nav id="bottom-nav" aria-label="Navigasi Utama"
+    class="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[406px] z-40"
+    style="bottom: calc(12px + env(safe-area-inset-bottom, 0px));">
+    <div class="bn-bar">
+      <span class="bn-shine" aria-hidden="true"></span>
+      <a href="index.html" class="bn-item is-active" aria-label="Home">
+        <span class="bn-icon"><i data-lucide="home"></i></span>
+        <span class="bn-label">Home</span>
+      </a>
+      <button type="button" onclick="openCreateFolderModal()" class="bn-item" aria-label="Draft">
+        <span class="bn-icon"><i data-lucide="folder-plus"></i></span>
+        <span class="bn-label">Draft</span>
+      </button>
+      <button type="button" onclick="goTo('host.html')" class="bn-item" aria-label="Host">
+        <span class="bn-icon"><i data-lucide="play"></i></span>
+        <span class="bn-label">Host</span>
+      </button>
+      <button type="button" onclick="goTo('join.html')" class="bn-item" aria-label="Join">
+        <span class="bn-icon"><i data-lucide="log-in"></i></span>
+        <span class="bn-label">Join</span>
+      </button>
+      <button type="button" onclick="installApp()" class="bn-item" aria-label="App">
+        <span class="bn-icon"><i data-lucide="download"></i></span>
+        <span class="bn-label">App</span>
+      </button>
+    </div>
   </nav>
 
-  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-[390px] bg-[#FAF6F0] rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-3.5">
+  <div id="createFolderModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-[390px] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-black tracking-tight">Draft Playlist Baru</h2>
-        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center text-sm font-bold">✕</button>
+        <h2 class="text-lg font-heading text-ink">Buat Draft Folder</h2>
+        <button onclick="closeCreateFolderModal()" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
-      <input id="tapeTitleInput" type="text" placeholder="Judul film / playlist"
-        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#FF5D22]" />
-      <input id="ytUrlInput" type="text" placeholder="Link YouTube (https://youtu.be/...)"
-        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#FF5D22]" />
-      <button onclick="savePlaylist()" class="w-full py-3.5 rounded-2xl bg-[#141414] hover:bg-neutral-800 text-white text-sm font-bold active:scale-[0.98] transition">
-        Simpan ke Folder
+      <input id="folderNameInput" type="text" placeholder="Contoh: Anime Weekend, Film Santai..."
+        class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-pop" />
+      <button onclick="createFolder()"
+        class="w-full py-3.5 rounded-2xl bg-ink hover:bg-neutral-800 text-white text-sm font-bold active:scale-[0.98] transition">
+        Simpan Draft
       </button>
+    </div>
+  </div>
+
+  <div id="folderDetailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-[410px] max-h-[86vh] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl flex flex-col gap-3.5">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Draft Playlist</p>
+          <h2 id="detailFolderTitle" class="text-lg font-heading text-ink truncate">Folder</h2>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="playCurrentFolder()" class="px-3.5 h-9 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Putar</span>
+          </button>
+          <button onclick="closeFolderDetail()" class="w-9 h-9 rounded-full bg-neutral-200/80 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 shrink-0">
+        <input id="ytLinkInput" type="text" placeholder="Tempel link YouTube di sini..."
+          class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-pop" />
+        <button id="addVideoBtn" onclick="addVideoToFolder()"
+          class="px-4 py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white text-xs font-bold shrink-0 active:scale-95 transition flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Tambah</span>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-neutral-500 flex items-center justify-between shrink-0 px-0.5">
+        <span>Geser ikon <strong>≡</strong> untuk atur urutan</span>
+        <span>Ikon gambar = Cover</span>
+      </p>
+
+      <div id="detailVideoList" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
     </div>
   </div>
 
   <script>
     const PALETTE = [
-      { bg: "#FFD426", tab: "#F5C400", ink: "#141414", badge: "Anime" },
-      { bg: "#3B82F6", tab: "#2563EB", ink: "#FFFFFF", badge: "Sci-Fi" },
-      { bg: "#FF9F1C", tab: "#F08C00", ink: "#141414", badge: "Comedy" },
-      { bg: "#C4B5FD", tab: "#A78BFA", ink: "#141414", badge: "Classic" },
-      { bg: "#FF6B6B", tab: "#FA5252", ink: "#FFFFFF", badge: "Action" },
-      { bg: "#34D399", tab: "#10B981", ink: "#141414", badge: "Indie" }
+      { bg: "#FFD426", tab: "#F5C400", ink: "#141414" },
+      { bg: "#3B82F6", tab: "#2563EB", ink: "#FFFFFF" },
+      { bg: "#FF9F1C", tab: "#F08C00", ink: "#141414" },
+      { bg: "#C4B5FD", tab: "#A78BFA", ink: "#141414" },
+      { bg: "#FF6B6B", tab: "#FA5252", ink: "#FFFFFF" },
+      { bg: "#34D399", tab: "#10B981", ink: "#141414" }
     ];
 
-    document.getElementById("nameInput").value = localStorage.getItem("nobar_name") || "";
+    const nameInput = document.getElementById("nameInput");
+    nameInput.value = localStorage.getItem("nobar_name") || "";
+    nameInput.addEventListener("input", () => {
+      localStorage.setItem("nobar_name", nameInput.value.trim());
+    });
+
+    function loadFolders() {
+      const raw = JSON.parse(localStorage.getItem("nobar_folders") || "[]");
+      return Array.isArray(raw) ? raw : [];
+    }
+
+    let folders = loadFolders();
+    let activeFolderId = null;
+
+    function saveFolders() {
+      localStorage.setItem("nobar_folders", JSON.stringify(folders));
+    }
 
     function extractYouTubeId(url) {
-      const match = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/);
+      const match = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/);
       return (match && match[2].length === 11) ? match[2] : (url.length === 11 ? url : null);
     }
 
-    let playlist = JSON.parse(localStorage.getItem("nobar_playlist") || "[]");
+    async function fetchYouTubeTitle(videoId) {
+      try {
+        const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
+        if (!res.ok) throw new Error("Gagal");
+        const data = await res.json();
+        return data.title || `Video YouTube (${videoId})`;
+      } catch (e) {
+        return `Video YouTube (${videoId})`;
+      }
+    }
+
+    function getFolderCoverId(folder) {
+      if (folder.coverVideoId && folder.videos.some((v) => v.videoId === folder.coverVideoId)) {
+        return folder.coverVideoId;
+      }
+      return folder.videos[0]?.videoId || "";
+    }
 
     function renderFolders() {
       const grid = document.getElementById("folderGrid");
-      document.getElementById("folderCount").textContent = `${playlist.length} playlist tersimpan`;
+      document.getElementById("folderCount").textContent = `${folders.length} draft folder`;
       grid.innerHTML = "";
 
-      if (!playlist.length) {
+      if (!folders.length) {
         grid.innerHTML = `
-          <button onclick="openAddModal()" class="col-span-2 py-12 rounded-3xl border-2 border-dashed border-neutral-300 text-neutral-500 flex flex-col items-center justify-center gap-2 hover:border-[#FF5D22] hover:text-[#FF5D22] transition">
+          <button onclick="openCreateFolderModal()" class="col-span-2 py-12 rounded-[24px] border-2 border-dashed border-neutral-300 text-neutral-500 flex flex-col items-center justify-center gap-2.5 hover:border-pop hover:text-pop transition bg-white/40">
             <span class="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center shadow-sm">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <i data-lucide="folder-plus" class="w-5 h-5"></i>
             </span>
-            <span class="text-xs font-bold">Buat draft playlist pertama</span>
+            <span class="text-xs font-bold">Buat draft folder pertama</span>
           </button>`;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
-      playlist.forEach((item, idx) => {
+      folders.forEach((folder, idx) => {
         const theme = PALETTE[idx % PALETTE.length];
+        const coverId = getFolderCoverId(folder);
+        const coverThumb = coverId ? `https://img.youtube.com/vi/${coverId}/hqdefault.jpg` : "";
+
         const card = document.createElement("div");
-        card.className = "folder-card pt-7 pb-3.5 px-3.5 cursor-pointer shadow-[0_10px_20px_-10px_rgba(0,0,0,0.18)]";
+        card.className = "folder-card pt-7 pb-3.5 px-3.5 cursor-pointer shadow-[0_10px_22px_-12px_rgba(0,0,0,0.22)]";
         card.style.backgroundColor = theme.bg;
         card.style.color = theme.ink;
-        card.onclick = () => playFromHome(idx);
+        card.onclick = () => openFolderDetail(folder.id);
 
         card.innerHTML = `
           <div class="folder-tab" style="background-color:${theme.tab}"></div>
           <div class="absolute -top-4 right-3 flex items-center">
-            <div class="paper-peek w-11 h-12 rounded-lg bg-white -rotate-6 border border-black/5 overflow-hidden">
-              <img src="https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg" alt="" class="w-full h-full object-cover" />
+            <div class="paper-peek w-12 h-12 rounded-lg bg-white -rotate-6 border border-black/5 overflow-hidden flex items-center justify-center">
+              ${coverThumb
+                ? `<img src="${coverThumb}" alt="" class="w-full h-full object-cover" />`
+                : `<i data-lucide="film" class="w-4 h-4 text-neutral-400"></i>`}
             </div>
-            <div class="paper-peek w-11 h-12 rounded-lg bg-white rotate-6 -ml-5 border border-black/5 flex items-center justify-center">
-              <svg class="w-4 h-4 text-neutral-800" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <div class="paper-peek w-10 h-11 rounded-lg bg-white rotate-6 -ml-5 border border-black/5 flex items-center justify-center">
+              <i data-lucide="play" class="w-3.5 h-3.5 text-neutral-800"></i>
             </div>
           </div>
           <div class="flex items-end justify-between gap-1 mt-3">
             <div class="min-w-0">
-              <p class="font-extrabold text-sm leading-tight truncate">${item.title}</p>
-              <p class="text-[11px] opacity-75 mt-0.5">${theme.badge}</p>
+              <p class="font-heading font-extrabold text-sm leading-tight truncate">${folder.name}</p>
+              <p class="text-[11px] opacity-75 mt-0.5 font-medium">${folder.videos.length} video</p>
             </div>
-            <button onclick="event.stopPropagation(); deletePlaylist(${idx})" class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center text-[10px] shrink-0">✕</button>
+            <button onclick="event.stopPropagation(); deleteFolder('${folder.id}')" aria-label="Hapus folder"
+              class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center shrink-0">
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
+            </button>
           </div>
         `;
         grid.appendChild(card);
       });
+
+      if (window.lucide) lucide.createIcons();
     }
 
-    function playFromHome(idx) {
-      const name = document.getElementById("nameInput").value.trim();
-      if (name) localStorage.setItem("nobar_name", name);
-      localStorage.setItem("nobar_selected_idx", String(idx));
-      window.location.href = "host.html";
+    function openCreateFolderModal() {
+      document.getElementById("createFolderModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("folderNameInput").focus(), 100);
     }
 
-    window.openAddModal = () => document.getElementById("addModal").classList.remove("hidden");
-    window.closeAddModal = () => document.getElementById("addModal").classList.add("hidden");
+    function closeCreateFolderModal() {
+      document.getElementById("createFolderModal").classList.add("hidden");
+    }
 
-    window.savePlaylist = () => {
-      const title = document.getElementById("tapeTitleInput").value.trim() || `Tape #${playlist.length + 1}`;
-      const id = extractYouTubeId(document.getElementById("ytUrlInput").value.trim());
-      if (!id) return alert("Link YouTube tidak valid.");
-      playlist.unshift({ title, videoId: id });
-      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
-      document.getElementById("tapeTitleInput").value = "";
-      document.getElementById("ytUrlInput").value = "";
-      closeAddModal();
+    function createFolder() {
+      const name = document.getElementById("folderNameInput").value.trim() || `Draft #${folders.length + 1}`;
+      const newFolder = { id: "f_" + Date.now(), name, coverVideoId: "", videos: [] };
+      folders.unshift(newFolder);
+      saveFolders();
+      document.getElementById("folderNameInput").value = "";
+      closeCreateFolderModal();
       renderFolders();
-    };
+      openFolderDetail(newFolder.id);
+    }
 
-    window.deletePlaylist = (idx) => {
-      playlist.splice(idx, 1);
-      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
+    function deleteFolder(id) {
+      if (!confirm("Hapus draft folder ini beserta isinya?")) return;
+      folders = folders.filter((f) => f.id !== id);
+      saveFolders();
       renderFolders();
-    };
+    }
 
-    window.resetAllPlaylists = () => {
-      if (!playlist.length) return;
-      if (confirm("Hapus semua draft playlist?")) {
-        playlist = [];
+    function resetAllFolders() {
+      if (!folders.length) return;
+      if (confirm("Reset dan hapus semua draft folder?")) {
+        folders = [];
+        saveFolders();
         localStorage.removeItem("nobar_playlist");
         localStorage.removeItem("nobar_selected_idx");
         renderFolders();
       }
-    };
+    }
 
-    window.goTo = (page) => {
-      const name = document.getElementById("nameInput").value.trim();
-      if (name) localStorage.setItem("nobar_name", name);
+    function openFolderDetail(id) {
+      activeFolderId = id;
+      const folder = folders.find((f) => f.id === id);
+      if (!folder) return;
+      document.getElementById("detailFolderTitle").textContent = folder.name;
+      document.getElementById("folderDetailModal").classList.remove("hidden");
+      renderDetailVideos();
+    }
+
+    function closeFolderDetail() {
+      activeFolderId = null;
+      document.getElementById("folderDetailModal").classList.add("hidden");
+    }
+
+    function setFolderCover(videoId) {
+      const folder = folders.find((f) => f.id === activeFolderId);
+      if (!folder) return;
+      folder.coverVideoId = videoId;
+      saveFolders();
+      renderDetailVideos();
+      renderFolders();
+    }
+
+    function attachDragAndDrop() {
+      const list = document.getElementById("detailVideoList");
+      let draggedRow = null;
+
+      list.querySelectorAll(".drag-handle").forEach((handle) => {
+        handle.addEventListener("pointerdown", (e) => {
+          draggedRow = handle.closest(".video-row");
+          if (!draggedRow) return;
+          draggedRow.classList.add("dragging");
+          handle.setPointerCapture(e.pointerId);
+
+          const onMove = (ev) => {
+            if (!draggedRow) return;
+            const rows = Array.from(list.querySelectorAll(".video-row:not(.dragging)"));
+            let nextEl = null;
+            for (const row of rows) {
+              const box = row.getBoundingClientRect();
+              if (ev.clientY < box.top + box.height / 2) {
+                nextEl = row;
+                break;
+              }
+            }
+            if (nextEl) list.insertBefore(draggedRow, nextEl);
+            else list.appendChild(draggedRow);
+          };
+
+          const onUp = () => {
+            handle.removeEventListener("pointermove", onMove);
+            handle.removeEventListener("pointerup", onUp);
+            handle.removeEventListener("pointercancel", onUp);
+            if (!draggedRow) return;
+            draggedRow.classList.remove("dragging");
+
+            const folder = folders.find((f) => f.id === activeFolderId);
+            if (folder) {
+              const newOrder = Array.from(list.querySelectorAll(".video-row")).map((el) => {
+                const idx = Number(el.dataset.vidx);
+                return folder.videos[idx];
+              }).filter(Boolean);
+              folder.videos = newOrder;
+              saveFolders();
+              renderDetailVideos();
+              renderFolders();
+            }
+            draggedRow = null;
+          };
+
+          handle.addEventListener("pointermove", onMove);
+          handle.addEventListener("pointerup", onUp);
+          handle.addEventListener("pointercancel", onUp);
+        });
+      });
+    }
+
+    function renderDetailVideos() {
+      const list = document.getElementById("detailVideoList");
+      const folder = folders.find((f) => f.id === activeFolderId);
+      if (!folder) return;
+      const activeCoverId = getFolderCoverId(folder);
+      list.innerHTML = "";
+
+      if (!folder.videos.length) {
+        list.innerHTML = `
+          <div class="py-10 text-center text-xs text-neutral-400 border-2 border-dashed border-neutral-200 rounded-2xl bg-white/50">
+            Folder masih kosong. Tempel link YouTube di atas untuk menambahkan video.
+          </div>`;
+        return;
+      }
+
+      folder.videos.forEach((vid, vIdx) => {
+        const isCover = vid.videoId === activeCoverId;
+        const row = document.createElement("div");
+        row.dataset.vidx = String(vIdx);
+        row.className = "video-row p-2 rounded-2xl bg-white border border-neutral-200 flex items-center gap-2 shadow-sm transition-shadow";
+        row.innerHTML = `
+          <button type="button" class="drag-handle w-6 h-10 flex items-center justify-center text-neutral-400 hover:text-ink shrink-0" aria-label="Geser urutan">
+            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+          </button>
+          <img src="https://img.youtube.com/vi/${vid.videoId}/default.jpg" alt="" class="w-14 h-10 rounded-lg object-cover shrink-0 bg-neutral-200 ${isCover ? 'ring-2 ring-pop' : ''}" />
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-bold text-ink line-clamp-2 leading-snug">${vid.title}</p>
+          </div>
+          <button type="button" onclick="setFolderCover('${vid.videoId}')" title="${isCover ? 'Cover aktif' : 'Jadikan cover'}" aria-label="Jadikan cover"
+            class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition ${isCover ? 'bg-pop text-white' : 'bg-neutral-100 text-neutral-500 hover:bg-orange-50 hover:text-pop'}">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" onclick="removeVideoFromFolder(${vIdx})" aria-label="Hapus video"
+            class="w-7 h-7 rounded-full bg-neutral-100 hover:bg-red-50 text-neutral-500 hover:text-red-600 flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        list.appendChild(row);
+      });
+
+      if (window.lucide) lucide.createIcons();
+      attachDragAndDrop();
+    }
+
+    async function addVideoToFolder() {
+      const input = document.getElementById("ytLinkInput");
+      const btn = document.getElementById("addVideoBtn");
+      const videoId = extractYouTubeId(input.value.trim());
+      if (!videoId) return alert("Link YouTube tidak valid.");
+
+      const folder = folders.find((f) => f.id === activeFolderId);
+      if (!folder) return;
+
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      const realTitle = await fetchYouTubeTitle(videoId);
+
+      folder.videos.push({ title: realTitle, videoId });
+      if (!folder.coverVideoId) folder.coverVideoId = videoId;
+      saveFolders();
+      input.value = "";
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tambah</span>`;
+      renderDetailVideos();
+      renderFolders();
+    }
+
+    function removeVideoFromFolder(vIdx) {
+      const folder = folders.find((f) => f.id === activeFolderId);
+      if (!folder) return;
+      const removed = folder.videos[vIdx];
+      folder.videos.splice(vIdx, 1);
+      if (removed && folder.coverVideoId === removed.videoId) {
+        folder.coverVideoId = folder.videos[0]?.videoId || "";
+      }
+      saveFolders();
+      renderDetailVideos();
+      renderFolders();
+    }
+
+    function playCurrentFolder() {
+      const folder = folders.find((f) => f.id === activeFolderId);
+      if (!folder || !folder.videos.length) return alert("Tambahkan minimal 1 video YouTube dulu.");
+      localStorage.setItem("nobar_playlist", JSON.stringify(folder.videos));
+      localStorage.setItem("nobar_selected_idx", "0");
+      window.location.href = "host.html";
+    }
+
+    function goTo(page) {
+      if (nameInput.value.trim()) localStorage.setItem("nobar_name", nameInput.value.trim());
       window.location.href = page;
-    };
+    }
 
-    renderFolders();
+    (function () {
+      const nav = document.getElementById("bottom-nav");
+      let mini = false, expanded = false, lastY = window.scrollY;
+      function render() { nav.classList.toggle("is-mini", mini && !expanded); }
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        const delta = y - lastY;
+        lastY = y;
+        if (y <= 6) { mini = false; expanded = false; }
+        else if (delta > 3) { mini = true; expanded = false; }
+        else if (delta < -3) { mini = false; expanded = false; }
+        render();
+      }, { passive: true });
+      nav.addEventListener("click", (e) => {
+        if (e.target.closest(".bn-item")) return;
+        if (mini && !expanded) { e.preventDefault(); expanded = true; render(); }
+      });
+    })();
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-    window.installApp = async () => {
+    async function installApp() {
       if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
       else alert("Menu browser (⋮) → Tambahkan ke layar utama");
-    };
+    }
+
+    renderFolders();
+    if (window.lucide) lucide.createIcons();
   </script>
 </body>
 </html>
