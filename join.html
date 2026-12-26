@@ -4,12 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Gabung — NobarYuk</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Ccircle cx='14.5' cy='9.5' r='2.2' fill='%23FDE047'/%3E%3Ccircle cx='20' cy='8.5' r='2.5' fill='%23FDE047'/%3E%3Ccircle cx='25' cy='10' r='2' fill='%23FDE047'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3Cpath d='M14 14L15 33H17.5L17 14H14Z' fill='white' fill-opacity='0.88'/%3E%3Cpath d='M21 14L20.5 33H23L24 14H21Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="themes.css" />
   <style>
-    .ui-idle { opacity: 0 !important; pointer-events: none !important; }
-    .ui-transition { transition: opacity 0.35s ease; }
+    .ui-idle { opacity: 0 !important; pointer-events: none !important; transform: translateY(10px); }
+    .ui-transition { transition: opacity 0.35s ease, transform 0.35s ease; }
+    @keyframes spinPhone {
+      0% { transform: rotate(0deg); }
+      45% { transform: rotate(90deg); }
+      100% { transform: rotate(90deg); }
+    }
+    .rotate-phone-anim { animation: spinPhone 1.8s ease-in-out infinite; }
+    @keyframes rotateStage {
+      0% { opacity: 0; transform: scale(0.9) rotate(-8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .stage-rotated { animation: rotateStage 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased bg-black">
@@ -20,10 +32,7 @@
         <a href="index.html" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </a>
-        <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
-          <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
-          <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
-        </svg>
+        <span class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--accent)">Admit One</span>
       </div>
       <h1 class="text-2xl font-black tracking-tight mt-5">Masuk NobarYuk.</h1>
       <p class="text-xs mt-1" style="color: var(--muted)">Isi namamu untuk langsung bergabung ke layar.</p>
@@ -31,7 +40,7 @@
       <div class="space-y-3 mt-6">
         <input id="nameInput" type="text" placeholder="Nama panggilan"
           class="w-full px-4 py-3 text-sm bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition" />
-        <input id="roomInput" type="text" placeholder="Kode room (otomatis jika dari tiket)"
+        <input id="roomInput" type="text" placeholder="Kode room (otomatis dari tiket)"
           class="w-full px-4 py-3 text-sm font-mono uppercase tracking-widest bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition" />
         <button onclick="joinRoom()" class="w-full py-3.5 theme-btn-accent rounded-xl text-sm font-bold active:scale-[0.98] transition mt-2">
           Masuk Layar
@@ -40,7 +49,7 @@
     </div>
   </div>
 
-  <header class="hide-on-lock ui-transition w-full px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10" style="background: var(--surface)">
+  <header class="hide-on-lock w-full px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10" style="background: var(--surface)">
     <div class="flex items-center gap-2.5 min-w-0">
       <a href="index.html" aria-label="Kembali" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center shrink-0 transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -76,7 +85,7 @@
           <span id="lockLabel" class="hidden sm:inline">Kunci</span>
         </button>
 
-        <button id="landscapeBtn" onclick="toggleLandscape()" aria-label="Mode Landscape"
+        <button id="landscapeBtn" onclick="triggerRotate()" aria-label="Mode Landscape"
           class="hide-on-lock h-10 w-10 rounded-full bg-zinc-950/70 hover:bg-zinc-900/90 border border-white/15 backdrop-blur-md flex items-center justify-center text-zinc-100 transition active:scale-95">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         </button>
@@ -93,6 +102,26 @@
       </div>
     </div>
   </main>
+
+  <div id="rotateModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="w-full max-w-xs rounded-3xl border border-white/15 p-6 text-center shadow-2xl space-y-4" style="background: var(--surface)">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+        <svg class="w-8 h-8 rotate-phone-anim" style="color: var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold tracking-tight">Putar Layar Landscape</h3>
+        <p class="text-xs text-zinc-400 mt-1">Untuk pengalaman nobar maksimal, putar layar ke mode horizontal.</p>
+      </div>
+      <div class="space-y-2">
+        <button onclick="confirmRotatePlay()" class="w-full py-3 rounded-xl theme-btn-accent font-bold text-sm active:scale-95 transition">
+          Rotasi &amp; Putar
+        </button>
+        <button onclick="skipRotateModal()" class="w-full py-2 text-xs text-zinc-400 hover:text-white transition">
+          Lanjut Portrait
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script type="module">
@@ -120,13 +149,42 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let player;
-    let isPlayerReady = false;
-    let currentRoom = "";
-    let userName = "Penonton";
-    let lastVideoId = "";
-    let latestState = null;
+    let player, isPlayerReady = false, currentRoom = "", userName = "Penonton", lastVideoId = "", latestState = null, hasPromptedRotate = false;
     const joinedAt = Date.now();
+
+    function promptRotateIfPortrait() {
+      if (hasPromptedRotate) return;
+      if (window.innerHeight > window.innerWidth) {
+        hasPromptedRotate = true;
+        document.getElementById("rotateModal").classList.remove("hidden");
+      }
+    }
+
+    window.confirmRotatePlay = async () => {
+      document.getElementById("rotateModal").classList.add("hidden");
+      await triggerRotate();
+      if (isPlayerReady && latestState?.status === "playing") player.playVideo();
+    };
+    window.skipRotateModal = () => {
+      document.getElementById("rotateModal").classList.add("hidden");
+      if (isPlayerReady && latestState?.status === "playing") player.playVideo();
+    };
+
+    window.triggerRotate = async () => {
+      const stage = document.getElementById("videoStage");
+      stage.classList.remove("stage-rotated");
+      void stage.offsetWidth;
+      stage.classList.add("stage-rotated");
+      try {
+        if (!document.fullscreenElement) {
+          await stage.requestFullscreen();
+          if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
+        } else {
+          if (screen.orientation?.unlock) screen.orientation.unlock();
+          await document.exitFullscreen();
+        }
+      } catch (err) {}
+    };
 
     function initYouTubePlayer() {
       if (player) return;
@@ -143,7 +201,6 @@
         }
       });
     }
-
     window.onYouTubeIframeAPIReady = initYouTubePlayer;
     if (window.YT && window.YT.Player) initYouTubePlayer();
 
@@ -155,6 +212,7 @@
       currentRoom = code;
       document.getElementById("joinModal").classList.add("hidden");
       initListeners();
+      promptRotateIfPortrait();
     };
 
     function applyState(data) {
@@ -168,34 +226,18 @@
       } else {
         curtain.classList.add("hidden");
       }
-
       if (!isPlayerReady) return;
       if (data.videoId && data.videoId !== lastVideoId) {
         lastVideoId = data.videoId;
         player.loadVideoById(data.videoId, data.time || 0);
-      } else {
-        const diff = Math.abs(player.getCurrentTime() - (data.time || 0));
-        if (diff > 2.5) player.seekTo(data.time || 0, true);
+      } else if (Math.abs(player.getCurrentTime() - (data.time || 0)) > 2.5) {
+        player.seekTo(data.time || 0, true);
       }
-
       if (data.status === "playing") player.playVideo();
       else if (data.status === "paused") player.pauseVideo();
     }
 
     window.manualSync = () => applyState(latestState);
-
-    window.toggleLandscape = async () => {
-      const stage = document.getElementById("videoStage");
-      try {
-        if (!document.fullscreenElement) {
-          await stage.requestFullscreen();
-          if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
-        } else {
-          if (screen.orientation?.unlock) screen.orientation.unlock();
-          await document.exitFullscreen();
-        }
-      } catch (err) {}
-    };
 
     let idleTimer;
     function resetIdleTimer() {
@@ -203,7 +245,7 @@
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.add("ui-idle"));
-      }, 60000);
+      }, 30000);
     }
     ["pointerdown", "touchstart", "mousemove", "keydown"].forEach((evt) => {
       window.addEventListener(evt, resetIdleTimer, { passive: true });
@@ -217,9 +259,7 @@
         latestState = data;
         applyState(data);
       });
-
-      const reactionsRef = query(ref(db, `rooms/${currentRoom}/reactions`), limitToLast(10));
-      onChildAdded(reactionsRef, (snap) => {
+      onChildAdded(query(ref(db, `rooms/${currentRoom}/reactions`), limitToLast(10)), (snap) => {
         const data = snap.val();
         if (!data || data.createdAt < joinedAt - 1500) return;
         spawnFloatingEmoji(data.emoji, data.user || "Penonton");
@@ -230,10 +270,8 @@
       const overlay = document.getElementById("reactionOverlay");
       const el = document.createElement("div");
       el.className = "floating-emoji flex flex-col items-center select-none";
-      const leftPos = Math.floor(Math.random() * 76) + 12;
-      const drift = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 10);
-      el.style.left = `${leftPos}%`;
-      el.style.setProperty("--drift-x", `${drift}px`);
+      el.style.left = `${Math.floor(Math.random() * 76) + 12}%`;
+      el.style.setProperty("--drift-x", `${(Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 10)}px`);
       el.innerHTML = `<span class="text-4xl sm:text-5xl leading-none">${emoji}</span><span class="mt-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/60 text-white/90">${senderName}</span>`;
       overlay.appendChild(el);
       setTimeout(() => el.remove(), 3300);
@@ -310,10 +348,7 @@
         lockLabel.textContent = "Kunci";
       }, 1500);
     });
-    window.addEventListener("pointerup", () => {
-      clearTimeout(unlockTimer);
-      if (isLocked) lockLabel.textContent = "Tahan buka";
-    });
+    window.addEventListener("pointerup", () => { clearTimeout(unlockTimer); if (isLocked) lockLabel.textContent = "Tahan buka"; });
     lockBtn.addEventListener("click", () => {
       if (isLocked) return;
       isLocked = true;
