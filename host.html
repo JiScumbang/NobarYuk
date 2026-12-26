@@ -7,10 +7,14 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Ccircle cx='14.5' cy='9.5' r='2.2' fill='%23FDE047'/%3E%3Ccircle cx='20' cy='8.5' r='2.5' fill='%23FDE047'/%3E%3Ccircle cx='25' cy='10' r='2' fill='%23FDE047'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3Cpath d='M14 14L15 33H17.5L17 14H14Z' fill='white' fill-opacity='0.88'/%3E%3Cpath d='M21 14L20.5 33H23L24 14H21Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="themes.css" />
+  <style>
+    .ui-idle { opacity: 0 !important; pointer-events: none !important; }
+    .ui-transition { transition: opacity 0.35s ease; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased bg-black">
 
-  <header class="hide-on-lock w-full px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10 transition-opacity duration-200" style="background: var(--surface)">
+  <header class="hide-on-lock ui-transition w-full px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10" style="background: var(--surface)">
     <div class="flex items-center gap-2.5 min-w-0">
       <a href="index.html" aria-label="Kembali" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center shrink-0 transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -19,15 +23,15 @@
         <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
         <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
       </svg>
-      <strong id="displayRoom" class="text-xs sm:text-sm font-mono tracking-widest" style="color: var(--accent)">------</strong>
+      <span class="font-bold text-sm truncate">NobarYuk</span>
       <span class="hidden sm:inline-flex text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-300">Host</span>
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="cycleTheme()" class="text-xs font-medium px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition">Tema</button>
-      <button onclick="copyInviteLink()" class="text-xs font-semibold px-3.5 py-1.5 rounded-full theme-btn-accent flex items-center gap-1.5 active:scale-95 transition">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <span class="hidden sm:inline">Salin Link</span>
+      <button onclick="openTicketModal()" class="text-xs font-semibold px-3.5 py-1.5 rounded-full theme-btn-accent flex items-center gap-1.5 active:scale-95 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+        <span>Undang</span>
       </button>
     </div>
   </header>
@@ -46,7 +50,7 @@
 
       <div id="reactionOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
-      <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-30 flex items-center gap-2">
+      <div class="dynamic-ui ui-transition absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-30 flex items-center gap-2">
         <button id="cleanHoldBtn" aria-label="Kunci Layar"
           class="h-10 px-3.5 rounded-full bg-zinc-950/70 hover:bg-zinc-900/90 border border-white/15 backdrop-blur-md flex items-center gap-2 text-xs font-medium text-zinc-100 transition active:scale-95">
           <span id="lockIcon" class="flex items-center justify-center">
@@ -57,11 +61,11 @@
 
         <button id="landscapeBtn" onclick="toggleLandscape()" aria-label="Mode Landscape"
           class="hide-on-lock h-10 w-10 rounded-full bg-zinc-950/70 hover:bg-zinc-900/90 border border-white/15 backdrop-blur-md flex items-center justify-center text-zinc-100 transition active:scale-95">
-          <svg id="fsIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         </button>
       </div>
 
-      <div class="hide-on-lock absolute bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end transition-opacity duration-200">
+      <div class="dynamic-ui ui-transition hide-on-lock absolute bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end">
         <div id="emojiPopup" class="popup-hidden mb-3 p-2 bg-zinc-950/90 border border-white/15 rounded-2xl backdrop-blur-md shadow-2xl">
           <div id="emojiGrid" class="grid grid-cols-5 gap-1.5"></div>
         </div>
@@ -72,15 +76,7 @@
       </div>
     </div>
 
-    <section class="hide-on-lock w-full max-w-4xl px-4 py-5 flex flex-col gap-3 transition-opacity duration-200">
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="ytUrlInput" type="text" placeholder="Tempel link YouTube..."
-          class="flex-1 px-4 py-3 text-sm bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition" />
-        <button onclick="loadVideoFromInput()" class="px-6 py-3 theme-btn-accent rounded-xl text-sm font-semibold active:scale-[0.98] transition shrink-0">
-          Putar
-        </button>
-      </div>
-
+    <section class="hide-on-lock w-full max-w-4xl px-4 py-5 flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <button id="filmToggleBtn" onclick="toggleFilmOnOff()"
@@ -92,12 +88,58 @@
             Sync Semua
           </button>
         </div>
-        <button onclick="createNewRoom()" class="text-xs text-zinc-400 hover:text-white underline underline-offset-4 transition">
-          Acak Kode Room
+        <button onclick="toggleCassetteForm()" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" style="color: var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>Tambah Kaset</span>
         </button>
+      </div>
+
+      <div id="cassetteForm" class="hidden p-4 rounded-2xl border border-white/10 bg-white/5 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="tapeTitleInput" type="text" placeholder="Judul Kaset / Playlist"
+            class="px-3.5 py-2.5 text-sm bg-black/40 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30" />
+          <input id="ytUrlInput" type="text" placeholder="Link YouTube (https://youtu.be/...)"
+            class="px-3.5 py-2.5 text-sm bg-black/40 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="toggleCassetteForm()" class="px-4 py-2 text-xs text-zinc-400 hover:text-white transition">Batal</button>
+          <button onclick="saveCassette()" class="px-5 py-2 theme-btn-accent rounded-xl text-xs font-semibold">Simpan &amp; Putar</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Draft Kaset Playlist</span>
+          <span id="tapeCount" class="text-[10px] text-zinc-500">0 kaset</span>
+        </div>
+        <div id="cassetteRack" class="flex gap-3 overflow-x-auto pb-2 snap-x"></div>
       </div>
     </section>
   </main>
+
+  <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl border border-white/15 p-5 shadow-2xl space-y-4" style="background: var(--surface)">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Tiket Undangan</span>
+        <button onclick="closeTicketModal()" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300">✕</button>
+      </div>
+
+      <canvas id="ticketCanvas" width="720" height="400" class="w-full rounded-2xl border border-white/10 shadow-lg"></canvas>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="shareTicketWhatsApp()" class="col-span-2 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Kirim Foto ke WhatsApp</span>
+        </button>
+        <button onclick="downloadTicket()" class="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium transition">
+          Unduh Foto
+        </button>
+        <button onclick="copyInviteLinkOnly()" class="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium transition">
+          Salin Link
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script type="module">
@@ -123,6 +165,7 @@
     let player;
     let isPlayerReady = false;
     let isFilmOn = true;
+    let activeTitle = "Layar NobarYuk";
     const joinedAt = Date.now();
 
     function generateCode() {
@@ -132,17 +175,8 @@
       return code;
     }
 
-    window.createNewRoom = () => {
-      currentRoom = generateCode();
-      document.getElementById("displayRoom").textContent = currentRoom;
-      sessionStorage.setItem("nobar_host_room", currentRoom);
-      listenReactions();
-      if (isPlayerReady) broadcastCurrentState();
-    };
-
     currentRoom = sessionStorage.getItem("nobar_host_room") || generateCode();
     sessionStorage.setItem("nobar_host_room", currentRoom);
-    document.getElementById("displayRoom").textContent = currentRoom;
 
     function extractYouTubeId(url) {
       const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
@@ -150,12 +184,88 @@
       return (match && match[2].length === 11) ? match[2] : (url.length === 11 ? url : null);
     }
 
+    let playlist = JSON.parse(localStorage.getItem("nobar_playlist") || "[]");
+
+    function renderCassettes() {
+      const rack = document.getElementById("cassetteRack");
+      document.getElementById("tapeCount").textContent = `${playlist.length} kaset`;
+      rack.innerHTML = "";
+      if (!playlist.length) {
+        rack.innerHTML = `<div class="w-full py-5 text-center text-xs text-zinc-500 border border-dashed border-white/10 rounded-2xl">Belum ada kaset. Klik "Tambah Kaset" untuk membuat playlist.</div>`;
+        return;
+      }
+      playlist.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "snap-start shrink-0 w-52 p-3.5 rounded-2xl border border-white/10 bg-zinc-900/90 hover:border-white/25 transition flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-[9px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">TAPE 0${idx + 1}</span>
+            <button onclick="deleteCassette(${idx})" class="text-zinc-500 hover:text-rose-400 text-xs">✕</button>
+          </div>
+          <div class="py-2 border-y border-dashed border-white/10">
+            <p class="text-xs font-bold truncate">${item.title}</p>
+            <div class="mt-2 flex items-center justify-center gap-3 py-1.5 rounded-lg bg-black/50 border border-white/5">
+              <span class="w-3.5 h-3.5 rounded-full border-2 border-zinc-400"></span>
+              <span class="w-10 h-1.5 rounded-full bg-zinc-700"></span>
+              <span class="w-3.5 h-3.5 rounded-full border-2 border-zinc-400"></span>
+            </div>
+          </div>
+          <button onclick="playCassette(${idx})" class="w-full py-1.5 rounded-lg theme-btn-accent text-[11px] font-semibold active:scale-95 transition">Putar</button>
+        `;
+        rack.appendChild(card);
+      });
+    }
+
+    window.toggleCassetteForm = () => {
+      document.getElementById("cassetteForm").classList.toggle("hidden");
+    };
+
+    window.saveCassette = () => {
+      const title = document.getElementById("tapeTitleInput").value.trim() || `Kaset #${playlist.length + 1}`;
+      const url = document.getElementById("ytUrlInput").value.trim();
+      const id = extractYouTubeId(url);
+      if (!id) return alert("Link YouTube tidak valid.");
+
+      playlist.unshift({ title, videoId: id });
+      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
+      document.getElementById("tapeTitleInput").value = "";
+      document.getElementById("ytUrlInput").value = "";
+      document.getElementById("cassetteForm").classList.add("hidden");
+      renderCassettes();
+      playCassette(0);
+    };
+
+    window.playCassette = (idx) => {
+      const item = playlist[idx];
+      if (!item || !isPlayerReady) return;
+      activeTitle = item.title;
+      player.loadVideoById(item.videoId, 0);
+      set(ref(db, `rooms/${currentRoom}/state`), {
+        videoId: item.videoId,
+        title: item.title,
+        status: "playing",
+        time: 0,
+        filmOn: isFilmOn,
+        updatedAt: Date.now()
+      });
+    };
+
+    window.deleteCassette = (idx) => {
+      playlist.splice(idx, 1);
+      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
+      renderCassettes();
+    };
+
+    renderCassettes();
+
     function initYouTubePlayer() {
       if (player) return;
+      const startId = playlist[0]?.videoId || "n4vBbWozVwE";
+      if (playlist[0]?.title) activeTitle = playlist[0].title;
       player = new YT.Player("player", {
         height: "100%",
         width: "100%",
-        videoId: "n4vBbWozVwE",
+        videoId: startId,
         playerVars: { playsinline: 1, rel: 0, origin: window.location.origin },
         events: {
           onReady: () => {
@@ -182,6 +292,7 @@
 
       set(ref(db, `rooms/${currentRoom}/state`), {
         videoId,
+        title: activeTitle,
         status,
         time,
         filmOn: isFilmOn,
@@ -189,28 +300,10 @@
       });
     };
 
-    window.loadVideoFromInput = () => {
-      const url = document.getElementById("ytUrlInput").value.trim();
-      const id = extractYouTubeId(url);
-      if (!id) return alert("Link YouTube tidak valid.");
-      if (!isPlayerReady) return alert("Player sedang dimuat, coba lagi.");
-
-      player.loadVideoById(id, 0);
-      set(ref(db, `rooms/${currentRoom}/state`), {
-        videoId: id,
-        status: "playing",
-        time: 0,
-        filmOn: isFilmOn,
-        updatedAt: Date.now()
-      });
-      document.getElementById("ytUrlInput").value = "";
-    };
-
     window.toggleFilmOnOff = () => {
       isFilmOn = !isFilmOn;
       const curtain = document.getElementById("filmCurtain");
       const btn = document.getElementById("filmToggleBtn");
-
       if (isFilmOn) {
         curtain.classList.add("hidden");
         btn.textContent = "Film OFF";
@@ -222,10 +315,89 @@
       broadcastCurrentState();
     };
 
-    window.copyInviteLink = () => {
-      const url = `${window.location.origin}${window.location.pathname.replace("host.html", "join.html")}?room=${currentRoom}`;
-      navigator.clipboard?.writeText(url);
-      alert(`Link disalin:\n${url}`);
+    function getJoinUrl() {
+      return `${window.location.origin}${window.location.pathname.replace("host.html", "join.html")}?room=${currentRoom}`;
+    }
+
+    function drawTicket() {
+      const canvas = document.getElementById("ticketCanvas");
+      const ctx = canvas.getContext("2d");
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e11d48";
+
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#18181b";
+      ctx.beginPath();
+      ctx.roundRect(24, 24, canvas.width - 48, canvas.height - 48, 28);
+      ctx.fill();
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = accent;
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("ADMIT ONE • NOBARYUK TICKET", 64, 82);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 44px sans-serif";
+      ctx.fillText(activeTitle.slice(0, 22), 64, 155);
+
+      ctx.fillStyle = "#a1a1aa";
+      ctx.font = "22px sans-serif";
+      ctx.fillText(`Hosted by ${userName}`, 64, 200);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.setLineDash([10, 10]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(64, 250);
+      ctx.lineTo(canvas.width - 64, 250);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#e4e4e7";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("Ketuk link di pesan WhatsApp untuk langsung masuk.", 64, 305);
+
+      ctx.fillStyle = accent;
+      ctx.font = "16px monospace";
+      ctx.fillText(getJoinUrl().replace(/^https?:\/\//, "").slice(0, 48), 64, 340);
+    }
+
+    window.openTicketModal = () => {
+      drawTicket();
+      document.getElementById("ticketModal").classList.remove("hidden");
+    };
+    window.closeTicketModal = () => {
+      document.getElementById("ticketModal").classList.add("hidden");
+    };
+    window.copyInviteLinkOnly = () => {
+      navigator.clipboard?.writeText(getJoinUrl());
+      alert("Link undangan disalin.");
+    };
+    window.downloadTicket = () => {
+      const link = document.createElement("a");
+      link.download = `tiket-nobaryuk-${currentRoom}.png`;
+      link.href = document.getElementById("ticketCanvas").toDataURL("image/png");
+      link.click();
+    };
+    window.shareTicketWhatsApp = () => {
+      const canvas = document.getElementById("ticketCanvas");
+      const url = getJoinUrl();
+      const text = `Yuk nobar "${activeTitle}" bareng ${userName}!\nLangsung masuk lewat link ini:\n${url}`;
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], "tiket-nobaryuk.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: "Tiket NobarYuk", text });
+            return;
+          } catch (e) {}
+        }
+        downloadTicket();
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      }, "image/png");
     };
 
     window.toggleLandscape = async () => {
@@ -241,6 +413,19 @@
       } catch (err) {}
     };
 
+    let idleTimer;
+    function resetIdleTimer() {
+      document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.remove("ui-idle"));
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.add("ui-idle"));
+      }, 60000);
+    }
+    ["pointerdown", "touchstart", "mousemove", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
+
     function spawnFloatingEmoji(emoji, senderName) {
       const overlay = document.getElementById("reactionOverlay");
       const el = document.createElement("div");
@@ -255,22 +440,15 @@
     }
 
     function sendReaction(emoji) {
-      push(ref(db, `rooms/${currentRoom}/reactions`), {
-        emoji,
-        user: userName,
-        createdAt: Date.now()
-      });
+      push(ref(db, `rooms/${currentRoom}/reactions`), { emoji, user: userName, createdAt: Date.now() });
     }
 
-    function listenReactions() {
-      const reactionsRef = query(ref(db, `rooms/${currentRoom}/reactions`), limitToLast(10));
-      onChildAdded(reactionsRef, (snap) => {
-        const data = snap.val();
-        if (!data || data.createdAt < joinedAt - 1500) return;
-        spawnFloatingEmoji(data.emoji, data.user || "Penonton");
-      });
-    }
-    listenReactions();
+    const reactionsRef = query(ref(db, `rooms/${currentRoom}/reactions`), limitToLast(10));
+    onChildAdded(reactionsRef, (snap) => {
+      const data = snap.val();
+      if (!data || data.createdAt < joinedAt - 1500) return;
+      spawnFloatingEmoji(data.emoji, data.user || "Penonton");
+    });
 
     const triggerBtn = document.getElementById("reactionTrigger");
     const popupEl = document.getElementById("emojiPopup");
@@ -283,11 +461,7 @@
       slot.dataset.emoji = emoji;
       slot.className = "emoji-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-xl sm:text-2xl";
       slot.textContent = emoji;
-      slot.addEventListener("click", (e) => {
-        e.stopPropagation();
-        sendReaction(emoji);
-        closePopup();
-      });
+      slot.addEventListener("click", (e) => { e.stopPropagation(); sendReaction(emoji); closePopup(); });
       gridEl.appendChild(slot);
     });
 
