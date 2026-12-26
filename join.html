@@ -7,11 +7,15 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Ccircle cx='14.5' cy='9.5' r='2.2' fill='%23FDE047'/%3E%3Ccircle cx='20' cy='8.5' r='2.5' fill='%23FDE047'/%3E%3Ccircle cx='25' cy='10' r='2' fill='%23FDE047'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3Cpath d='M14 14L15 33H17.5L17 14H14Z' fill='white' fill-opacity='0.88'/%3E%3Cpath d='M21 14L20.5 33H23L24 14H21Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="themes.css" />
+  <style>
+    .ui-idle { opacity: 0 !important; pointer-events: none !important; }
+    .ui-transition { transition: opacity 0.35s ease; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased bg-black">
 
   <div id="joinModal" class="fixed inset-0 z-50 flex items-center justify-center p-5" style="background: var(--bg)">
-    <div class="w-full max-w-sm p-6 rounded-2xl border border-white/10" style="background: var(--surface)">
+    <div class="w-full max-w-sm p-6 rounded-3xl border border-white/10 shadow-2xl" style="background: var(--surface)">
       <div class="flex items-center justify-between">
         <a href="index.html" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -21,31 +25,27 @@
           <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
         </svg>
       </div>
-      <h1 class="text-2xl font-bold tracking-tight mt-5">Gabung Room.</h1>
-      <p class="text-xs mt-1" style="color: var(--muted)">Masukkan kode room dari Host.</p>
+      <h1 class="text-2xl font-black tracking-tight mt-5">Masuk NobarYuk.</h1>
+      <p class="text-xs mt-1" style="color: var(--muted)">Isi namamu untuk langsung bergabung ke layar.</p>
 
       <div class="space-y-3 mt-6">
         <input id="nameInput" type="text" placeholder="Nama panggilan"
           class="w-full px-4 py-3 text-sm bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition" />
-        <input id="roomInput" type="text" placeholder="Kode room"
+        <input id="roomInput" type="text" placeholder="Kode room (otomatis jika dari tiket)"
           class="w-full px-4 py-3 text-sm font-mono uppercase tracking-widest bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition" />
-        <button onclick="joinRoom()" class="w-full py-3.5 theme-btn-accent rounded-xl text-sm font-semibold active:scale-[0.98] transition mt-2">
-          Masuk
+        <button onclick="joinRoom()" class="w-full py-3.5 theme-btn-accent rounded-xl text-sm font-bold active:scale-[0.98] transition mt-2">
+          Masuk Layar
         </button>
       </div>
     </div>
   </div>
 
-  <header class="hide-on-lock w-full px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10 transition-opacity duration-200" style="background: var(--surface)">
+  <header class="hide-on-lock ui-transition w-full px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10" style="background: var(--surface)">
     <div class="flex items-center gap-2.5 min-w-0">
       <a href="index.html" aria-label="Kembali" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center shrink-0 transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </a>
-      <svg class="w-5 h-5 shrink-0" viewBox="0 0 36 36" fill="none">
-        <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
-        <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
-      </svg>
-      <strong id="displayRoom" class="text-xs sm:text-sm font-mono tracking-widest" style="color: var(--accent)">------</strong>
+      <span id="movieTitleHeader" class="font-semibold text-sm truncate">NobarYuk</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button onclick="cycleTheme()" class="text-xs font-medium px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition">Tema</button>
@@ -67,7 +67,7 @@
 
       <div id="reactionOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
-      <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-30 flex items-center gap-2">
+      <div class="dynamic-ui ui-transition absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-30 flex items-center gap-2">
         <button id="cleanHoldBtn" aria-label="Kunci Layar"
           class="h-10 px-3.5 rounded-full bg-zinc-950/70 hover:bg-zinc-900/90 border border-white/15 backdrop-blur-md flex items-center gap-2 text-xs font-medium text-zinc-100 transition active:scale-95">
           <span id="lockIcon" class="flex items-center justify-center">
@@ -82,7 +82,7 @@
         </button>
       </div>
 
-      <div class="hide-on-lock absolute bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end transition-opacity duration-200">
+      <div class="dynamic-ui ui-transition hide-on-lock absolute bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end">
         <div id="emojiPopup" class="popup-hidden mb-3 p-2 bg-zinc-950/90 border border-white/15 rounded-2xl backdrop-blur-md shadow-2xl">
           <div id="emojiGrid" class="grid grid-cols-5 gap-1.5"></div>
         </div>
@@ -111,7 +111,10 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get("room")) document.getElementById("roomInput").value = params.get("room").toUpperCase();
+    if (params.get("room")) {
+      document.getElementById("roomInput").value = params.get("room").toUpperCase();
+      document.getElementById("roomInput").classList.add("hidden");
+    }
     document.getElementById("nameInput").value = localStorage.getItem("nobar_name") || "";
 
     const app = initializeApp(firebaseConfig);
@@ -146,18 +149,17 @@
 
     window.joinRoom = () => {
       const code = document.getElementById("roomInput").value.trim().toUpperCase();
-      if (!code) return alert("Masukkan kode room.");
+      if (!code) return alert("Link tiket tidak valid atau kode room kosong.");
       userName = document.getElementById("nameInput").value.trim() || "Penonton";
       localStorage.setItem("nobar_name", userName);
       currentRoom = code;
-
       document.getElementById("joinModal").classList.add("hidden");
-      document.getElementById("displayRoom").textContent = currentRoom;
       initListeners();
     };
 
     function applyState(data) {
       if (!data) return;
+      if (data.title) document.getElementById("movieTitleHeader").textContent = data.title;
       const curtain = document.getElementById("filmCurtain");
       if (data.filmOn === false) {
         curtain.classList.remove("hidden");
@@ -195,6 +197,19 @@
       } catch (err) {}
     };
 
+    let idleTimer;
+    function resetIdleTimer() {
+      document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.remove("ui-idle"));
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.add("ui-idle"));
+      }, 60000);
+    }
+    ["pointerdown", "touchstart", "mousemove", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
+
     function initListeners() {
       onValue(ref(db, `rooms/${currentRoom}/state`), (snap) => {
         const data = snap.val();
@@ -226,11 +241,7 @@
 
     function sendReaction(emoji) {
       if (!currentRoom) return;
-      push(ref(db, `rooms/${currentRoom}/reactions`), {
-        emoji,
-        user: userName,
-        createdAt: Date.now()
-      });
+      push(ref(db, `rooms/${currentRoom}/reactions`), { emoji, user: userName, createdAt: Date.now() });
     }
 
     const triggerBtn = document.getElementById("reactionTrigger");
@@ -244,11 +255,7 @@
       slot.dataset.emoji = emoji;
       slot.className = "emoji-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-xl sm:text-2xl";
       slot.textContent = emoji;
-      slot.addEventListener("click", (e) => {
-        e.stopPropagation();
-        sendReaction(emoji);
-        closePopup();
-      });
+      slot.addEventListener("click", (e) => { e.stopPropagation(); sendReaction(emoji); closePopup(); });
       gridEl.appendChild(slot);
     });
 
