@@ -2,139 +2,156 @@
 <html lang="id" data-theme="midnight">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NobarYuk</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Ccircle cx='14.5' cy='9.5' r='2.2' fill='%23FDE047'/%3E%3Ccircle cx='20' cy='8.5' r='2.5' fill='%23FDE047'/%3E%3Ccircle cx='25' cy='10' r='2' fill='%23FDE047'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3Cpath d='M14 14L15 33H17.5L17 14H14Z' fill='white' fill-opacity='0.88'/%3E%3Cpath d='M21 14L20.5 33H23L24 14H21Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3Cpath d='M14 14L15 33H17.5L17 14H14Z' fill='white' fill-opacity='0.88'/%3E%3Cpath d='M21 14L20.5 33H23L24 14H21Z' fill='white' fill-opacity='0.88'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="themes.css" />
   <style>
+    .film-grain {
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes sweep {
-      0% { transform: translateX(-120%) skewX(-20deg); }
-      100% { transform: translateX(220%) skewX(-20deg); }
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(240%) skewX(-20deg); }
     }
     .light-sweep::after {
       content: "";
       position: absolute;
       inset: 0;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-      animation: sweep 5s ease-in-out infinite;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      animation: sweep 4.5s ease-in-out infinite;
       pointer-events: none;
-    }
-    .ambient-orb {
-      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
-      filter: blur(60px);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-hidden">
+<body class="min-h-screen font-sans antialiased relative overflow-x-hidden pb-28">
 
-  <div class="ambient-orb absolute -top-32 -left-32 w-96 h-96 rounded-full pointer-events-none"></div>
-  <div class="ambient-orb absolute -bottom-32 -right-32 w-96 h-96 rounded-full pointer-events-none opacity-70"></div>
-  <div class="fixed inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden opacity-[0.03]">
-    <span class="text-[28vw] font-black tracking-tighter leading-none">NOBAR</span>
-  </div>
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-65"></canvas>
+  <div class="film-grain fixed inset-0 pointer-events-none z-0 opacity-40"></div>
 
-  <header class="relative z-10 w-full max-w-5xl mx-auto px-6 py-6 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
-        <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
-        <circle cx="14.5" cy="9.5" r="2.2" fill="#FDE047"/>
-        <circle cx="20" cy="8.5" r="2.5" fill="#FDE047"/>
-        <circle cx="25" cy="10" r="2" fill="#FDE047"/>
-        <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
-        <path d="M14 14L15 33H17.5L17 14H14Z" fill="white" fill-opacity="0.88"/>
-        <path d="M21 14L20.5 33H23L24 14H21Z" fill="white" fill-opacity="0.88"/>
-      </svg>
-      <span class="font-bold tracking-tight text-sm">NobarYuk</span>
+  <header class="relative z-10 w-full max-w-md mx-auto px-5 pt-5 pb-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-2xl flex items-center justify-center border border-white/10 bg-white/5 backdrop-blur-md">
+        <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
+          <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
+          <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
+          <path d="M14 14L15 33H17.5L17 14H14Z" fill="white" fill-opacity="0.88"/>
+        </svg>
+      </div>
+      <span class="font-bold tracking-tight text-base">NobarYuk</span>
     </div>
 
-    <div class="inline-flex items-center gap-0.5 p-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-md">
-      <button onclick="setTheme('midnight')" class="text-[11px] font-medium px-3 py-1 rounded-full hover:bg-white/10 transition">Cinema</button>
-      <button onclick="setTheme('crt')" class="text-[11px] font-medium px-3 py-1 rounded-full hover:bg-white/10 transition">CRT</button>
-      <button onclick="setTheme('brutal')" class="text-[11px] font-medium px-3 py-1 rounded-full hover:bg-white/10 transition">Brutal</button>
+    <div class="flex items-center gap-2">
+      <button id="installBtn" onclick="installApp()" class="hidden text-[11px] font-bold px-3 py-1.5 rounded-full theme-btn-accent shadow-md active:scale-95 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Pasang App</span>
+      </button>
+      <button onclick="cycleTheme()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 backdrop-blur-md flex items-center justify-center transition" aria-label="Ganti Tema">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
     </div>
   </header>
 
-  <main class="relative z-10 w-full max-w-5xl mx-auto px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-    <div class="lg:col-span-7">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 text-[11px] font-medium mb-5">
-        <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--accent)"></span>
-        <span class="uppercase tracking-[0.18em] text-zinc-300">Live Sync Party</span>
+  <main class="relative z-10 w-full max-w-md mx-auto">
+    <div class="px-5 flex items-center gap-2 mt-2">
+      <button class="px-4 py-2 rounded-full text-xs font-semibold bg-white text-zinc-950 shadow-sm">Movies</button>
+      <button onclick="goTo('join.html')" class="px-4 py-2 rounded-full text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition">Join Room</button>
+      <button onclick="goTo('host.html')" class="px-4 py-2 rounded-full text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition">Cassette</button>
+    </div>
+
+    <div class="px-5 flex items-center justify-between mt-5 mb-3">
+      <div class="flex items-center gap-4 text-xs font-medium">
+        <span class="font-bold text-white border-b-2 pb-1" style="border-color: var(--accent)">Movie Chart</span>
+        <span class="text-zinc-400">Vintage</span>
+        <span class="text-zinc-400">Live Sync</span>
+      </div>
+      <span class="text-[11px] text-zinc-400">Reel 2026</span>
+    </div>
+
+    <div class="flex gap-4 overflow-x-auto no-scrollbar px-5 snap-x snap-mandatory py-2">
+      <div onclick="goTo('host.html')" class="light-sweep snap-center shrink-0 w-[78%] aspect-[3/4] rounded-[28px] border border-white/15 relative overflow-hidden cursor-pointer shadow-2xl transition active:scale-[0.98]" style="background: linear-gradient(160deg, #27272a, #09090b)">
+        <div class="absolute top-4 left-5 text-4xl font-black italic text-white/90 drop-shadow-lg">1</div>
+        <div class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center border border-white/10">
+          <svg class="w-4 h-4" style="color: var(--accent)" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5">
+          <span class="text-[10px] font-bold uppercase tracking-[0.22em] px-2 py-0.5 rounded bg-white/10 backdrop-blur-md">Classic 35mm</span>
+          <h2 class="text-2xl font-black tracking-tight mt-2 leading-tight">Midnight Cinema</h2>
+          <p class="text-[11px] text-zinc-300 mt-1">Host room baru &amp; buat kaset playlist.</p>
+        </div>
       </div>
 
-      <h1 class="text-6xl sm:text-7xl font-black tracking-tighter leading-[0.95]">
-        Nobar<span style="color: var(--accent)">Yuk.</span>
-      </h1>
-      <p class="mt-5 text-sm sm:text-base max-w-md leading-relaxed" style="color: var(--muted)">
-        Satu layar, playlist kaset sendiri, undangan tiket langsung ke WhatsApp, dan reaksi melayang real-time.
-      </p>
-
-      <div class="mt-8 max-w-sm space-y-3">
-        <input id="nameInput" type="text" placeholder="Nama panggilan kamu..."
-          class="w-full px-4 py-3.5 text-sm bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none focus:border-white/30 backdrop-blur-md transition" />
-
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="goTo('host.html')" class="py-3.5 px-5 theme-btn-accent rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition shadow-lg">
-            <span>Jadi Host</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-          <button onclick="goTo('join.html')" class="py-3.5 px-5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-semibold active:scale-[0.98] transition backdrop-blur-md">
-            Gabung
-          </button>
+      <div onclick="goTo('join.html')" class="snap-center shrink-0 w-[78%] aspect-[3/4] rounded-[28px] border border-white/15 relative overflow-hidden cursor-pointer shadow-2xl transition active:scale-[0.98]" style="background: linear-gradient(160deg, #164e63, #09090b)">
+        <div class="absolute top-4 left-5 text-4xl font-black italic text-white/90 drop-shadow-lg">2</div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5">
+          <span class="text-[10px] font-bold uppercase tracking-[0.22em] px-2 py-0.5 rounded bg-white/10 backdrop-blur-md">Retro VHS</span>
+          <h2 class="text-2xl font-black tracking-tight mt-2 leading-tight">Nobar Bareng</h2>
+          <p class="text-[11px] text-zinc-300 mt-1">Gabung lewat tiket WhatsApp dari Host.</p>
         </div>
       </div>
     </div>
 
-    <div class="lg:col-span-5 hidden sm:block">
-      <div class="light-sweep relative overflow-hidden rounded-3xl border border-white/10 p-6 backdrop-blur-xl shadow-2xl" style="background: linear-gradient(145deg, var(--surface), rgba(0,0,0,0.4))">
-        <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-zinc-400">
-          <span>Admit One</span>
-          <span style="color: var(--accent)">NobarYuk Pass</span>
-        </div>
+    <div class="px-5 mt-5 text-center">
+      <div class="flex items-center justify-center gap-2">
+        <h3 class="text-lg font-bold tracking-tight">NobarYuk Cinema Club</h3>
+        <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-zinc-950">HD</span>
+      </div>
+      <p class="text-[11px] text-zinc-400 mt-1">Vintage 3D Reel • Sync Real-time • Auto-hide 30s</p>
 
-        <div class="my-6 py-6 border-y border-dashed border-white/15">
-          <p class="text-xs text-zinc-400">Now Featuring</p>
-          <h3 class="text-2xl font-black tracking-tight mt-1">Your Next Watch</h3>
-          <div class="mt-4 flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-medium">YouTube Sync</span>
-            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-medium">Cassette Playlist</span>
-            <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-medium">Auto-Hide UI</span>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-[10px] uppercase tracking-widest text-zinc-500">Ticket Mode</p>
-            <p class="text-xs font-semibold mt-0.5">Instant WA Card</p>
-          </div>
-          <div class="flex gap-0.5 items-end h-7 opacity-70">
-            <span class="w-1 h-7 bg-white rounded-sm"></span>
-            <span class="w-0.5 h-5 bg-white rounded-sm"></span>
-            <span class="w-1.5 h-7 bg-white rounded-sm"></span>
-            <span class="w-0.5 h-4 bg-white rounded-sm"></span>
-            <span class="w-1 h-6 bg-white rounded-sm"></span>
-            <span class="w-1.5 h-7 bg-white rounded-sm"></span>
-            <span class="w-0.5 h-5 bg-white rounded-sm"></span>
-          </div>
-        </div>
+      <div class="mt-4 max-w-xs mx-auto space-y-2.5">
+        <input id="nameInput" type="text" placeholder="Nama panggilan kamu..."
+          class="w-full px-4 py-3 text-sm text-center bg-white/5 border border-white/10 rounded-full placeholder:text-zinc-500 focus:outline-none focus:border-white/30 backdrop-blur-md transition" />
+        <button onclick="goTo('host.html')" class="w-full py-3.5 rounded-full bg-white text-zinc-950 font-bold text-sm shadow-xl active:scale-95 transition">
+          Mulai Nobar Sekarang
+        </button>
       </div>
     </div>
   </main>
 
-  <footer class="relative z-10 w-full max-w-5xl mx-auto px-6 py-5 flex items-center justify-between text-[11px]" style="color: var(--muted)">
-    <span>NobarYuk</span>
-    <span>Tap anywhere • Auto-hide 60s</span>
-  </footer>
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-sm z-40 px-4 py-2 rounded-[28px] border border-white/15 bg-zinc-950/75 backdrop-blur-xl shadow-2xl flex items-center justify-between">
+    <a href="index.html" class="flex flex-col items-center gap-0.5 text-white w-12">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span class="text-[10px] font-medium">Home</span>
+    </a>
+    <a href="join.html" class="flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white transition w-12">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="text-[10px]">Join</span>
+    </a>
+    <button onclick="goTo('host.html')" class="-mt-8 w-14 h-14 rounded-full theme-btn-accent shadow-xl border-4 border-zinc-950 flex flex-col items-center justify-center active:scale-95 transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+      <span class="text-[9px] font-black uppercase tracking-wider mt-0.5">Host</span>
+    </button>
+    <button onclick="cycleTheme()" class="flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white transition w-12">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></svg>
+      <span class="text-[10px]">Tema</span>
+    </button>
+    <button onclick="installApp()" class="flex flex-col items-center gap-0.5 text-zinc-400 hover:text-white transition w-12">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="text-[10px]">App</span>
+    </button>
+  </nav>
 
   <script>
+    const THEMES = ["midnight", "crt", "brutal"];
     const savedTheme = localStorage.getItem("nobar_theme") || "midnight";
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.getElementById("nameInput").value = localStorage.getItem("nobar_name") || "";
 
-    function setTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("nobar_theme", theme);
+    function cycleTheme() {
+      const curr = document.documentElement.getAttribute("data-theme");
+      const next = THEMES[(THEMES.indexOf(curr) + 1) % THEMES.length];
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("nobar_theme", next);
     }
 
     function goTo(page) {
@@ -142,6 +159,76 @@
       if (name) localStorage.setItem("nobar_name", name);
       window.location.href = page;
     }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove("hidden");
+    });
+
+    async function installApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      } else {
+        alert("Buka menu browser (⋮) lalu pilih 'Tambahkan ke layar utama' untuk memasang NobarYuk.");
+      }
+    }
+
+    const canvas = document.getElementById("bgCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 5;
+
+    const reelGroup = new THREE.Group();
+    const ringGeo = new THREE.TorusGeometry(2.1, 0.04, 16, 100);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xe11d48, wireframe: true, transparent: true, opacity: 0.35 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    reelGroup.add(ring);
+
+    const innerGeo = new THREE.TorusGeometry(1.25, 0.02, 12, 64);
+    const innerRing = new THREE.Mesh(innerGeo, ringMat);
+    reelGroup.add(innerRing);
+
+    const particleGeo = new THREE.BufferGeometry();
+    const count = 160;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 14;
+    }
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xfef08a, size: 0.04, transparent: true, opacity: 0.6 });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(reelGroup);
+    scene.add(particles);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      reelGroup.rotation.z += 0.0025;
+      reelGroup.rotation.x = Math.sin(Date.now() * 0.0004) * 0.25;
+      reelGroup.rotation.y = Math.cos(Date.now() * 0.0003) * 0.25;
+      particles.rotation.y -= 0.0008;
+      renderer.render(scene, camera);
+    }
+    animate();
   </script>
 </body>
 </html>
