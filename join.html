@@ -1,21 +1,26 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="midnight">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Gabung — NobarYuk</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z' fill='%23FEF08A'/%3E%3Cpath d='M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z' fill='%23e11d48'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23FF5D22'/%3E%3Cpath d='M14 11l12 7-12 7V11z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="themes.css" />
   <style>
+    body {
+      background-color: #FAF6F0;
+      color: #141414;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 20, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.055) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
     .ui-idle { opacity: 0 !important; pointer-events: none !important; transform: translateY(10px); }
     .ui-transition { transition: opacity 0.35s ease, transform 0.35s ease; }
     .curtain-panel {
       transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
-      background:
-        repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0px, rgba(0,0,0,0.35) 14px, transparent 14px, transparent 34px),
-        linear-gradient(180deg, #1a050a, #09090b);
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 14px, transparent 14px, transparent 34px), #141414;
     }
     .curtain-left { transform: translateX(-100%); }
     .curtain-right { transform: translateX(100%); }
@@ -28,110 +33,94 @@
       100% { transform: rotate(0deg); }
     }
     .phone-flip { animation: phoneFlip 1.4s ease-in-out infinite; }
-    .tv-frame {
-      box-shadow: 0 24px 60px -15px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.08);
+    .floating-emoji { position: absolute; bottom: 64px; animation: floatUp 3.2s ease-out forwards; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+      12% { opacity: 1; transform: translateY(-20px) translateX(0) scale(1.1); }
+      100% { transform: translateY(-220px) translateX(var(--drift-x, 12px)) scale(0.9); opacity: 0; }
     }
+    .popup-hidden { opacity: 0; transform: scale(0.85) translateY(8px); pointer-events: none; transition: all 0.2s ease; }
+    .popup-visible { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; transition: all 0.2s ease; }
+    .emoji-slot.active-hover { transform: scale(1.25); background: #FF5D22; }
+    .screen-locked .hide-on-lock { opacity: 0.15; pointer-events: none; }
+    .screen-locked #lockShield { position: absolute; inset: 0; z-index: 25; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased bg-black">
+<body class="min-h-screen flex flex-col font-sans antialiased">
 
   <div id="curtainTransition" class="fixed inset-0 z-[80] pointer-events-none overflow-hidden flex items-center justify-center">
-    <div class="curtain-panel curtain-left absolute inset-y-0 left-0 w-1/2 border-r border-white/10"></div>
-    <div class="curtain-panel curtain-right absolute inset-y-0 right-0 w-1/2 border-l border-white/10"></div>
-    <div id="curtainIconWrap" class="relative z-10 opacity-0 transition-opacity duration-200 flex items-center justify-center w-20 h-20 rounded-3xl bg-black/70 border border-white/15 backdrop-blur-md">
-      <svg class="w-10 h-10 phone-flip" style="color: var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    <div class="curtain-panel curtain-left absolute inset-y-0 left-0 w-1/2"></div>
+    <div class="curtain-panel curtain-right absolute inset-y-0 right-0 w-1/2"></div>
+    <div id="curtainIconWrap" class="relative z-10 opacity-0 transition-opacity duration-200 flex items-center justify-center w-20 h-20 rounded-3xl bg-[#FF5D22] text-white shadow-2xl">
+      <svg class="w-10 h-10 phone-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
     </div>
   </div>
 
-  <div id="joinModal" class="fixed inset-0 z-50 flex items-center justify-center p-5" style="background: var(--bg)">
-    <div class="w-full max-w-sm p-6 rounded-3xl border border-white/10 shadow-2xl space-y-4" style="background: var(--surface)">
+  <div id="joinModal" class="fixed inset-0 z-50 bg-[#FAF6F0] flex items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-white p-6 rounded-[30px] border border-neutral-200 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <a href="index.html" class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <a href="index.html" class="w-9 h-9 rounded-full bg-neutral-100 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
         </a>
-        <span class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--accent)">Admit One</span>
+        <span class="px-3 py-1 rounded-full bg-[#FF5D22]/15 text-[#FF5D22] text-[10px] font-black uppercase tracking-widest">Admit One</span>
       </div>
-      <div class="space-y-3">
-        <input id="nameInput" type="text" placeholder="Nama kamu..."
-          class="w-full px-4 py-3 text-sm bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none" />
-        <input id="roomInput" type="text" placeholder="Kode room"
-          class="w-full px-4 py-3 text-sm font-mono uppercase tracking-widest bg-white/5 border border-white/10 rounded-xl placeholder:text-zinc-500 focus:outline-none" />
-        <button onclick="joinRoom()" class="w-full py-3.5 theme-btn-accent rounded-xl text-sm font-bold active:scale-95 transition">▶</button>
-      </div>
+      <h1 class="text-3xl font-black tracking-tight">Join Room.</h1>
+      <input id="nameInput" type="text" placeholder="Nama kamu..."
+        class="w-full px-4 py-3 text-sm bg-[#FAF6F0] border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#FF5D22]" />
+      <input id="roomInput" type="text" placeholder="Kode room"
+        class="w-full px-4 py-3 text-sm font-mono uppercase tracking-widest bg-[#FAF6F0] border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#FF5D22]" />
+      <button onclick="joinRoom()" class="w-full py-3.5 rounded-2xl bg-[#FF5D22] hover:bg-[#ea4c14] text-white text-sm font-extrabold active:scale-95 transition">
+        Masuk Layar
+      </button>
     </div>
   </div>
 
-  <header class="hide-on-lock w-full px-4 py-3 flex items-center justify-between border-b border-white/10" style="background: var(--surface)">
-    <a href="index.html" aria-label="Kembali" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  <header class="hide-on-lock w-full max-w-4xl mx-auto px-4 pt-4 pb-3 flex items-center justify-between">
+    <a href="index.html" aria-label="Kembali" class="w-10 h-10 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
     </a>
-    <span id="movieTitleHeader" class="font-semibold text-sm truncate px-3">NobarYuk</span>
-    <div class="flex items-center gap-1.5">
-      <button onclick="cycleTheme()" aria-label="Tema" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></svg>
-      </button>
-      <button onclick="manualSync()" aria-label="Sync" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-      </button>
-    </div>
+    <span id="movieTitleHeader" class="font-black text-sm truncate px-3">NobarYuk</span>
+    <button onclick="manualSync()" class="px-4 h-10 rounded-full bg-[#141414] text-white text-xs font-bold shadow-sm active:scale-95 transition">Sync</button>
   </header>
 
-  <main class="flex-1 flex flex-col items-center justify-center relative px-0 sm:px-4">
-    <div id="videoStage" class="tv-frame relative w-full max-w-6xl aspect-video bg-zinc-950 overflow-hidden sm:rounded-2xl">
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 flex flex-col justify-center pb-10">
+    <div id="videoStage" class="relative w-full aspect-video bg-neutral-950 rounded-[24px] overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.35)] border-2 border-[#141414]">
       <div id="player" class="w-full h-full"></div>
       <div id="lockShield"></div>
 
-      <div id="filmCurtain" class="hidden absolute inset-0 bg-black/95 backdrop-blur-md z-15 flex items-center justify-center">
-        <div class="w-16 h-16 rounded-full border border-white/15 bg-white/5 flex items-center justify-center">
-          <svg class="w-7 h-7" style="color: var(--accent)" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      <div id="filmCurtain" class="hidden absolute inset-0 bg-[#141414]/95 z-15 flex items-center justify-center">
+        <div class="w-16 h-16 rounded-full bg-[#FF5D22] text-white flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
         </div>
       </div>
 
       <div id="reactionOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
-      <div class="dynamic-ui ui-transition absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-30 flex items-center gap-2">
-        <button id="cleanHoldBtn" aria-label="Kunci" class="w-10 h-10 rounded-full bg-zinc-950/75 border border-white/15 backdrop-blur-md flex items-center justify-center text-zinc-100 active:scale-95 transition">
-          <span id="lockIcon">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-          </span>
+      <div class="dynamic-ui ui-transition absolute bottom-3 left-3 z-30 flex items-center gap-2">
+        <button id="cleanHoldBtn" aria-label="Kunci" class="w-10 h-10 rounded-full bg-white/90 text-[#141414] shadow-md flex items-center justify-center active:scale-95 transition">
+          <span id="lockIcon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></span>
         </button>
-
-        <button onclick="rotateWithCurtain()" aria-label="Rotasi" class="hide-on-lock w-10 h-10 rounded-full bg-zinc-950/75 border border-white/15 backdrop-blur-md flex items-center justify-center text-zinc-100 active:scale-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <button onclick="rotateWithCurtain()" aria-label="Rotasi" class="hide-on-lock w-10 h-10 rounded-full bg-white/90 text-[#141414] shadow-md flex items-center justify-center active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         </button>
       </div>
 
-      <div class="dynamic-ui ui-transition hide-on-lock absolute bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end">
-        <div id="emojiPopup" class="popup-hidden mb-3 p-2 bg-zinc-950/90 border border-white/15 rounded-2xl backdrop-blur-md shadow-2xl">
+      <div class="dynamic-ui ui-transition hide-on-lock absolute bottom-3 right-3 z-30 flex flex-col items-end">
+        <div id="emojiPopup" class="popup-hidden mb-3 p-2 bg-white border border-neutral-200 rounded-2xl shadow-xl">
           <div id="emojiGrid" class="grid grid-cols-5 gap-1.5"></div>
         </div>
-        <button id="reactionTrigger" aria-label="Emoji" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-zinc-950/75 border border-white/15 backdrop-blur-md flex items-center justify-center active:scale-95 transition">
-          <svg class="w-5 h-5" style="color: var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <button id="reactionTrigger" aria-label="Emoji" class="w-10 h-10 rounded-full bg-[#FF5D22] text-white shadow-md flex items-center justify-center active:scale-95 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         </button>
       </div>
     </div>
   </main>
-
-  <div id="rotateModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-5">
-    <button onclick="confirmRotatePlay()" aria-label="Rotasi" class="w-24 h-24 rounded-3xl border border-white/20 bg-zinc-900/90 flex items-center justify-center shadow-2xl active:scale-95 transition">
-      <svg class="w-11 h-11 phone-flip" style="color: var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-    </button>
-  </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, push, onValue, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
     import { firebaseConfig, EMOJI_SET } from "./firebase-config.js";
-
-    const THEMES = ["midnight", "crt", "brutal"];
-    document.documentElement.setAttribute("data-theme", localStorage.getItem("nobar_theme") || "midnight");
-    window.cycleTheme = () => {
-      const curr = document.documentElement.getAttribute("data-theme");
-      const next = THEMES[(THEMES.indexOf(curr) + 1) % THEMES.length];
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("nobar_theme", next);
-    };
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("room")) {
@@ -143,44 +132,8 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let player, isPlayerReady = false, currentRoom = "", userName = "Penonton", lastVideoId = "", latestState = null, hasPromptedRotate = false;
+    let player, isPlayerReady = false, currentRoom = "", userName = "Penonton", lastVideoId = "", latestState = null;
     const joinedAt = Date.now();
-
-    function promptRotateIfPortrait() {
-      if (hasPromptedRotate || window.innerWidth >= window.innerHeight) return;
-      hasPromptedRotate = true;
-      document.getElementById("rotateModal").classList.remove("hidden");
-    }
-
-    window.confirmRotatePlay = async () => {
-      document.getElementById("rotateModal").classList.add("hidden");
-      await window.rotateWithCurtain();
-      if (isPlayerReady && latestState?.status === "playing") player.playVideo();
-    };
-
-    window.rotateWithCurtain = async () => {
-      const wrap = document.getElementById("curtainTransition");
-      const icon = document.getElementById("curtainIconWrap");
-      const stage = document.getElementById("videoStage");
-
-      wrap.classList.add("curtains-closed");
-      icon.style.opacity = "1";
-      await new Promise((r) => setTimeout(r, 600));
-
-      try {
-        if (!document.fullscreenElement) {
-          await stage.requestFullscreen();
-          if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
-        } else {
-          if (screen.orientation?.unlock) screen.orientation.unlock();
-          await document.exitFullscreen();
-        }
-      } catch (e) {}
-
-      await new Promise((r) => setTimeout(r, 450));
-      icon.style.opacity = "0";
-      wrap.classList.remove("curtains-closed");
-    };
 
     function initYouTubePlayer() {
       if (player) return;
@@ -189,9 +142,7 @@
         width: "100%",
         videoId: "n4vBbWozVwE",
         playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: window.location.origin },
-        events: {
-          onReady: () => { isPlayerReady = true; if (latestState) applyState(latestState); }
-        }
+        events: { onReady: () => { isPlayerReady = true; if (latestState) applyState(latestState); } }
       });
     }
     window.onYouTubeIframeAPIReady = initYouTubePlayer;
@@ -199,13 +150,12 @@
 
     window.joinRoom = () => {
       const code = document.getElementById("roomInput").value.trim().toUpperCase();
-      if (!code) return;
+      if (!code) return alert("Masukkan kode room.");
       userName = document.getElementById("nameInput").value.trim() || "Penonton";
       localStorage.setItem("nobar_name", userName);
       currentRoom = code;
       document.getElementById("joinModal").classList.add("hidden");
       initListeners();
-      promptRotateIfPortrait();
     };
 
     function applyState(data) {
@@ -226,13 +176,34 @@
 
     window.manualSync = () => applyState(latestState);
 
+    window.rotateWithCurtain = async () => {
+      const wrap = document.getElementById("curtainTransition");
+      const icon = document.getElementById("curtainIconWrap");
+      const stage = document.getElementById("videoStage");
+      wrap.classList.add("curtains-closed");
+      icon.style.opacity = "1";
+      await new Promise((r) => setTimeout(r, 600));
+      try {
+        if (!document.fullscreenElement) {
+          await stage.requestFullscreen();
+          if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
+        } else {
+          if (screen.orientation?.unlock) screen.orientation.unlock();
+          await document.exitFullscreen();
+        }
+      } catch (e) {}
+      await new Promise((r) => setTimeout(r, 420));
+      icon.style.opacity = "0";
+      wrap.classList.remove("curtains-closed");
+    };
+
     let idleTimer;
     function resetIdleTimer() {
       document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.remove("ui-idle"));
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.add("ui-idle"));
-      }, 30000);
+      }, 15000);
     }
     ["pointerdown", "touchstart", "mousemove", "keydown"].forEach((e) => window.addEventListener(e, resetIdleTimer, { passive: true }));
     resetIdleTimer();
@@ -257,7 +228,7 @@
       el.className = "floating-emoji flex flex-col items-center select-none";
       el.style.left = `${Math.floor(Math.random() * 76) + 12}%`;
       el.style.setProperty("--drift-x", `${(Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 10)}px`);
-      el.innerHTML = `<span class="text-4xl sm:text-5xl leading-none">${emoji}</span><span class="mt-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/60 text-white/90">${senderName}</span>`;
+      el.innerHTML = `<span class="text-4xl leading-none">${emoji}</span><span class="mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#141414] shadow">${senderName}</span>`;
       overlay.appendChild(el);
       setTimeout(() => el.remove(), 3300);
     }
@@ -276,7 +247,7 @@
       const slot = document.createElement("button");
       slot.type = "button";
       slot.dataset.emoji = emoji;
-      slot.className = "emoji-slot w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-xl";
+      slot.className = "emoji-slot w-10 h-10 rounded-xl bg-neutral-100 hover:bg-orange-100 flex items-center justify-center text-xl transition";
       slot.textContent = emoji;
       slot.addEventListener("click", (e) => { e.stopPropagation(); sendReaction(emoji); closePopup(); });
       gridEl.appendChild(slot);
@@ -301,11 +272,7 @@
     });
     window.addEventListener("pointerup", () => {
       clearTimeout(holdTimer);
-      if (isHolding) {
-        if (selectedEmoji) sendReaction(selectedEmoji);
-        closePopup();
-        isHolding = false;
-      }
+      if (isHolding) { if (selectedEmoji) sendReaction(selectedEmoji); closePopup(); isHolding = false; }
     });
     triggerBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -316,8 +283,8 @@
       if (isPopupOpen && !popupEl.contains(e.target) && !triggerBtn.contains(e.target)) closePopup();
     });
 
-    const SVG_LOCK = `<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-    const SVG_UNLOCK = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+    const SVG_LOCK = `<svg class="w-4 h-4 text-[#FF5D22]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const SVG_UNLOCK = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
     const lockBtn = document.getElementById("cleanHoldBtn");
     const lockIcon = document.getElementById("lockIcon");
     let isLocked = false, unlockTimer = null;
