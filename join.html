@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Gabung — NobarYuk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="themes.css" />
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- MODAL INPUT KODE ROOM -->
+  <div id="joinModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: var(--bg)">
+    <div class="w-full max-w-sm theme-surface border p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="text-xs hover:underline" style="color: var(--muted)">← Kembali</a>
+        <!-- Logo Popcorn SVG -->
+        <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
+          <circle cx="14.5" cy="9.5" r="2.2" fill="#FDE047"/>
+          <circle cx="20" cy="8.5" r="2.5" fill="#FDE047"/>
+          <circle cx="25" cy="10" r="2" fill="#FDE047"/>
+          <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
+          <path d="M14 14L15 33H17.5L17 14H14Z" fill="white" fill-opacity="0.88"/>
+          <path d="M21 14L20.5 33H23L24 14H21Z" fill="white" fill-opacity="0.88"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-black tracking-tight mt-3">Gabung NobarYuk.</h1>
+      <p class="text-xs mt-1" style="color: var(--muted)">Masukkan kode room dari Host.</p>
+
+      <div class="space-y-3.5 mt-5">
+        <div>
+          <label class="text-[11px] uppercase tracking-wider" style="color: var(--muted)">Nama Panggilan</label>
+          <input id="nameInput" type="text" placeholder="Contoh: Risma"
+            class="w-full mt-1 px-3.5 py-2.5 theme-surface-alt border text-sm focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-[11px] uppercase tracking-wider" style="color: var(--muted)">Kode Room</label>
+          <input id="roomInput" type="text" placeholder="Contoh: AB12CD"
+            class="w-full mt-1 px-3.5 py-2.5 theme-surface-alt border text-sm uppercase tracking-widest focus:outline-none" />
+        </div>
+        <button onclick="joinRoom()" class="w-full py-3 theme-btn-accent text-sm mt-1">
+          Masuk Layar Nobar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="hide-on-lock border-b px-4 py-3 flex items-center justify-between transition-opacity duration-200" style="border-color: var(--border); background: var(--surface)">
+    <div class="flex items-center gap-2.5">
+      <a href="index.html" class="text-xs px-2.5 py-1 theme-surface-alt border hover:opacity-80">←</a>
+      <!-- Logo Popcorn SVG -->
+      <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12.5 14C10.5 14 9 12.6 9 10.8C9 9.2 10.2 7.8 11.8 7.6C12.3 5.5 14.2 4 16.5 4C17.8 4 19 4.5 19.9 5.4C20.7 4.5 21.9 4 23.2 4C25.5 4 27.4 5.6 27.8 7.8C29.3 8.1 30.5 9.4 30.5 11C30.5 12.7 29.1 14 27.3 14H12.5Z" fill="#FEF08A"/>
+        <circle cx="14.5" cy="9.5" r="2.2" fill="#FDE047"/>
+        <circle cx="20" cy="8.5" r="2.5" fill="#FDE047"/>
+        <circle cx="25" cy="10" r="2" fill="#FDE047"/>
+        <path d="M8.5 14H28.5L26.2 31C26 32.1 25.1 33 24 33H13C11.9 33 11 32.1 10.8 31L8.5 14Z" style="fill: var(--accent)"/>
+        <path d="M14 14L15 33H17.5L17 14H14Z" fill="white" fill-opacity="0.88"/>
+        <path d="M21 14L20.5 33H23L24 14H21Z" fill="white" fill-opacity="0.88"/>
+      </svg>
+      <span class="font-bold text-sm hidden sm:inline">NobarYuk</span>
+      <span class="text-xs opacity-60">•</span>
+      <strong id="displayRoom" class="text-sm tracking-widest" style="color: var(--accent)">-</strong>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="cycleTheme()" class="text-xs px-2.5 py-1.5 theme-surface-alt border">Tema</button>
+      <button onclick="manualSync()" class="text-xs px-3 py-1.5 theme-surface-alt border">Sync</button>
+    </div>
+  </header>
+
+  <!-- MAIN AREA -->
+  <main class="flex-1 flex flex-col items-center justify-center bg-black relative">
+    <div class="relative w-full max-w-6xl aspect-video bg-zinc-950 overflow-hidden shadow-2xl">
+      <div id="player" class="w-full h-full"></div>
+
+      <!-- PERISAI CLEAN HOLD -->
+      <div id="lockShield"></div>
+
+      <!-- TIRAI FILM OFF DARI HOST -->
+      <div id="filmCurtain" class="curtain-overlay hidden absolute inset-0 bg-black/95 backdrop-blur-md z-15 flex flex-col items-center justify-center text-center p-6">
+        <span class="text-[11px] uppercase tracking-[0.25em]" style="color: var(--accent)">Intermission</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Menunggu Host...</h2>
+        <p class="text-xs sm:text-sm mt-1.5 max-w-sm" style="color: var(--muted)">
+          Host sedang menjeda atau menyiapkan tontonan berikutnya.
+        </p>
+      </div>
+
+      <!-- OVERLAY EMOJI MELAYANG -->
+      <div id="reactionOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+      <!-- TOMBOL CLEAN HOLD -->
+      <button id="cleanHoldBtn" aria-label="Kunci Layar"
+        class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-30 h-11 px-3.5 rounded-full bg-zinc-900/80 border border-zinc-700/80 backdrop-blur-md flex items-center gap-1.5 text-xs font-medium text-white/90 transition active:scale-95">
+        <span id="lockIcon">🔓</span>
+        <span id="lockLabel" class="hidden sm:inline">Clean Hold</span>
+      </button>
+
+      <!-- TRIGGER EMOJI ALA ML -->
+      <div class="hide-on-lock absolute bottom-3 right-3 sm:bottom-5 sm:right-5 z-30 flex flex-col items-end transition-opacity duration-200">
+        <div id="emojiPopup" class="popup-hidden mb-3 p-2 bg-zinc-950/90 border border-zinc-700/80 rounded-2xl backdrop-blur-md shadow-2xl">
+          <div id="emojiGrid" class="grid grid-cols-5 gap-1.5"></div>
+          <p class="text-[9px] text-center text-zinc-400 mt-1.5 tracking-wide">Tap atau geser &amp; lepas</p>
+        </div>
+        <button id="reactionTrigger" aria-label="Buka Reaksi Emoji"
+          class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-zinc-900/90 border-2 shadow-xl backdrop-blur-md flex items-center justify-center text-2xl sm:text-3xl transition active:scale-95"
+          style="border-color: var(--accent)">
+          😊
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onValue, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { firebaseConfig, EMOJI_SET } from "./firebase-config.js";
+
+    const THEMES = ["midnight", "crt", "brutal"];
+    const savedTheme = localStorage.getItem("nobar_theme") || "midnight";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    window.cycleTheme = () => {
+      const curr = document.documentElement.getAttribute("data-theme");
+      const next = THEMES[(THEMES.indexOf(curr) + 1) % THEMES.length];
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("nobar_theme", next);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("room")) document.getElementById("roomInput").value = params.get("room").toUpperCase();
+    document.getElementById("nameInput").value = localStorage.getItem("nobar_name") || "";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let player;
+    let isPlayerReady = false;
+    let currentRoom = "";
+    let userName = "Penonton";
+    let lastVideoId = "";
+    let latestState = null;
+    const joinedAt = Date.now();
+
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player("player", {
+        height: "100%",
+        width: "100%",
+        videoId: "jfKfPfyJRdk",
+        playerVars: { playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => {
+            isPlayerReady = true;
+            if (latestState) applyState(latestState);
+          }
+        }
+      });
+    };
+
+    window.joinRoom = () => {
+      const code = document.getElementById("roomInput").value.trim().toUpperCase();
+      if (!code) return alert("Masukkan kode room terlebih dahulu.");
+      userName = document.getElementById("nameInput").value.trim() || "Penonton";
+      localStorage.setItem("nobar_name", userName);
+      currentRoom = code;
+
+      document.getElementById("joinModal").classList.add("hidden");
+      document.getElementById("displayRoom").textContent = currentRoom;
+      initListeners();
+    };
+
+    function applyState(data) {
+      if (!data) return;
+      const curtain = document.getElementById("filmCurtain");
+      if (data.filmOn === false) {
+        curtain.classList.remove("hidden");
+        if (isPlayerReady) player.pauseVideo();
+        return;
+      } else {
+        curtain.classList.add("hidden");
+      }
+
+      if (!isPlayerReady) return;
+      if (data.videoId && data.videoId !== lastVideoId) {
+        lastVideoId = data.videoId;
+        player.loadVideoById(data.videoId, data.time || 0);
+      } else {
+        const diff = Math.abs(player.getCurrentTime() - (data.time || 0));
+        if (diff > 2.5) player.seekTo(data.time || 0, true);
+      }
+
+      if (data.status === "playing") player.playVideo();
+      else if (data.status === "paused") player.pauseVideo();
+    }
+
+    window.manualSync = () => applyState(latestState);
+
+    function initListeners() {
+      onValue(ref(db, `rooms/${currentRoom}/state`), (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        latestState = data;
+        applyState(data);
+      });
+
+      const reactionsRef = query(ref(db, `rooms/${currentRoom}/reactions`), limitToLast(10));
+      onChildAdded(reactionsRef, (snap) => {
+        const data = snap.val();
+        if (!data || data.createdAt < joinedAt - 1500) return;
+        spawnFloatingEmoji(data.emoji, data.user || "Penonton");
+      });
+    }
+
+    function spawnFloatingEmoji(emoji, senderName) {
+      const overlay = document.getElementById("reactionOverlay");
+      const el = document.createElement("div");
+      el.className = "floating-emoji flex flex-col items-center select-none";
+      const leftPos = Math.floor(Math.random() * 76) + 12;
+      const drift = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 10);
+      el.style.left = `${leftPos}%`;
+      el.style.setProperty("--drift-x", `${drift}px`);
+      el.innerHTML = `<span class="text-4xl sm:text-5xl leading-none">${emoji}</span><span class="mt-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/60 text-white/90">${senderName}</span>`;
+      overlay.appendChild(el);
+      setTimeout(() => el.remove(), 3300);
+    }
+
+    function sendReaction(emoji) {
+      if (!currentRoom) return;
+      push(ref(db, `rooms/${currentRoom}/reactions`), {
+        emoji,
+        user: userName,
+        createdAt: Date.now()
+      });
+    }
+
+    const triggerBtn = document.getElementById("reactionTrigger");
+    const popupEl = document.getElementById("emojiPopup");
+    const gridEl = document.getElementById("emojiGrid");
+    let isPopupOpen = false, isHolding = false, holdTimer = null, selectedEmoji = null;
+
+    EMOJI_SET.forEach((emoji) => {
+      const slot = document.createElement("button");
+      slot.type = "button";
+      slot.dataset.emoji = emoji;
+      slot.className = "emoji-slot w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-zinc-900/90 border border-zinc-800 flex items-center justify-center text-xl sm:text-2xl";
+      slot.textContent = emoji;
+      slot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sendReaction(emoji);
+        closePopup();
+      });
+      gridEl.appendChild(slot);
+    });
+
+    function openPopup() { isPopupOpen = true; popupEl.classList.replace("popup-hidden", "popup-visible"); }
+    function closePopup() { isPopupOpen = false; selectedEmoji = null; clearHover(); popupEl.classList.replace("popup-visible", "popup-hidden"); }
+    function clearHover() { document.querySelectorAll(".emoji-slot").forEach((el) => el.classList.remove("active-hover")); }
+
+    triggerBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      isHolding = false;
+      selectedEmoji = null;
+      holdTimer = setTimeout(() => { isHolding = true; openPopup(); }, 160);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!isHolding || !isPopupOpen) return;
+      const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".emoji-slot");
+      clearHover();
+      if (slot?.dataset.emoji) { slot.classList.add("active-hover"); selectedEmoji = slot.dataset.emoji; }
+      else selectedEmoji = null;
+    });
+    window.addEventListener("pointerup", () => {
+      clearTimeout(holdTimer);
+      if (isHolding) {
+        if (selectedEmoji) sendReaction(selectedEmoji);
+        closePopup();
+        isHolding = false;
+      }
+    });
+    triggerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isHolding) return;
+      isPopupOpen ? closePopup() : openPopup();
+    });
+    document.addEventListener("click", (e) => {
+      if (isPopupOpen && !popupEl.contains(e.target) && !triggerBtn.contains(e.target)) closePopup();
+    });
+
+    const lockBtn = document.getElementById("cleanHoldBtn");
+    const lockIcon = document.getElementById("lockIcon");
+    const lockLabel = document.getElementById("lockLabel");
+    let isLocked = false, unlockTimer = null;
+
+    lockBtn.addEventListener("pointerdown", () => {
+      if (!isLocked) return;
+      lockLabel.textContent = "Tahan 1.5s...";
+      unlockTimer = setTimeout(() => {
+        isLocked = false;
+        document.body.classList.remove("screen-locked");
+        lockIcon.textContent = "🔓";
+        lockLabel.textContent = "Clean Hold";
+      }, 1500);
+    });
+    window.addEventListener("pointerup", () => {
+      clearTimeout(unlockTimer);
+      if (isLocked) lockLabel.textContent = "Tahan buka";
+    });
+    lockBtn.addEventListener("click", () => {
+      if (isLocked) return;
+      isLocked = true;
+      document.body.classList.add("screen-locked");
+      lockIcon.textContent = "🔒";
+      lockLabel.textContent = "Tahan buka";
+      closePopup();
+    });
+  </script>
+</body>
+</html>
