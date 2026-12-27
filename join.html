@@ -2,282 +2,242 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NobarYuk — Masuk Layar</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#FF5D22" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NobarYuk — Penonton</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { cream: '#FAF6F0', ink: '#141414', pop: '#FF5D22' },
-          fontFamily: {
-            heading: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-            sans: ['Inter', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #141414;
-      color: #FAF6F0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-    .ticket-card {
-      position: relative;
-      background: #FAF6F0;
-      color: #141414;
-      border-radius: 26px;
-      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.65);
-    }
-    .ticket-notch-l, .ticket-notch-r {
+    body { background: #0b0b0f; color: #f4f4f5; overflow: hidden; }
+    /* Lapisan transparan agar penonton tidak bisa klik pause/seek di iframe */
+    #player-shield {
       position: absolute;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: #141414;
-      top: 56%;
-      transform: translateY(-50%);
-    }
-    .ticket-notch-l { left: -12px; }
-    .ticket-notch-r { right: -12px; }
-    .di-wrap {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-      z-index: 40;
-      width: auto;
-      max-width: calc(100% - 28px);
-    }
-    .di-bar {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      background: #1F1F21;
-      border-radius: 999px;
-      box-shadow:
-        0 18px 36px -8px rgba(0, 0, 0, 0.65),
-        0 6px 12px -4px rgba(0, 0, 0, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      touch-action: pan-x;
-      user-select: none;
-    }
-    .di-item {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 44px;
-      min-width: 48px;
-      padding: 0 14px;
-      border-radius: 999px;
-      color: #737373;
+      inset: 0;
+      z-index: 10;
       background: transparent;
-      border: 0;
-      font-size: 12px;
-      font-weight: 700;
-      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
-      -webkit-tap-highlight-color: transparent;
+      pointer-events: auto;
     }
-    .di-item i { font-size: 18px; line-height: 1; }
-    .di-item .di-label { display: none; white-space: nowrap; }
-    .di-item.is-selected {
-      background: #333336;
-      color: #E5E5E5;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 4px 10px rgba(0, 0, 0, 0.4);
-      transform: translateY(-1px);
+    /* Animasi emoji melayang */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
     }
-    .di-item.is-selected .di-label { display: inline; }
-    .di-item:active { transform: scale(0.94); }
+    .emoji-float {
+      position: absolute;
+      bottom: 80px;
+      font-size: 2rem;
+      pointer-events: none;
+      animation: floatUp 2.2s ease-out forwards;
+      z-index: 30;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-center px-5 pt-8 pb-28">
-  <main class="w-full max-w-[390px] mx-auto">
-    <div class="flex items-center justify-between mb-6">
-      <a href="index.html" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-        <i class="bi bi-arrow-left text-lg"></i>
-      </a>
-      <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">SCREEN PASS • 2026</span>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- Layar Awal Wajib: agar browser mengizinkan Autoplay bersuara -->
+  <div id="entry-overlay" class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-6 text-center">
+    <h1 class="text-3xl font-bold mb-2">NobarYuk</h1>
+    <p class="text-zinc-400 mb-6 text-sm">Siap menonton bersama? Video akan otomatis mengikuti posisi host.</p>
+    <input id="username-input" type="text" placeholder="Masukkan nama kamu..." class="bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2 mb-4 w-64 text-center focus:outline-none focus:border-amber-500" />
+    <button id="join-btn" class="bg-amber-500 hover:bg-amber-400 text-black font-semibold px-6 py-2.5 rounded-full transition">
+      Masuk &amp; Mulai Nonton
+    </button>
+  </div>
+
+  <!-- Header Minimal -->
+  <header class="h-12 px-4 flex items-center justify-between bg-zinc-950/90 border-b border-zinc-800 shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="font-bold text-amber-400">NobarYuk</span>
+      <span id="room-badge" class="text-xs bg-zinc-800 px-2 py-0.5 rounded text-zinc-300">Room: -</span>
     </div>
+    <span class="text-xs text-zinc-400">Mode Penonton (Sinkron ke Host)</span>
+  </header>
 
-    <div class="ticket-card overflow-hidden">
-      <div class="ticket-notch-l"></div>
-      <div class="ticket-notch-r"></div>
+  <!-- Area Utama: Player + Chat -->
+  <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+    
+    <!-- Wadah Video (Terkunci / Read-Only) -->
+    <section class="relative flex-1 bg-black flex items-center justify-center overflow-hidden">
+      <div id="yt-player" class="w-full h-full"></div>
+      <!-- Tameng penutup klik -->
+      <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
+      
+      <!-- Layer Emoji Melayang -->
+      <div id="emoji-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
-      <div class="px-6 pt-6 pb-5">
-        <div class="flex items-center justify-between mb-3">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ink text-cream font-mono text-[10px] font-bold tracking-wider">
-            <i class="bi bi-broadcast text-pop"></i> LIVE ROOM
-          </span>
-          <span class="font-mono text-[11px] font-bold text-neutral-400">ROW A • 01</span>
-        </div>
-
-        <h1 class="font-heading text-[32px] leading-[0.95] tracking-tight text-ink">
-          Masuk<br/>Layar Bareng.
-        </h1>
-        <p class="text-xs text-neutral-500 mt-2">Tiket aman? Tempel kodenya, gas nonton.</p>
+      <!-- Bar Emoji Bawah -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-zinc-900/80 backdrop-blur px-3 py-1.5 rounded-full border border-zinc-700">
+        <button onclick="sendEmoji('😂')" class="text-xl hover:scale-125 transition">😂</button>
+        <button onclick="sendEmoji('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
+        <button onclick="sendEmoji('❤️')" class="text-xl hover:scale-125 transition">❤️</button>
+        <button onclick="sendEmoji('😮')" class="text-xl hover:scale-125 transition">😮</button>
+        <button onclick="sendEmoji('😭')" class="text-xl hover:scale-125 transition">😭</button>
+        <button onclick="sendEmoji('👏')" class="text-xl hover:scale-125 transition">👏</button>
+        <button onclick="sendEmoji('🍿')" class="text-xl hover:scale-125 transition">🍿</button>
       </div>
+    </section>
 
-      <div class="border-t-2 border-dashed border-neutral-300 mx-5"></div>
+    <!-- Panel Chat Sesi -->
+    <aside class="h-64 md:h-auto md:w-80 bg-zinc-950 border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col shrink-0">
+      <div class="p-3 border-b border-zinc-800 text-sm font-semibold">Live Chat</div>
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+      <form id="chat-form" class="p-2 border-t border-zinc-800 flex gap-2">
+        <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500" />
+        <button type="submit" class="bg-amber-500 text-black font-semibold px-3 py-1.5 rounded-lg text-sm">Kirim</button>
+      </form>
+    </aside>
 
-      <div class="px-6 pt-5 pb-6 space-y-3.5">
-        <div>
-          <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Username</label>
-          <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-neutral-300 focus-within:border-ink transition">
-            <i class="bi bi-person-fill text-neutral-400"></i>
-            <input id="joinName" type="text" placeholder="Username"
-              class="w-full text-sm font-semibold bg-transparent text-ink focus:outline-none placeholder:text-neutral-400" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Kode Tiket</label>
-          <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-neutral-300 focus-within:border-pop transition">
-            <i class="bi bi-ticket-perforated-fill text-pop"></i>
-            <input id="roomCode" type="text" placeholder="NOBAR-XXXX" autocapitalize="characters"
-              class="w-full font-mono text-base font-bold tracking-widest uppercase bg-transparent text-ink focus:outline-none placeholder:text-neutral-300" />
-          </div>
-        </div>
-
-        <button type="button" onclick="enterRoom()"
-          class="w-full mt-2 py-4 rounded-xl bg-pop hover:bg-[#ea4c14] text-white font-heading font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-pop/25 active:scale-[0.98] transition">
-          <span>Sobek Tiket &amp; Masuk</span>
-          <i class="bi bi-arrow-right-circle-fill text-base"></i>
-        </button>
-
-        <div class="pt-2 flex flex-col items-center opacity-35" aria-hidden="true">
-          <div class="w-full h-7 flex items-stretch justify-between gap-[2px]">
-            <span class="bg-ink w-[3px]"></span><span class="bg-ink w-[1px]"></span><span class="bg-ink w-[4px]"></span>
-            <span class="bg-ink w-[2px]"></span><span class="bg-ink w-[1px]"></span><span class="bg-ink w-[5px]"></span>
-            <span class="bg-ink w-[2px]"></span><span class="bg-ink w-[3px]"></span><span class="bg-ink w-[1px]"></span>
-            <span class="bg-ink w-[4px]"></span><span class="bg-ink w-[2px]"></span><span class="bg-ink w-[3px]"></span>
-            <span class="bg-ink w-[1px]"></span><span class="bg-ink w-[5px]"></span><span class="bg-ink w-[2px]"></span>
-            <span class="bg-ink w-[2px]"></span><span class="bg-ink w-[4px]"></span><span class="bg-ink w-[1px]"></span>
-            <span class="bg-ink w-[3px]"></span><span class="bg-ink w-[2px]"></span><span class="bg-ink w-[4px]"></span>
-          </div>
-          <span class="font-mono text-[9px] tracking-[0.35em] mt-1">NOBARYUK-ACCESS</span>
-        </div>
-      </div>
-    </div>
   </main>
 
-  <nav class="di-wrap" aria-label="Navigasi Utama">
-    <div class="di-bar" id="diBar">
-      <button type="button" class="di-item" data-action="draft" aria-label="Draft">
-        <i class="bi bi-folder-plus"></i>
-        <span class="di-label">Draft</span>
-      </button>
-      <button type="button" class="di-item" data-action="host" aria-label="Host">
-        <i class="bi bi-play-circle-fill"></i>
-        <span class="di-label">Host</span>
-      </button>
-      <button type="button" class="di-item is-selected" data-action="join" aria-label="Join">
-        <i class="bi bi-ticket-perforated-fill"></i>
-        <span class="di-label">Join</span>
-      </button>
-      <button type="button" class="di-item" data-action="app" aria-label="App">
-        <i class="bi bi-cloud-arrow-down-fill"></i>
-        <span class="di-label">App</span>
-      </button>
-    </div>
-  </nav>
+  <!-- Firebase Compat SDK & Config Anda -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
-    const nameEl = document.getElementById("joinName");
-    const codeEl = document.getElementById("roomCode");
-    nameEl.value = localStorage.getItem("nobar_name") || "";
-
     const params = new URLSearchParams(window.location.search);
-    const inviteCode = params.get("code");
-    if (inviteCode) {
-      codeEl.value = inviteCode.trim().toUpperCase();
-    }
+    const roomId = params.get('room') || 'default';
+    document.getElementById('room-badge').textContent = `Room: ${roomId}`;
 
-    function enterRoom() {
-      const name = nameEl.value.trim();
-      if (!name) {
-        alert("Isi username dulu sebelum masuk.");
-        nameEl.focus();
-        return;
-      }
-      const code = codeEl.value.trim().toUpperCase();
-      if (!code) {
-        alert("Masukkan kode tiket dari host dulu.");
-        codeEl.focus();
-        return;
-      }
-      localStorage.setItem("nobar_name", name);
-      localStorage.setItem("nobar_room_code", code);
-      window.location.href = "host.html?mode=join&code=" + encodeURIComponent(code);
-    }
-    codeEl.addEventListener("keydown", (e) => { if (e.key === "Enter") enterRoom(); });
+    let username = 'Penonton';
+    let player = null;
+    let isPlayerReady = false;
+    let hasJoined = false;
+    let latestSyncData = null;
 
-    let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-    async function installApp() {
-      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-      else alert("Menu browser (⋮) → Tambahkan ke layar utama");
-    }
+    const db = firebase.database();
 
-    (function () {
-      const bar = document.getElementById("diBar");
-      const items = Array.from(bar.querySelectorAll(".di-item"));
-      let selectedIdx = 2;
-
-      function setSelected(idx) {
-        selectedIdx = idx;
-        items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
-      }
-
-      function runAction(action) {
-        if (action === "draft") window.location.href = "index.html";
-        else if (action === "host") window.location.href = "host.html";
-        else if (action === "join") enterRoom();
-        else if (action === "app") installApp();
-      }
-
-      items.forEach((item, idx) => {
-        item.addEventListener("click", () => {
-          if (idx === selectedIdx) runAction(item.dataset.action);
-          else setSelected(idx);
-        });
+    // 1. Inisialisasi YouTube Player TANPA kontrol
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          autoplay: 0,
+          controls: 0,        // Sembunyikan kontrol YouTube
+          disablekb: 1,       // Matikan shortcut keyboard
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            isPlayerReady = true;
+            if (hasJoined && latestSyncData) {
+              applySync(latestSyncData);
+            }
+          }
+        }
       });
-    })();
+    }
 
-    function haptic(pattern = 12) {
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate(pattern); } catch (e) {}
+    // 2. Klik tombol Masuk agar browser mengizinkan Autoplay
+    document.getElementById('join-btn').addEventListener('click', () => {
+      const inputName = document.getElementById('username-input').value.trim();
+      if (inputName) username = inputName;
+      hasJoined = true;
+      document.getElementById('entry-overlay').classList.add('hidden');
+      if (isPlayerReady && latestSyncData) {
+        applySync(latestSyncData);
+      }
+    });
+
+    // 3. Dengarkan perintah Sync dari Host (Read-Only)
+    db.ref(`rooms/${roomId}/sync`).on('value', (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+      latestSyncData = data;
+      if (hasJoined && isPlayerReady) {
+        applySync(data);
+      }
+    });
+
+    function applySync(data) {
+      if (!player || !data.videoId) return;
+
+      // Hitung kompensasi jeda jaringan (lag)
+      const lagSeconds = data.updatedAt ? (Date.now() - data.updatedAt) / 1000 : 0;
+      const targetTime = data.isPlaying ? (Number(data.time) || 0) + lagSeconds : (Number(data.time) || 0);
+
+      const currentVideoId = player.getVideoData ? player.getVideoData().video_id : '';
+
+      // Jika ganti video, muat langsung dari titik waktu Host (bukan 0!)
+      if (currentVideoId !== data.videoId) {
+        player.loadVideoById({
+          videoId: data.videoId,
+          startSeconds: Math.max(0, targetTime)
+        });
+      } else {
+        // Jika video sama, gunakan seekTo jika selisih > 1.5 detik
+        const currentTime = player.getCurrentTime ? player.getCurrentTime() : 0;
+        if (Math.abs(currentTime - targetTime) > 1.5) {
+          player.seekTo(Math.max(0, targetTime), true);
+        }
+      }
+
+      // Paksa Auto-Play atau Pause sesuai status Host
+      if (data.isPlaying) {
+        player.playVideo();
+      } else {
+        player.pauseVideo();
       }
     }
-    document.addEventListener("pointerdown", (e) => {
-      const target = e.target.closest("button, a, .di-item");
-      if (!target || target.disabled) return;
-      if (target.classList.contains("di-item")) haptic(10);
-      else haptic(14);
-    }, { passive: true });
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    // 4. Emoji Melayang (Push ke /reactions)
+    function sendEmoji(emoji) {
+      db.ref(`rooms/${roomId}/reactions`).push({
+        emoji,
+        user: username,
+        ts: Date.now()
+      });
+    }
+
+    db.ref(`rooms/${roomId}/reactions`).limitToLast(1).on('child_added', (snap) => {
+      const data = snap.val();
+      if (!data || Date.now() - (data.ts || 0) > 5000) return;
+      spawnFloatingEmoji(data.emoji);
+    });
+
+    function spawnFloatingEmoji(emoji) {
+      const layer = document.getElementById('emoji-layer');
+      const el = document.createElement('div');
+      el.className = 'emoji-float';
+      el.textContent = emoji;
+      el.style.left = `${15 + Math.random() * 70}%`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    // 5. Chat Sesi (Push ke /chat)
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatBox = document.getElementById('chat-messages');
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      db.ref(`rooms/${roomId}/chat`).push({
+        user: username,
+        text,
+        ts: Date.now()
+      });
+      chatInput.value = '';
+    });
+
+    db.ref(`rooms/${roomId}/chat`).limitToLast(50).on('child_added', (snap) => {
+      const msg = snap.val();
+      if (!msg) return;
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="font-semibold text-amber-400">${escapeHtml(msg.user)}:</span> <span class="text-zinc-200">${escapeHtml(msg.text)}</span>`;
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
   </script>
 </body>
 </html>
