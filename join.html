@@ -2,12 +2,20 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NobarYuk — Penonton</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background: #0b0b0f; color: #f4f4f5; overflow: hidden; }
-    /* Lapisan transparan agar penonton tidak bisa klik pause/seek di iframe */
+    body {
+      background-color: #fbfaf8;
+      background-image:
+        linear-gradient(to right, #ebe6df 1px, transparent 1px),
+        linear-gradient(to bottom, #ebe6df 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #1c1917;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    /* Tameng transparan agar penonton tidak bisa pause/seek manual */
     #player-shield {
       position: absolute;
       inset: 0;
@@ -15,90 +23,110 @@
       background: transparent;
       pointer-events: auto;
     }
-    /* Animasi emoji melayang */
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
     }
     .emoji-float {
-      position: absolute;
-      bottom: 80px;
-      font-size: 2rem;
+      position: fixed;
+      bottom: 96px;
+      font-size: 2.2rem;
       pointer-events: none;
       animation: floatUp 2.2s ease-out forwards;
-      z-index: 30;
+      z-index: 60;
     }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-28">
 
-  <!-- Layar Awal Wajib: agar browser mengizinkan Autoplay bersuara -->
-  <div id="entry-overlay" class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-6 text-center">
-    <h1 class="text-3xl font-bold mb-2">NobarYuk</h1>
-    <p class="text-zinc-400 mb-6 text-sm">Siap menonton bersama? Video akan otomatis mengikuti posisi host.</p>
-    <input id="username-input" type="text" placeholder="Masukkan nama kamu..." class="bg-zinc-900 border border-zinc-700 rounded-lg px-4 py-2 mb-4 w-64 text-center focus:outline-none focus:border-amber-500" />
-    <button id="join-btn" class="bg-amber-500 hover:bg-amber-400 text-black font-semibold px-6 py-2.5 rounded-full transition">
+  <!-- Layar Awal Masuk (Wajib agar Browser Mengizinkan Autoplay) -->
+  <div id="entry-overlay" class="fixed inset-0 z-50 bg-[#fbfaf8]/95 backdrop-blur flex flex-col items-center justify-center p-6 text-center">
+    <div class="text-xs font-bold tracking-widest text-orange-500 uppercase mb-1">NobarYuk</div>
+    <h1 class="text-2xl font-extrabold text-stone-900 mb-2">Gabung Nonton Bareng</h1>
+    <p class="text-sm text-stone-500 mb-5 max-w-xs">Video akan otomatis sinkron mengikuti posisi waktu host.</p>
+    <input id="username-input" type="text" placeholder="Masukkan nama kamu..." class="w-64 bg-white border border-stone-300 rounded-full px-4 py-2.5 text-center text-sm mb-4 shadow-sm focus:outline-none focus:border-orange-500" />
+    <button id="join-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-7 py-2.5 rounded-full shadow-md transition">
       Masuk &amp; Mulai Nonton
     </button>
   </div>
 
-  <!-- Header Minimal -->
-  <header class="h-12 px-4 flex items-center justify-between bg-zinc-950/90 border-b border-zinc-800 shrink-0">
-    <div class="flex items-center gap-2">
-      <span class="font-bold text-amber-400">NobarYuk</span>
-      <span id="room-badge" class="text-xs bg-zinc-800 px-2 py-0.5 rounded text-zinc-300">Room: -</span>
+  <!-- Header Atas -->
+  <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="index.html" class="w-10 h-10 rounded-full bg-white shadow-sm border border-stone-200 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="min-w-0">
+        <div id="room-code-label" class="text-[11px] font-bold tracking-wider text-orange-500 uppercase">NOBAR-XXXX</div>
+        <h1 id="video-title" class="text-sm font-bold text-stone-900 truncate">Menunggu host memutar video...</h1>
+      </div>
     </div>
-    <span class="text-xs text-zinc-400">Mode Penonton (Sinkron ke Host)</span>
+    <span class="bg-white border border-stone-200 text-stone-600 text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm shrink-0">
+      Penonton
+    </span>
   </header>
 
-  <!-- Area Utama: Player + Chat -->
-  <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
-    
-    <!-- Wadah Video (Terkunci / Read-Only) -->
-    <section class="relative flex-1 bg-black flex items-center justify-center overflow-hidden">
+  <!-- Video Player (Terkunci / Read-Only) -->
+  <section class="px-4">
+    <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-md">
       <div id="yt-player" class="w-full h-full"></div>
-      <!-- Tameng penutup klik -->
       <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
-      
-      <!-- Layer Emoji Melayang -->
-      <div id="emoji-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+    </div>
+  </section>
 
-      <!-- Bar Emoji Bawah -->
-      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 bg-zinc-900/80 backdrop-blur px-3 py-1.5 rounded-full border border-zinc-700">
-        <button onclick="sendEmoji('😂')" class="text-xl hover:scale-125 transition">😂</button>
-        <button onclick="sendEmoji('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
-        <button onclick="sendEmoji('❤️')" class="text-xl hover:scale-125 transition">❤️</button>
-        <button onclick="sendEmoji('😮')" class="text-xl hover:scale-125 transition">😮</button>
-        <button onclick="sendEmoji('😭')" class="text-xl hover:scale-125 transition">😭</button>
-        <button onclick="sendEmoji('👏')" class="text-xl hover:scale-125 transition">👏</button>
-        <button onclick="sendEmoji('🍿')" class="text-xl hover:scale-125 transition">🍿</button>
+  <!-- Live Chat (Langsung Terbuka karena Penonton Hanya Emoji & Chat) -->
+  <section class="px-4 mt-4 flex-1 flex flex-col">
+    <div class="bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-72">
+      <div class="px-4 py-2.5 border-b border-stone-100 text-xs font-bold text-stone-700 flex items-center gap-1.5">
+        <span>💬</span> Live Chat
       </div>
-    </section>
-
-    <!-- Panel Chat Sesi -->
-    <aside class="h-64 md:h-auto md:w-80 bg-zinc-950 border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col shrink-0">
-      <div class="p-3 border-b border-zinc-800 text-sm font-semibold">Live Chat</div>
       <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
-      <form id="chat-form" class="p-2 border-t border-zinc-800 flex gap-2">
-        <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500" />
-        <button type="submit" class="bg-amber-500 text-black font-semibold px-3 py-1.5 rounded-lg text-sm">Kirim</button>
+      <form id="chat-form" class="p-2 border-t border-stone-100 flex gap-2 bg-stone-50">
+        <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-white border border-stone-200 rounded-full px-3.5 py-1.5 text-sm focus:outline-none focus:border-orange-500" />
+        <button type="submit" class="bg-orange-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full shrink-0">Kirim</button>
       </form>
-    </aside>
+    </div>
+  </section>
 
-  </main>
+  <!-- Popup Emoji -->
+  <div id="emoji-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-stone-200 rounded-full px-3 py-2 shadow-xl flex items-center gap-2 z-50">
+    <button onclick="sendEmoji('😂')" class="text-2xl hover:scale-125 transition">😂</button>
+    <button onclick="sendEmoji('🔥')" class="text-2xl hover:scale-125 transition">🔥</button>
+    <button onclick="sendEmoji('❤️')" class="text-2xl hover:scale-125 transition">❤️</button>
+    <button onclick="sendEmoji('😮')" class="text-2xl hover:scale-125 transition">😮</button>
+    <button onclick="sendEmoji('😭')" class="text-2xl hover:scale-125 transition">😭</button>
+    <button onclick="sendEmoji('👏')" class="text-2xl hover:scale-125 transition">👏</button>
+    <button onclick="sendEmoji('🍿')" class="text-2xl hover:scale-125 transition">🍿</button>
+  </div>
 
-  <!-- Firebase Compat SDK & Config Anda -->
+  <!-- Layer Emoji Melayang -->
+  <div id="emoji-layer"></div>
+
+  <!-- Floating Bottom Bar (Khusus Join: TANPA Pause & TANPA Sync) -->
+  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-stone-900/95 backdrop-blur text-white rounded-full px-4 py-2 shadow-2xl flex items-center gap-4 z-40">
+    <button onclick="toggleFullscreen()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Layar Penuh">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+    </button>
+
+    <button onclick="toggleEmojiPopup()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Emoji">
+      <span class="text-xl">😊</span>
+    </button>
+
+    <button onclick="document.getElementById('chat-input').focus()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Chat">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+    </button>
+  </nav>
+
+  <!-- Firebase Compat SDK & Config -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="firebase-config.js"></script>
-
-  <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const roomId = params.get('room') || 'default';
-    document.getElementById('room-badge').textContent = `Room: ${roomId}`;
+    const roomId = (params.get('room') || 'DEFAULT').toUpperCase();
+    document.getElementById('room-code-label').textContent = roomId;
 
     let username = 'Penonton';
     let player = null;
@@ -106,17 +134,14 @@
     let hasJoined = false;
     let latestSyncData = null;
 
-    const db = firebase.database();
-
-    // 1. Inisialisasi YouTube Player TANPA kontrol
     function onYouTubeIframeAPIReady() {
       player = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
         playerVars: {
           autoplay: 0,
-          controls: 0,        // Sembunyikan kontrol YouTube
-          disablekb: 1,       // Matikan shortcut keyboard
+          controls: 0,     // Sembunyikan kontrol YouTube
+          disablekb: 1,    // Matikan shortcut spasi/panah
           rel: 0,
           modestbranding: 1,
           playsinline: 1
@@ -124,119 +149,100 @@
         events: {
           onReady: () => {
             isPlayerReady = true;
-            if (hasJoined && latestSyncData) {
-              applySync(latestSyncData);
-            }
+            if (hasJoined && latestSyncData) applySync(latestSyncData);
           }
         }
       });
     }
 
-    // 2. Klik tombol Masuk agar browser mengizinkan Autoplay
     document.getElementById('join-btn').addEventListener('click', () => {
-      const inputName = document.getElementById('username-input').value.trim();
-      if (inputName) username = inputName;
+      const name = document.getElementById('username-input').value.trim();
+      if (name) username = name;
       hasJoined = true;
       document.getElementById('entry-overlay').classList.add('hidden');
-      if (isPlayerReady && latestSyncData) {
-        applySync(latestSyncData);
-      }
+      if (isPlayerReady && latestSyncData) applySync(latestSyncData);
     });
 
-    // 3. Dengarkan perintah Sync dari Host (Read-Only)
+    // Terima perintah Sync dari Host (Read-Only)
     db.ref(`rooms/${roomId}/sync`).on('value', (snapshot) => {
       const data = snapshot.val();
       if (!data) return;
       latestSyncData = data;
-      if (hasJoined && isPlayerReady) {
-        applySync(data);
-      }
+      if (data.title) document.getElementById('video-title').textContent = data.title;
+      if (hasJoined && isPlayerReady) applySync(data);
     });
 
     function applySync(data) {
       if (!player || !data.videoId) return;
 
-      // Hitung kompensasi jeda jaringan (lag)
       const lagSeconds = data.updatedAt ? (Date.now() - data.updatedAt) / 1000 : 0;
       const targetTime = data.isPlaying ? (Number(data.time) || 0) + lagSeconds : (Number(data.time) || 0);
+      const currentVid = player.getVideoData ? player.getVideoData().video_id : '';
 
-      const currentVideoId = player.getVideoData ? player.getVideoData().video_id : '';
-
-      // Jika ganti video, muat langsung dari titik waktu Host (bukan 0!)
-      if (currentVideoId !== data.videoId) {
+      // Langsung mulai dari titik waktu host (bukan dari 0)
+      if (currentVid !== data.videoId) {
         player.loadVideoById({
           videoId: data.videoId,
           startSeconds: Math.max(0, targetTime)
         });
       } else {
-        // Jika video sama, gunakan seekTo jika selisih > 1.5 detik
-        const currentTime = player.getCurrentTime ? player.getCurrentTime() : 0;
-        if (Math.abs(currentTime - targetTime) > 1.5) {
+        const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
+        if (Math.abs(cur - targetTime) > 1.5) {
           player.seekTo(Math.max(0, targetTime), true);
         }
       }
 
-      // Paksa Auto-Play atau Pause sesuai status Host
-      if (data.isPlaying) {
-        player.playVideo();
-      } else {
-        player.pauseVideo();
-      }
+      if (data.isPlaying) player.playVideo();
+      else player.pauseVideo();
     }
 
-    // 4. Emoji Melayang (Push ke /reactions)
+    function toggleFullscreen() {
+      const el = document.getElementById('player-wrapper');
+      if (!document.fullscreenElement) el.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function toggleEmojiPopup() {
+      document.getElementById('emoji-popup').classList.toggle('hidden');
+    }
+
     function sendEmoji(emoji) {
-      db.ref(`rooms/${roomId}/reactions`).push({
-        emoji,
-        user: username,
-        ts: Date.now()
-      });
+      document.getElementById('emoji-popup').classList.add('hidden');
+      db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: username, ts: Date.now() });
     }
 
     db.ref(`rooms/${roomId}/reactions`).limitToLast(1).on('child_added', (snap) => {
       const data = snap.val();
       if (!data || Date.now() - (data.ts || 0) > 5000) return;
-      spawnFloatingEmoji(data.emoji);
-    });
-
-    function spawnFloatingEmoji(emoji) {
-      const layer = document.getElementById('emoji-layer');
       const el = document.createElement('div');
       el.className = 'emoji-float';
-      el.textContent = emoji;
+      el.textContent = data.emoji;
       el.style.left = `${15 + Math.random() * 70}%`;
-      layer.appendChild(el);
+      document.getElementById('emoji-layer').appendChild(el);
       setTimeout(() => el.remove(), 2200);
-    }
+    });
 
-    // 5. Chat Sesi (Push ke /chat)
-    const chatForm = document.getElementById('chat-form');
-    const chatInput = document.getElementById('chat-input');
     const chatBox = document.getElementById('chat-messages');
-
-    chatForm.addEventListener('submit', (e) => {
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const text = chatInput.value.trim();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
       if (!text) return;
-      db.ref(`rooms/${roomId}/chat`).push({
-        user: username,
-        text,
-        ts: Date.now()
-      });
-      chatInput.value = '';
+      db.ref(`rooms/${roomId}/chat`).push({ user: username, text, ts: Date.now() });
+      input.value = '';
     });
 
     db.ref(`rooms/${roomId}/chat`).limitToLast(50).on('child_added', (snap) => {
       const msg = snap.val();
       if (!msg) return;
       const row = document.createElement('div');
-      row.innerHTML = `<span class="font-semibold text-amber-400">${escapeHtml(msg.user)}:</span> <span class="text-zinc-200">${escapeHtml(msg.text)}</span>`;
+      row.innerHTML = `<span class="font-bold text-orange-500">${escapeHtml(msg.user)}:</span> <span class="text-stone-800">${escapeHtml(msg.text)}</span>`;
       chatBox.appendChild(row);
       chatBox.scrollTop = chatBox.scrollHeight;
     });
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
   </script>
 </body>
