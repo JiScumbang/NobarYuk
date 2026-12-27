@@ -50,7 +50,7 @@
     .ticket-notch-l { left: -12px; }
     .ticket-notch-r { right: -12px; }
 
-    /* Dynamic Island 3D Depth Nav (sama persis seperti index.html) */
+    /* Dynamic Island 3D Depth Nav (sama persis seperti index.html & host.html) */
     .di-wrap {
       position: fixed;
       left: 50%;
@@ -135,7 +135,7 @@
         <h1 class="font-heading text-[32px] leading-[0.95] tracking-tight text-ink">
           Masuk<br/>Layar Bareng.
         </h1>
-        <p class="text-xs text-neutral-500 mt-2">Tempel kode tiket dari host untuk mulai nonton bareng.</p>
+        <p class="text-xs text-neutral-500 mt-2">Tiket aman? Tempel kodenya, gas nonton.</p>
       </div>
 
       <div class="border-t-2 border-dashed border-neutral-300 mx-5"></div>
@@ -181,7 +181,7 @@
     </div>
   </main>
 
-  <!-- Dynamic Island Navigation (sama persis seperti index.html) -->
+  <!-- Dynamic Island Navigation (sama persis seperti index.html & host.html) -->
   <nav class="di-wrap" aria-label="Navigasi Utama">
     <div class="di-bar" id="diBar">
       <button type="button" class="di-item" data-action="draft" aria-label="Draft">
@@ -205,17 +205,25 @@
 
   <script>
     const nameEl = document.getElementById("joinName");
+    const codeEl = document.getElementById("roomCode");
     nameEl.value = localStorage.getItem("nobar_name") || "";
+
+    // Auto-fill kode tiket jika dibuka dari link undangan (?code=NOBAR-XXXX)
+    const params = new URLSearchParams(window.location.search);
+    const inviteCode = params.get("code");
+    if (inviteCode) {
+      codeEl.value = inviteCode.trim().toUpperCase();
+    }
 
     function enterRoom() {
       const name = nameEl.value.trim() || "Tamu";
-      const code = document.getElementById("roomCode").value.trim().toUpperCase();
+      const code = codeEl.value.trim().toUpperCase();
       if (!code) return alert("Masukkan kode tiket dari host dulu.");
       localStorage.setItem("nobar_name", name);
       localStorage.setItem("nobar_room_code", code);
       window.location.href = "host.html";
     }
-    document.getElementById("roomCode").addEventListener("keydown", (e) => { if (e.key === "Enter") enterRoom(); });
+    codeEl.addEventListener("keydown", (e) => { if (e.key === "Enter") enterRoom(); });
 
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
