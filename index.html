@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -23,7 +24,6 @@
       }
     };
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
   <style>
     body {
@@ -47,110 +47,108 @@
     .folder-tab { position: absolute; top: -11px; left: 0; width: 46%; height: 16px; border-radius: 10px 10px 0 0; }
     .paper-peek { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14); }
 
-    .video-row.dragging {
-      opacity: 0.92; transform: scale(1.02);
-      border-color: #FF5D22 !important;
-      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.22); z-index: 20;
+    /* Drag & Drop Smooth */
+    .video-row {
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-    .drag-handle { touch-action: none; cursor: grab; }
+    .video-row.dragging {
+      transition: none;
+      opacity: 0.96;
+      border-color: #FF5D22 !important;
+      box-shadow: 0 18px 32px -10px rgba(0, 0, 0, 0.28);
+      z-index: 30;
+    }
+    .video-row.placeholder-slot {
+      opacity: 0.35;
+      border-style: dashed !important;
+      border-color: #FF5D22 !important;
+    }
+    .drag-handle { touch-action: none; cursor: grab; user-select: none; }
     .drag-handle:active { cursor: grabbing; }
 
-    /* Fluid Sliding Bottom Nav */
-    .bn-bar {
+    /* Dynamic Island 3D Depth Nav (tanpa efek cahaya/shine, tanpa tombol Home, tanpa teks hint) */
+    .di-wrap {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      width: auto;
+      max-width: calc(100% - 28px);
+    }
+    .di-bar {
       position: relative;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      height: 68px;
-      padding: 0 6px;
+      gap: 6px;
+      padding: 6px 8px;
       background: #141414;
-      border-radius: 28px;
-      box-shadow: 0 12px 28px rgba(20, 20, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      box-shadow:
+        0 18px 36px -8px rgba(0, 0, 0, 0.45),
+        0 6px 12px -4px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       touch-action: pan-x;
       user-select: none;
     }
-    .bn-shine {
-      position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none;
-    }
-    .bn-shine::after {
-      content: ""; position: absolute; top: 0; left: -60%; width: 35%; height: 100%;
-      background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
-      transform: skewX(-18deg);
-      animation: bnShine 3.6s ease-in-out infinite;
-    }
-    @keyframes bnShine { 0% { left: -60%; } 55%, 100% { left: 130%; } }
-
-    .bn-thumb {
-      position: absolute;
-      top: -12px;
-      left: 0;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: #FF5D22;
-      box-shadow: 0 0 0 6px #141414, 0 8px 18px rgba(255, 93, 34, 0.45);
-      transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
-      pointer-events: none;
-      z-index: 1;
-    }
-    .bn-thumb.is-dragging { transition: none; }
-
-    .bn-item {
+    .di-item {
       position: relative;
       z-index: 2;
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 10px;
-      gap: 4px;
-      color: #A3A3A3;
-      font: 600 11px Inter, system-ui, sans-serif;
-      text-decoration: none;
-      background: transparent;
-      border: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .bn-icon {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
-      transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1), color 0.2s ease;
-    }
-    .bn-icon svg { width: 20px; height: 20px; }
-    .bn-label { line-height: 1; transition: color 0.2s ease; }
-
-    .bn-item.is-selected .bn-icon {
-      color: #FFFFFF;
-      transform: translateY(-23px);
-    }
-    .bn-item.is-selected .bn-label {
-      color: #FFFFFF;
+      gap: 6px;
+      height: 44px;
+      min-width: 48px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: #737373;
+      background: transparent;
+      border: 0;
+      font-size: 12px;
       font-weight: 700;
+      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .bn-shine::after { animation: none; display: none; }
-      .bn-thumb, .bn-icon { transition: none !important; }
+    .di-item i {
+      font-size: 18px;
+      line-height: 1;
+    }
+    .di-item .di-label {
+      display: none;
+      white-space: nowrap;
+    }
+    /* State fokus (tap 1x): kapsul dalam abu-abu 3D */
+    .di-item.is-selected {
+      background: #2C2C2E;
+      color: #E5E5E5;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 4px 10px rgba(0, 0, 0, 0.35);
+      transform: translateY(-1px);
+    }
+    .di-item.is-selected .di-label {
+      display: inline;
+    }
+    /* State aktif tap 2x (press feedback) */
+    .di-item:active {
+      transform: scale(0.94);
     }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-28">
 
   <main class="w-full max-w-[430px] mx-auto px-5 pt-7">
-    <!-- Header Bersih (tanpa tombol ganda di pojok kanan atas) -->
     <div>
       <h1 class="text-[clamp(2.4rem,10vw,3.1rem)] leading-[0.9] text-ink">Saved</h1>
       <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">0 draft folder</p>
     </div>
 
-    <div class="mt-4 flex items-center gap-2 bg-white/80 border border-neutral-200/90 rounded-full px-3.5 py-2 shadow-sm">
-      <i data-lucide="user" class="w-4 h-4 text-neutral-400 shrink-0"></i>
+    <div class="mt-4 flex items-center gap-2.5 bg-white/85 border border-neutral-200/90 rounded-full px-4 py-2.5 shadow-sm">
+      <i class="bi bi-person-fill text-neutral-400 text-base"></i>
       <input id="nameInput" type="text" placeholder="Nama kamu..."
         class="w-full text-sm bg-transparent text-ink placeholder:text-neutral-400 focus:outline-none font-medium" />
     </div>
@@ -158,36 +156,24 @@
     <section id="folderGrid" class="grid grid-cols-2 gap-x-4 gap-y-7 mt-8"></section>
   </main>
 
-  <!-- Fluid Slide + Double-Tap Floating Nav -->
-  <nav id="bottom-nav" aria-label="Navigasi Utama"
-    class="fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[406px] z-40"
-    style="bottom: calc(12px + env(safe-area-inset-bottom, 0px));">
-    <p id="navHint" class="text-center text-[10px] font-semibold text-neutral-500 mb-2 h-3.5 transition-opacity opacity-0">
-      Tap sekali lagi untuk membuka
-    </p>
-    <div class="bn-bar" id="bnBar">
-      <span class="bn-shine" aria-hidden="true"></span>
-      <span class="bn-thumb" id="bnThumb" aria-hidden="true"></span>
-
-      <button type="button" class="bn-item is-selected" data-action="home" aria-label="Home">
-        <span class="bn-icon"><i data-lucide="home"></i></span>
-        <span class="bn-label">Home</span>
+  <!-- Dynamic Island Navigation (tanpa Home, tanpa shine, tanpa teks hint, Bootstrap Icons) -->
+  <nav class="di-wrap" aria-label="Navigasi Utama">
+    <div class="di-bar" id="diBar">
+      <button type="button" class="di-item is-selected" data-action="draft" aria-label="Draft">
+        <i class="bi bi-folder-plus"></i>
+        <span class="di-label">Draft</span>
       </button>
-      <button type="button" class="bn-item" data-action="draft" aria-label="Draft">
-        <span class="bn-icon"><i data-lucide="folder-plus"></i></span>
-        <span class="bn-label">Draft</span>
+      <button type="button" class="di-item" data-action="host" aria-label="Host">
+        <i class="bi bi-play-circle-fill"></i>
+        <span class="di-label">Host</span>
       </button>
-      <button type="button" class="bn-item" data-action="host" aria-label="Host">
-        <span class="bn-icon"><i data-lucide="play"></i></span>
-        <span class="bn-label">Host</span>
+      <button type="button" class="di-item" data-action="join" aria-label="Join">
+        <i class="bi bi-ticket-perforated-fill"></i>
+        <span class="di-label">Join</span>
       </button>
-      <button type="button" class="bn-item" data-action="join" aria-label="Join">
-        <span class="bn-icon"><i data-lucide="log-in"></i></span>
-        <span class="bn-label">Join</span>
-      </button>
-      <button type="button" class="bn-item" data-action="app" aria-label="App">
-        <span class="bn-icon"><i data-lucide="download"></i></span>
-        <span class="bn-label">App</span>
+      <button type="button" class="di-item" data-action="app" aria-label="App">
+        <i class="bi bi-cloud-arrow-down-fill"></i>
+        <span class="di-label">App</span>
       </button>
     </div>
   </nav>
@@ -198,7 +184,7 @@
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-heading text-ink">Buat Draft Folder</h2>
         <button onclick="closeCreateFolderModal()" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <i class="bi bi-x-lg text-xs"></i>
         </button>
       </div>
       <input id="folderNameInput" type="text" placeholder="Contoh: Anime Weekend, Film Santai..."
@@ -219,12 +205,12 @@
           <h2 id="detailFolderTitle" class="text-lg font-heading text-ink truncate">Folder</h2>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="playCurrentFolder()" class="px-3.5 h-9 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
-            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <button onclick="playCurrentFolder()" class="px-3.5 h-9 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <i class="bi bi-play-fill text-sm"></i>
             <span>Putar</span>
           </button>
           <button onclick="closeFolderDetail()" class="w-9 h-9 rounded-full bg-neutral-200/80 flex items-center justify-center">
-            <i data-lucide="x" class="w-4 h-4"></i>
+            <i class="bi bi-x-lg text-xs"></i>
           </button>
         </div>
       </div>
@@ -234,17 +220,17 @@
           class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-pop" />
         <button id="addVideoBtn" onclick="addVideoToFolder()"
           class="px-4 py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white text-xs font-bold shrink-0 active:scale-95 transition flex items-center gap-1.5">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <i class="bi bi-plus-lg"></i>
           <span>Tambah</span>
         </button>
       </div>
 
       <p class="text-[11px] text-neutral-500 flex items-center justify-between shrink-0 px-0.5">
-        <span>Geser ikon <strong>≡</strong> untuk atur urutan</span>
-        <span>Ikon gambar = Cover</span>
+        <span>Geser <strong><i class="bi bi-grip-vertical"></i></strong> untuk atur urutan</span>
+        <span><i class="bi bi-image"></i> = Cover</span>
       </p>
 
-      <div id="detailVideoList" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
+      <div id="detailVideoList" class="flex-1 overflow-y-auto space-y-2 pr-0.5 pb-2"></div>
     </div>
   </div>
 
@@ -302,11 +288,10 @@
         grid.innerHTML = `
           <button onclick="openCreateFolderModal()" class="col-span-2 py-12 rounded-[24px] border-2 border-dashed border-neutral-300 text-neutral-500 flex flex-col items-center justify-center gap-2.5 hover:border-pop hover:text-pop transition bg-white/40">
             <span class="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center shadow-sm">
-              <i data-lucide="folder-plus" class="w-5 h-5"></i>
+              <i class="bi bi-folder-plus text-xl"></i>
             </span>
             <span class="text-xs font-bold">Buat draft folder pertama</span>
           </button>`;
-        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -325,10 +310,10 @@
           <div class="folder-tab" style="background-color:${theme.tab}"></div>
           <div class="absolute -top-4 right-3 flex items-center">
             <div class="paper-peek w-12 h-12 rounded-lg bg-white -rotate-6 border border-black/5 overflow-hidden flex items-center justify-center">
-              ${coverThumb ? `<img src="${coverThumb}" alt="" class="w-full h-full object-cover" />` : `<i data-lucide="film" class="w-4 h-4 text-neutral-400"></i>`}
+              ${coverThumb ? `<img src="${coverThumb}" alt="" class="w-full h-full object-cover" />` : `<i class="bi bi-film text-neutral-400"></i>`}
             </div>
             <div class="paper-peek w-10 h-11 rounded-lg bg-white rotate-6 -ml-5 border border-black/5 flex items-center justify-center">
-              <i data-lucide="play" class="w-3.5 h-3.5 text-neutral-800"></i>
+              <i class="bi bi-play-fill text-neutral-800 text-sm"></i>
             </div>
           </div>
           <div class="flex items-end justify-between gap-1 mt-3">
@@ -337,14 +322,13 @@
               <p class="text-[11px] opacity-75 mt-0.5 font-medium">${folder.videos.length} video</p>
             </div>
             <button onclick="event.stopPropagation(); deleteFolder('${folder.id}')" aria-label="Hapus folder"
-              class="w-6 h-6 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center shrink-0">
-              <i data-lucide="trash-2" class="w-3 h-3"></i>
+              class="w-7 h-7 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center shrink-0">
+              <i class="bi bi-trash3-fill text-[11px]"></i>
             </button>
           </div>
         `;
         grid.appendChild(card);
       });
-      if (window.lucide) lucide.createIcons();
     }
 
     function openCreateFolderModal() {
@@ -389,42 +373,82 @@
       renderFolders();
     }
 
+    /* Smooth Pointer Drag & Drop (mulus naik maupun turun + auto-scroll) */
     function attachDragAndDrop() {
       const list = document.getElementById("detailVideoList");
-      let draggedRow = null;
       list.querySelectorAll(".drag-handle").forEach((handle) => {
         handle.addEventListener("pointerdown", (e) => {
-          draggedRow = handle.closest(".video-row");
+          const draggedRow = handle.closest(".video-row");
           if (!draggedRow) return;
+          e.preventDefault();
+
+          const rect = draggedRow.getBoundingClientRect();
+          const listRect = list.getBoundingClientRect();
+          const offsetY = e.clientY - rect.top;
+
+          const placeholder = document.createElement("div");
+          placeholder.className = "video-row placeholder-slot rounded-2xl border-2 bg-orange-50/40";
+          placeholder.style.height = rect.height + "px";
+
           draggedRow.classList.add("dragging");
+          draggedRow.style.position = "fixed";
+          draggedRow.style.left = rect.left + "px";
+          draggedRow.style.top = rect.top + "px";
+          draggedRow.style.width = rect.width + "px";
+          draggedRow.style.pointerEvents = "none";
+
+          list.insertBefore(placeholder, draggedRow.nextSibling);
+          document.body.appendChild(draggedRow);
           handle.setPointerCapture(e.pointerId);
 
           const onMove = (ev) => {
-            if (!draggedRow) return;
-            const rows = Array.from(list.querySelectorAll(".video-row:not(.dragging)"));
-            let nextEl = null;
-            for (const row of rows) {
-              const box = row.getBoundingClientRect();
-              if (ev.clientY < box.top + box.height / 2) { nextEl = row; break; }
+            const newTop = ev.clientY - offsetY;
+            draggedRow.style.top = newTop + "px";
+
+            // Auto-scroll container kalau dekat atas/bawah
+            if (ev.clientY < listRect.top + 36) list.scrollTop -= 8;
+            else if (ev.clientY > listRect.bottom - 36) list.scrollTop += 8;
+
+            const siblings = Array.from(list.querySelectorAll(".video-row:not(.placeholder-slot)"));
+            let inserted = false;
+            for (const sib of siblings) {
+              const box = sib.getBoundingClientRect();
+              const mid = box.top + box.height / 2;
+              if (ev.clientY < mid) {
+                list.insertBefore(placeholder, sib);
+                inserted = true;
+                break;
+              }
             }
-            if (nextEl) list.insertBefore(draggedRow, nextEl);
-            else list.appendChild(draggedRow);
+            if (!inserted) list.appendChild(placeholder);
           };
+
           const onUp = () => {
             handle.removeEventListener("pointermove", onMove);
             handle.removeEventListener("pointerup", onUp);
             handle.removeEventListener("pointercancel", onUp);
-            if (!draggedRow) return;
+
             draggedRow.classList.remove("dragging");
+            draggedRow.style.position = "";
+            draggedRow.style.left = "";
+            draggedRow.style.top = "";
+            draggedRow.style.width = "";
+            draggedRow.style.pointerEvents = "";
+
+            list.insertBefore(draggedRow, placeholder);
+            placeholder.remove();
+
             const folder = folders.find((f) => f.id === activeFolderId);
             if (folder) {
-              folder.videos = Array.from(list.querySelectorAll(".video-row")).map((el) => folder.videos[Number(el.dataset.vidx)]).filter(Boolean);
+              folder.videos = Array.from(list.querySelectorAll(".video-row"))
+                .map((el) => folder.videos[Number(el.dataset.vidx)])
+                .filter(Boolean);
               saveFolders();
               renderDetailVideos();
               renderFolders();
             }
-            draggedRow = null;
           };
+
           handle.addEventListener("pointermove", onMove);
           handle.addEventListener("pointerup", onUp);
           handle.addEventListener("pointercancel", onUp);
@@ -450,23 +474,22 @@
         row.dataset.vidx = String(vIdx);
         row.className = "video-row p-2 rounded-2xl bg-white border border-neutral-200 flex items-center gap-2 shadow-sm";
         row.innerHTML = `
-          <button type="button" class="drag-handle w-6 h-10 flex items-center justify-center text-neutral-400 hover:text-ink shrink-0">
-            <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+          <button type="button" class="drag-handle w-7 h-10 flex items-center justify-center text-neutral-400 hover:text-ink shrink-0" aria-label="Geser urutan">
+            <i class="bi bi-grip-vertical text-lg"></i>
           </button>
           <img src="https://img.youtube.com/vi/${vid.videoId}/default.jpg" alt="" class="w-14 h-10 rounded-lg object-cover shrink-0 bg-neutral-200 ${isCover ? 'ring-2 ring-pop' : ''}" />
           <div class="min-w-0 flex-1">
             <p class="text-[11px] font-bold text-ink line-clamp-2 leading-snug">${vid.title}</p>
           </div>
-          <button type="button" onclick="setFolderCover('${vid.videoId}')" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isCover ? 'bg-pop text-white' : 'bg-neutral-100 text-neutral-500'}">
-            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+          <button type="button" onclick="setFolderCover('${vid.videoId}')" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isCover ? 'bg-pop text-white' : 'bg-neutral-100 text-neutral-500'}">
+            <i class="bi bi-image text-xs"></i>
           </button>
-          <button type="button" onclick="removeVideoFromFolder(${vIdx})" class="w-7 h-7 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center shrink-0">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <button type="button" onclick="removeVideoFromFolder(${vIdx})" class="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 hover:text-red-500 flex items-center justify-center shrink-0">
+            <i class="bi bi-x-lg text-[11px]"></i>
           </button>
         `;
         list.appendChild(row);
       });
-      if (window.lucide) lucide.createIcons();
       attachDragAndDrop();
     }
 
@@ -486,7 +509,7 @@
       saveFolders();
       input.value = "";
       btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Tambah</span>`;
+      btn.innerHTML = `<i class="bi bi-plus-lg"></i><span>Tambah</span>`;
       renderDetailVideos();
       renderFolders();
     }
@@ -522,31 +545,15 @@
       else alert("Menu browser (⋮) → Tambahkan ke layar utama");
     }
 
-    // Fluid Sliding + Double-Tap Navigation
+    // Dynamic Island: Tap 1x pilih (abu-abu), Tap 2x buka aksi
     (function () {
-      const bar = document.getElementById("bnBar");
-      const thumb = document.getElementById("bnThumb");
-      const hint = document.getElementById("navHint");
-      const items = Array.from(bar.querySelectorAll(".bn-item"));
+      const bar = document.getElementById("diBar");
+      const items = Array.from(bar.querySelectorAll(".di-item"));
       let selectedIdx = 0;
-      let isDragging = false;
-      let hintTimer = null;
 
-      function positionThumb(idx, instant = false) {
-        const itemRect = items[idx].getBoundingClientRect();
-        const barRect = bar.getBoundingClientRect();
-        const x = (itemRect.left - barRect.left) + (itemRect.width / 2) - 25;
-        if (instant) thumb.classList.add("is-dragging");
-        else thumb.classList.remove("is-dragging");
-        thumb.style.transform = `translate3d(${x}px, 0, 0)`;
-        items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
+      function setSelected(idx) {
         selectedIdx = idx;
-      }
-
-      function showHint() {
-        hint.classList.remove("opacity-0");
-        clearTimeout(hintTimer);
-        hintTimer = setTimeout(() => hint.classList.add("opacity-0"), 1500);
+        items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
       }
 
       function runAction(action) {
@@ -558,44 +565,14 @@
 
       items.forEach((item, idx) => {
         item.addEventListener("click", () => {
-          if (idx === selectedIdx) {
-            runAction(item.dataset.action);
-          } else {
-            positionThumb(idx);
-            if (item.dataset.action !== "home") showHint();
-          }
+          if (idx === selectedIdx) runAction(item.dataset.action);
+          else setSelected(idx);
         });
       });
-
-      bar.addEventListener("pointerdown", (e) => {
-        if (e.target.closest(".bn-item")) return;
-        isDragging = true;
-        thumb.classList.add("is-dragging");
-        bar.setPointerCapture(e.pointerId);
-      });
-
-      bar.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        const barRect = bar.getBoundingClientRect();
-        const relX = Math.max(0, Math.min(barRect.width, e.clientX - barRect.left));
-        const idx = Math.min(items.length - 1, Math.floor((relX / barRect.width) * items.length));
-        if (idx !== selectedIdx) {
-          positionThumb(idx);
-          if (items[idx].dataset.action !== "home") showHint();
-        }
-      });
-
-      const endDrag = () => { isDragging = false; thumb.classList.remove("is-dragging"); };
-      bar.addEventListener("pointerup", endDrag);
-      bar.addEventListener("pointercancel", endDrag);
-
-      window.addEventListener("resize", () => positionThumb(selectedIdx, true));
-      requestAnimationFrame(() => positionThumb(0, true));
     })();
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     renderFolders();
-    if (window.lucide) lucide.createIcons();
   </script>
 </body>
 </html>
