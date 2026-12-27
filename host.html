@@ -512,15 +512,115 @@
       alert("Kode tiket disalin: " + roomCode);
     }
 
-    function shareInviteLink() {
+    function createTicketBlob(code, hostName, listName) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 720;
+        canvas.height = 420;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#141414";
+        ctx.fillRect(0, 0, 720, 420);
+
+        const x = 36, y = 36, w = 648, h = 348, r = 28;
+        ctx.fillStyle = "#FAF6F0";
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+
+        ctx.fillStyle = "#141414";
+        ctx.beginPath();
+        ctx.arc(x, 224, 18, 0, Math.PI * 2);
+        ctx.arc(x + w, 224, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#D4D4D4";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 10]);
+        ctx.beginPath();
+        ctx.moveTo(x + 28, 224);
+        ctx.lineTo(x + w - 28, 224);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#141414";
+        ctx.beginPath();
+        ctx.roundRect(72, 68, 178, 34, 17);
+        ctx.fill();
+        ctx.fillStyle = "#FF5D22";
+        ctx.beginPath();
+        ctx.arc(92, 85, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FAF6F0";
+        ctx.font = "bold 14px monospace";
+        ctx.fillText("LIVE SCREEN PASS", 106, 90);
+
+        ctx.fillStyle = "#737373";
+        ctx.font = "bold 14px monospace";
+        ctx.fillText("NOBARYUK • 2026", 498, 90);
+
+        ctx.fillStyle = "#141414";
+        ctx.font = "800 38px sans-serif";
+        ctx.fillText("Undangan Nobar", 72, 152);
+
+        ctx.fillStyle = "#525252";
+        ctx.font = "600 18px sans-serif";
+        ctx.fillText("Host: " + hostName + "  •  List: " + listName, 72, 190);
+
+        ctx.fillStyle = "#737373";
+        ctx.font = "bold 14px monospace";
+        ctx.fillText("KODE TIKET", 72, 266);
+
+        ctx.fillStyle = "#FF5D22";
+        ctx.font = "800 44px monospace";
+        ctx.fillText(code, 72, 318);
+
+        const bars = [4, 2, 6, 3, 2, 8, 3, 5, 2, 6, 3, 4, 2, 7, 3, 4, 6, 2, 5];
+        let bx = 468;
+        ctx.fillStyle = "#141414";
+        for (let i = 0; i < bars.length; i++) {
+          ctx.fillRect(bx, 258, bars[i], 68);
+          bx += bars[i] + 5;
+        }
+
+        canvas.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
+    async function shareInviteLink() {
       const url = new URL("join.html", window.location.href);
       url.searchParams.set("code", roomCode);
+
+      const hostName = hostNameInput.value.trim() || "Host";
+      const sel = document.getElementById("playlistSelect");
+      const listName = (sel.options[sel.selectedIndex]?.text || "Nobar List").replace(/\s*\(\d+\s*video\)/i, "");
       const shareText = "Gas nobar! Masuk pake kode tiket: " + roomCode + "\nLink: " + url.toString();
+
+      const blob = await createTicketBlob(roomCode, hostName, listName);
+      const file = blob ? new File([blob], "tiket-" + roomCode + ".png", { type: "image/png" }) : null;
+
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: "Tiket NobarYuk",
+            text: shareText,
+            files: [file]
+          });
+          return;
+        } catch (e) {}
+      }
+
       if (navigator.share) {
         navigator.share({ title: "NobarYuk Invite", text: shareText, url: url.toString() }).catch(() => {});
       } else {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareText).catch(() => {});
+        }
+        if (blob) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "tiket-" + roomCode + ".png";
+          a.click();
         }
         alert("Link & kode undangan disalin:\n" + shareText);
       }
