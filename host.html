@@ -69,6 +69,20 @@
       height: 100vw;
       transform: translate(-50%, -50%) rotate(var(--rot, 90deg));
     }
+    #fs-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 110;
+      pointer-events: none;
+    }
+    #player-wrapper.fs-on.css-rot #fs-overlay {
+      inset: auto;
+      left: 50%;
+      top: 50%;
+      width: 100vh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(var(--rot, 90deg));
+    }
     #player-wrapper.fs-on iframe {
       position: absolute !important;
       top: 50% !important;
@@ -88,7 +102,7 @@
       align-items: flex-end;
       gap: 10px;
     }
-    #player-wrapper.fs-on #fs-controls { display: flex; }
+    #player-wrapper.fs-on #fs-controls { display: flex; pointer-events: auto; }
     .fs-btn {
       width: 46px;
       height: 46px;
@@ -122,6 +136,7 @@
       z-index: 115;
     }
     #fs-chat.open { display: flex; }
+    #fs-chat { pointer-events: auto; }
     #fs-chat-head {
       display: flex;
       align-items: center;
@@ -175,6 +190,7 @@
       z-index: 116;
     }
     #fs-emoji.open { display: flex; }
+    #fs-emoji { pointer-events: auto; }
     #fs-emoji button { font-size: 24px; }
     #fs-emoji-layer {
       position: absolute;
@@ -293,6 +309,7 @@
           <div id="fs-emoji-layer"></div>
         </div>
 
+        <div id="fs-overlay">
         <div id="fs-controls">
           <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
             <i class="bi bi-fullscreen-exit"></i>
@@ -327,6 +344,7 @@
           <button type="button" onclick="sendEmoji('😭')">😭</button>
           <button type="button" onclick="sendEmoji('👏')">👏</button>
           <button type="button" onclick="sendEmoji('🍿')">🍿</button>
+        </div>
         </div>
       </div>
     </section>
@@ -449,17 +467,19 @@
     const params = new URLSearchParams(window.location.search);
     const roomId = (params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 6)).toUpperCase();
     document.getElementById('room-code-label').textContent = roomId;
-    if (!params.get('room')) window.history.replaceState({}, '', `?room=${roomId}`);
+    if (!params.get('room')) {
+      params.set('room', roomId);
+      window.history.replaceState({}, '', `?${params}`);
+    }
 
     function loadPlaylistFromStorage() {
       try {
         const folders = JSON.parse(localStorage.getItem('nobar_folders') || '[]');
         if (!Array.isArray(folders) || folders.length === 0) return [];
         const folderId = params.get('folder');
-        const targetFolder = folderId
-          ? folders.find((f) => f.id === folderId) || folders[0]
-          : folders[0];
+        const targetFolder = folderId ? folders.find((f) => f.id === folderId) : folders[0];
         if (!targetFolder || !Array.isArray(targetFolder.videos)) return [];
+        playlistFolderId = targetFolder.id;
         return targetFolder.videos.map((v, i) => ({
           id: v.videoId || v.id,
           title: v.title || `Video #${i + 1}`
@@ -476,13 +496,18 @@
     let cssRot = false;
     let fsIdleTimer = null;
     let inviteText = '';
+    let playlistFolderId = null;
     let playlist = loadPlaylistFromStorage();
-    let currentVideoId = playlist.length > 0 ? playlist[0].id : '';
+    const savedIndex = localStorage.getItem('nobar_active_folder') === playlistFolderId
+      ? Number(localStorage.getItem('nobar_selected_idx'))
+      : 0;
+    let currentVideoId = playlist[Math.max(0, Math.min(savedIndex || 0, playlist.length - 1))]?.id || '';
     const hostName = 'Host';
     const themeMeta = document.querySelector('meta[name="theme-color"]');
 
+    if (playlistFolderId) localStorage.setItem('nobar_active_folder', playlistFolderId);
     if (playlist.length > 0) {
-      document.getElementById('video-title').textContent = playlist[0].title;
+      document.getElementById('video-title').textContent = playlist.find(video => video.id === currentVideoId)?.title || playlist[0].title;
     }
 
     function onYouTubeIframeAPIReady() {
@@ -501,6 +526,15 @@
               isCurrentlyPlaying = true;
               updatePlayIcon(true);
               const data = player.getVideoData ? player.getVideoData() : null;
+              if (data && data.video_id && playlist.some(video => video.id === data.video_id)) {
+                const changed = currentVideoId !== data.video_id;
+                currentVideoId = data.video_id;
+                if (playlistFolderId) {
+                  localStorage.setItem('nobar_active_folder', playlistFolderId);
+                  localStorage.setItem('nobar_selected_idx', String(playlist.findIndex(video => video.id === currentVideoId)));
+                }
+                if (changed) renderPlaylist();
+              }
               if (data && data.title) document.getElementById('video-title').textContent = data.title;
               syncToRoom(true, false);
             } else if (e.data === YT.PlayerState.PAUSED) {
@@ -534,8 +568,14 @@
 
     function playVideoById(videoId) {
       haptic(18);
+      const selectedIndex = playlist.findIndex(v => v.id === videoId);
+      if (selectedIndex < 0) return;
       currentVideoId = videoId;
-      const found = playlist.find(v => v.id === videoId);
+      const found = playlist[selectedIndex];
+      if (playlistFolderId) {
+        localStorage.setItem('nobar_active_folder', playlistFolderId);
+        localStorage.setItem('nobar_selected_idx', String(selectedIndex));
+      }
       if (found) document.getElementById('video-title').textContent = found.title;
       if (player && player.loadVideoById) {
         player.loadVideoById({ videoId, startSeconds: 0 });

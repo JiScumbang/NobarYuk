@@ -504,7 +504,8 @@
       if (!folder || !folder.videos.length) return showToast("Tambahkan minimal 1 video YouTube dulu.");
       localStorage.setItem("nobar_playlist", JSON.stringify(folder.videos));
       localStorage.setItem("nobar_selected_idx", "0");
-      window.location.href = "host.html";
+      localStorage.setItem("nobar_active_folder", folder.id);
+      window.location.href = `host.html?folder=${encodeURIComponent(folder.id)}`;
     }
 
     function goTo(page) { window.location.href = page; }
