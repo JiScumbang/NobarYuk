@@ -135,12 +135,6 @@
       <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">Nol playlist. Yuk spill tontonan kamu!</p>
     </div>
 
-    <div class="mt-4 flex items-center gap-2.5 bg-white/85 border border-neutral-200/90 rounded-full px-4 py-2.5 shadow-sm">
-      <i class="bi bi-person-fill text-neutral-400 text-base"></i>
-      <input id="nameInput" type="text" placeholder="Nama kamu..."
-        class="w-full text-sm bg-transparent text-ink placeholder:text-neutral-400 focus:outline-none font-medium" />
-    </div>
-
     <section id="folderGrid" class="grid grid-cols-2 gap-x-4 gap-y-7 mt-8"></section>
   </main>
 
@@ -232,15 +226,13 @@
       { bg: "#34D399", tab: "#10B981", ink: "#141414" }
     ];
 
-    const nameInput = document.getElementById("nameInput");
-    nameInput.value = localStorage.getItem("nobar_name") || "";
-    nameInput.addEventListener("input", () => {
-      localStorage.setItem("nobar_name", nameInput.value.trim());
-    });
-
     function loadFolders() {
-      const raw = JSON.parse(localStorage.getItem("nobar_folders") || "[]");
-      return Array.isArray(raw) ? raw : [];
+      try {
+        const raw = JSON.parse(localStorage.getItem("nobar_folders") || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
     }
     let folders = loadFolders();
     let activeFolderId = null;
@@ -363,7 +355,6 @@
       renderFolders();
     }
 
-    /* Smooth Pointer Drag & Drop */
     function attachDragAndDrop() {
       const list = document.getElementById("detailVideoList");
       list.querySelectorAll(".drag-handle").forEach((handle) => {
@@ -393,7 +384,6 @@
 
           const onMove = (ev) => {
             draggedRow.style.top = (ev.clientY - offsetY) + "px";
-
             if (ev.clientY < listRect.top + 36) list.scrollTop -= 8;
             else if (ev.clientY > listRect.bottom - 36) list.scrollTop += 8;
 
@@ -520,10 +510,7 @@
       window.location.href = "host.html";
     }
 
-    function goTo(page) {
-      if (nameInput.value.trim()) localStorage.setItem("nobar_name", nameInput.value.trim());
-      window.location.href = page;
-    }
+    function goTo(page) { window.location.href = page; }
 
     let deferredPrompt;
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
@@ -532,7 +519,6 @@
       else alert("Menu browser (⋮) → Tambahkan ke layar utama");
     }
 
-    // Dynamic Island: Tap 1x pilih (abu-abu), Tap 2x buka aksi
     (function () {
       const bar = document.getElementById("diBar");
       const items = Array.from(bar.querySelectorAll(".di-item"));
