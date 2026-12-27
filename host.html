@@ -41,7 +41,6 @@
       background-size: 40px 40px;
     }
     h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.025em; }
-
     .ticket-card {
       position: relative;
       background: #FAF6F0;
@@ -60,7 +59,6 @@
     }
     .ticket-notch-l { left: -12px; }
     .ticket-notch-r { right: -12px; }
-
     #curtainOverlay {
       position: fixed;
       inset: 0;
@@ -72,7 +70,6 @@
       transition: transform 0.36s cubic-bezier(0.77, 0, 0.18, 1);
     }
     #curtainOverlay.is-closed { transform: scaleX(1); }
-
     .stage-wrap {
       width: calc(100% + 16px);
       margin-left: -8px;
@@ -84,7 +81,6 @@
       position: relative;
       box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.35);
     }
-
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-160px) scale(1.35); opacity: 0; }
@@ -97,7 +93,6 @@
       animation: floatUp 1.5s ease-out forwards;
       z-index: 65;
     }
-
     .ls-only { display: none; }
     body.is-landscape .portrait-only { display: none !important; }
     body.is-landscape .ls-only { display: block; }
@@ -111,7 +106,6 @@
       z-index: 40;
       aspect-ratio: auto;
     }
-
     @media (orientation: landscape) and (max-height: 520px) {
       body.is-player-mode .portrait-only { display: none !important; }
       body.is-player-mode .ls-only { display: block; }
@@ -126,7 +120,6 @@
         aspect-ratio: auto;
       }
     }
-
     #lsDotBtn {
       position: fixed;
       top: 14px;
@@ -156,7 +149,6 @@
       transition: transform 0.38s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.22s ease;
     }
     #lsMenuPanel.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
-
     #lsChatFloating {
       position: fixed;
       left: 14px;
@@ -170,7 +162,6 @@
       transition: transform 0.28s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.2s ease;
     }
     #lsChatFloating.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
-
     .di-wrap {
       position: fixed;
       left: 50%;
@@ -235,7 +226,6 @@
 
   <div id="curtainOverlay" aria-hidden="true"></div>
 
-  <!-- STEP 1: SETUP ROOM -->
   <section id="setupScreen" class="min-h-screen flex flex-col justify-center px-5 pt-8 pb-28">
     <main class="w-full max-w-[390px] mx-auto">
       <div class="flex items-center justify-between mb-6">
@@ -267,10 +257,10 @@
 
         <div class="px-6 pt-5 pb-6 space-y-3.5">
           <div>
-            <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Nama Host</label>
+            <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Username</label>
             <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-neutral-300 focus-within:border-ink transition">
               <i class="bi bi-person-fill text-neutral-400"></i>
-              <input id="hostNameInput" type="text" placeholder="Contoh: Panji"
+              <input id="hostNameInput" type="text" placeholder="Username"
                 class="w-full text-sm font-semibold bg-transparent text-ink focus:outline-none placeholder:text-neutral-400" />
             </div>
           </div>
@@ -349,7 +339,6 @@
     </nav>
   </section>
 
-  <!-- STEP 2: PLAYER SCREEN -->
   <section id="playerScreen" class="hidden pb-28">
     <main class="w-full max-w-[430px] mx-auto px-4 pt-4">
       <div class="portrait-only flex items-center justify-between gap-2 mb-3">
@@ -540,7 +529,12 @@
     window.onYouTubeIframeAPIReady = function () { ytReady = true; };
 
     function openPlayerRoom() {
-      const name = hostNameInput.value.trim() || "Host";
+      const name = hostNameInput.value.trim();
+      if (!name) {
+        alert("Isi username dulu sebelum mulai.");
+        hostNameInput.focus();
+        return;
+      }
       localStorage.setItem("nobar_name", name);
       localStorage.setItem("nobar_room_code", roomCode);
 
