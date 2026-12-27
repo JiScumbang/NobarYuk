@@ -2,22 +2,45 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NobarYuk — Penonton</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#FF5D22" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { cream: '#FAF6F0', ink: '#141414', pop: '#FF5D22' },
+          fontFamily: { heading: ['"Plus Jakarta Sans"', 'sans-serif'], sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
   <style>
     body {
-      background-color: #fbfaf8;
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF6F0;
+      color: #141414;
       background-image:
-        linear-gradient(to right, #ebe6df 1px, transparent 1px),
-        linear-gradient(to bottom, #ebe6df 1px, transparent 1px);
-      background-size: 28px 28px;
-      color: #1c1917;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
 
-    /* Efek sobekan tiket */
+    /* Sobekan Tiket */
     .ticket-notch { position: relative; }
     .ticket-notch::before,
     .ticket-notch::after {
@@ -26,8 +49,8 @@
       top: 50%;
       width: 24px;
       height: 24px;
-      background-color: #fbfaf8;
-      border: 1px solid #e7e5e4;
+      background: #FAF6F0;
+      border: 1px solid #e5e5e5;
       border-radius: 9999px;
       z-index: 2;
     }
@@ -43,15 +66,13 @@
       pointer-events: auto;
     }
 
-    /* Transisi halus untuk Player & Mode Landscape */
+    /* Animasi Mode Landscape */
     #player-wrapper {
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                   border-radius 0.35s ease,
                   width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                   height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    /* Mode Landscape Paksa (Animasi Smooth di Mobile) */
     #player-wrapper.is-landscape {
       position: fixed;
       top: 50%;
@@ -65,31 +86,65 @@
       background: #000;
     }
 
-    /* Navigasi bawah gaya pill identik dengan Host */
-    .nav-pill-btn {
+    /* Navigasi Bawah Persis dari index.html */
+    .di-wrap {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      width: auto;
+      max-width: calc(100% - 28px);
+    }
+    .di-bar {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #141414;
+      border-radius: 999px;
+      box-shadow:
+        0 18px 36px -8px rgba(0, 0, 0, 0.45),
+        0 6px 12px -4px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      touch-action: pan-x;
+      user-select: none;
+    }
+    .di-item {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
+      gap: 6px;
       height: 44px;
-      padding: 0 18px;
-      border-radius: 9999px;
-      color: #a8a29e;
-      font-size: 0.875rem;
-      font-weight: 600;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 48px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: #737373;
+      background: transparent;
+      border: 0;
+      font-size: 12px;
+      font-weight: 700;
+      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-    .nav-pill-btn.active {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    .di-item i { font-size: 18px; line-height: 1; }
+    .di-item .di-label { display: none; white-space: nowrap; }
+    .di-item.is-selected {
+      background: #2C2C2E;
+      color: #E5E5E5;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 4px 10px rgba(0, 0, 0, 0.35);
+      transform: translateY(-1px);
     }
-    .nav-pill-btn:active {
-      transform: scale(0.92);
-    }
+    .di-item.is-selected .di-label { display: inline; }
+    .di-item:active { transform: scale(0.94); }
 
-    /* Animasi emoji melayang */
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
@@ -104,88 +159,88 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-28">
+<body class="min-h-screen antialiased pb-28">
 
-  <!-- Layar Awal: Bentuk Tiket Masuk + Input Kode Room & Nama -->
-  <div id="entry-overlay" class="fixed inset-0 z-50 bg-[#fbfaf8] flex flex-col items-center justify-center p-5"
-       style="background-image: linear-gradient(to right, #ebe6df 1px, transparent 1px), linear-gradient(to bottom, #ebe6df 1px, transparent 1px); background-size: 28px 28px;">
-    <div class="w-full max-w-sm bg-white rounded-3xl border border-stone-200 shadow-xl overflow-hidden">
+  <!-- Layar Awal: Tiket Masuk + Input Kode Room & Nama -->
+  <div id="entry-overlay" class="fixed inset-0 z-50 bg-cream flex flex-col items-center justify-center p-5"
+       style="background-image: linear-gradient(to right, rgba(20,20,20,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,20,0.05) 1px, transparent 1px); background-size: 40px 40px;">
+    <div class="w-full max-w-[380px] bg-white rounded-[28px] border border-neutral-200 shadow-2xl overflow-hidden">
       <div class="p-6 pb-5 text-center bg-gradient-to-b from-orange-50/70 to-white">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-600 text-[11px] font-bold tracking-widest uppercase mb-3">
-          Tiket Nobar
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pop/10 text-pop text-[11px] font-bold tracking-widest uppercase mb-3">
+          <i class="bi bi-ticket-perforated-fill"></i> Tiket Nobar
         </div>
-        <h1 class="text-2xl font-extrabold text-stone-900">NobarYuk</h1>
-        <p class="text-xs text-stone-500 mt-1">Masukkan kode room dari Host &amp; namamu</p>
+        <h1 class="text-2xl font-heading text-ink">NobarYuk</h1>
+        <p class="text-xs text-neutral-500 mt-1">Masukkan kode room dari Host &amp; namamu</p>
       </div>
 
       <div class="ticket-notch px-6 py-2 flex items-center">
-        <div class="w-full border-t-2 border-dashed border-stone-200"></div>
+        <div class="w-full border-t-2 border-dashed border-neutral-200"></div>
       </div>
 
       <form id="join-form" class="p-6 pt-3 space-y-3.5">
         <div>
-          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Kode Room</label>
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">Kode Room</label>
           <input id="room-input" type="text" placeholder="Contoh: NOBAR-XXXX" required
-                 class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-2.5 text-center font-mono font-bold tracking-widest uppercase text-stone-900 focus:outline-none focus:border-orange-500 focus:bg-white transition" />
+                 class="w-full bg-cream border border-neutral-200 rounded-2xl px-4 py-3 text-center font-heading tracking-widest uppercase text-sm text-ink focus:outline-none focus:border-pop" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Nama Kamu</label>
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">Nama Kamu</label>
           <input id="username-input" type="text" placeholder="Masukkan nama kamu..." required
-                 class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-2.5 text-center text-sm text-stone-900 focus:outline-none focus:border-orange-500 focus:bg-white transition" />
+                 class="w-full bg-cream border border-neutral-200 rounded-2xl px-4 py-3 text-center text-sm text-ink focus:outline-none focus:border-pop" />
         </div>
-        <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md transition active:scale-[0.96]">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-pop hover:bg-[#ea4c14] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
           Masuk &amp; Mulai Nonton
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Header Atas (Sama dengan Host) -->
-  <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <a href="index.html" onclick="haptic(15)" class="w-10 h-10 rounded-full bg-white shadow-sm border border-stone-200 flex items-center justify-center shrink-0 active:scale-90 transition">
-        <svg class="w-5 h-5 text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-      </a>
-      <div class="min-w-0">
-        <div id="room-code-label" class="text-[11px] font-bold tracking-wider text-orange-500 uppercase">NOBAR-XXXX</div>
-        <h1 id="video-title" class="text-sm font-bold text-stone-900 truncate">Menunggu host memutar video...</h1>
+  <main class="w-full max-w-[430px] mx-auto px-5 pt-5">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" onclick="haptic(15)" class="w-10 h-10 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
+          <i class="bi bi-chevron-left text-ink"></i>
+        </a>
+        <div class="min-w-0">
+          <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase">NOBAR-XXXX</div>
+          <h1 id="video-title" class="text-sm font-heading text-ink truncate">Menunggu host memutar video...</h1>
+        </div>
       </div>
-    </div>
-    <span class="bg-white border border-stone-200 text-stone-600 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-sm shrink-0">
-      Penonton
-    </span>
-  </header>
+      <span class="px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-neutral-600 text-[11px] font-bold shadow-sm shrink-0">
+        Penonton
+      </span>
+    </header>
 
-  <!-- Video Player (Terkunci / Read-Only + Animasi Landscape) -->
-  <section class="px-4">
-    <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-md">
-      <div id="yt-player" class="w-full h-full"></div>
-      <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
-
-      <!-- Tombol Keluar Landscape (hanya muncul saat mode landscape aktif) -->
-      <button id="exit-landscape-btn" onclick="toggleLandscape()" class="hidden absolute top-4 right-4 z-[95] bg-black/60 backdrop-blur text-white px-3.5 py-1.5 rounded-full text-xs font-semibold border border-white/20 active:scale-90 transition">
-        Tutup Fullscreen
-      </button>
-    </div>
-  </section>
-
-  <!-- Live Chat -->
-  <section class="px-4 mt-4 flex-1 flex flex-col">
-    <div class="bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-72">
-      <div class="px-4 py-2.5 border-b border-stone-100 text-xs font-bold text-stone-700 flex items-center gap-1.5">
-        <svg class="w-4 h-4 text-stone-500" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
-        Live Chat
+    <!-- Player Terkunci + Animasi Landscape -->
+    <section>
+      <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-[22px] overflow-hidden shadow-md">
+        <div id="yt-player" class="w-full h-full"></div>
+        <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
+        <button id="exit-landscape-btn" onclick="toggleLandscape()" class="hidden absolute top-4 right-4 z-[95] bg-ink/75 backdrop-blur text-white px-3.5 py-1.5 rounded-full text-xs font-bold border border-white/20 active:scale-95 transition">
+          Tutup Fullscreen
+        </button>
       </div>
-      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
-      <form id="chat-form" class="p-2 border-t border-stone-100 flex gap-2 bg-stone-50">
-        <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-white border border-stone-200 rounded-full px-3.5 py-1.5 text-sm focus:outline-none focus:border-orange-500" />
-        <button type="submit" class="bg-orange-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full shrink-0 active:scale-90 transition">Kirim</button>
-      </form>
-    </div>
-  </section>
+    </section>
+
+    <!-- Live Chat -->
+    <section class="mt-4">
+      <div class="bg-white border border-neutral-200 rounded-[24px] shadow-sm overflow-hidden flex flex-col h-72">
+        <div class="px-4 py-2.5 border-b border-neutral-100 text-xs font-bold text-ink flex items-center gap-1.5">
+          <i class="bi bi-chat-dots-fill text-pop"></i>
+          <span>Live Chat</span>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2 text-xs"></div>
+        <form id="chat-form" class="p-2.5 border-t border-neutral-100 flex gap-2 bg-cream/60">
+          <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 bg-white border border-neutral-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-pop" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-pop text-white text-xs font-bold shrink-0 active:scale-95 transition">Kirim</button>
+        </form>
+      </div>
+    </section>
+  </main>
 
   <!-- Popup Emoji -->
-  <div id="emoji-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-stone-200 rounded-full px-3 py-2 shadow-xl flex items-center gap-2 z-50 transition-all">
+  <div id="emoji-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-neutral-200 rounded-full px-3 py-2 shadow-2xl flex items-center gap-2 z-50">
     <button onclick="sendEmoji('😂')" class="text-2xl active:scale-125 transition">😂</button>
     <button onclick="sendEmoji('🔥')" class="text-2xl active:scale-125 transition">🔥</button>
     <button onclick="sendEmoji('❤️')" class="text-2xl active:scale-125 transition">❤️</button>
@@ -195,45 +250,38 @@
     <button onclick="sendEmoji('🍿')" class="text-2xl active:scale-125 transition">🍿</button>
   </div>
 
-  <!-- Layer Emoji Melayang -->
   <div id="emoji-layer"></div>
 
-  <!-- Floating Bottom Bar (Identik Gaya Kapsul Host, TANPA Pause & Sync) -->
-  <nav id="bottom-nav" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-stone-900/95 backdrop-blur text-white rounded-full p-1.5 shadow-2xl flex items-center gap-1 border border-white/10 z-40 transition-all duration-300">
-    <button id="nav-landscape" onclick="toggleLandscape()" class="nav-pill-btn" title="Layar Penuh">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-    </button>
-
-    <button id="nav-emoji" onclick="toggleEmojiPopup()" class="nav-pill-btn" title="Emoji">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" d="M9 10h.01M15 10h.01M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/>
-      </svg>
-    </button>
-
-    <button id="nav-chat" onclick="focusChat()" class="nav-pill-btn active" title="Chat">
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
-      <span>Chat</span>
-    </button>
+  <!-- Navigasi Bawah Persis index.html (Khusus Join: TANPA Pause & Sync) -->
+  <nav class="di-wrap" aria-label="Navigasi Penonton">
+    <div class="di-bar">
+      <button type="button" id="nav-landscape" class="di-item" onclick="toggleLandscape()" aria-label="Layar Penuh">
+        <i class="bi bi-arrows-fullscreen"></i>
+        <span class="di-label">Full</span>
+      </button>
+      <button type="button" id="nav-emoji" class="di-item" onclick="toggleEmojiPopup()" aria-label="Emoji">
+        <i class="bi bi-emoji-smile-fill"></i>
+        <span class="di-label">Emoji</span>
+      </button>
+      <button type="button" id="nav-chat" class="di-item is-selected" onclick="focusChat()" aria-label="Chat">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span class="di-label">Chat</span>
+      </button>
+    </div>
   </nav>
 
-  <!-- Firebase Compat SDK & Config -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
-    // Haptic Feedback Helper
     function haptic(ms = 18) {
-      if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch (_) {}
-      }
+      if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
     }
-
     function setActiveNav(id) {
       ['nav-landscape', 'nav-emoji', 'nav-chat'].forEach(btnId => {
-        document.getElementById(btnId).classList.toggle('active', btnId === id);
+        document.getElementById(btnId).classList.toggle('is-selected', btnId === id);
       });
     }
 
@@ -256,14 +304,7 @@
       player = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          disablekb: 1,
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1
-        },
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, playsinline: 1 },
         events: {
           onReady: () => {
             isPlayerReady = true;
@@ -273,10 +314,9 @@
       });
     }
 
-    // Submit tiket masuk
     document.getElementById('join-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      haptic(25);
+      haptic(24);
       const inputRoom = roomInput.value.trim().toUpperCase();
       const inputName = document.getElementById('username-input').value.trim();
       if (!inputRoom || !inputName) return;
@@ -288,7 +328,6 @@
       document.getElementById('room-code-label').textContent = roomId;
       window.history.replaceState({}, '', `?room=${roomId}`);
       document.getElementById('entry-overlay').classList.add('hidden');
-
       startRoomListeners(roomId);
     });
 
@@ -318,7 +357,7 @@
         const msg = snap.val();
         if (!msg) return;
         const row = document.createElement('div');
-        row.innerHTML = `<span class="font-bold text-orange-500">${escapeHtml(msg.user)}:</span> <span class="text-stone-800">${escapeHtml(msg.text)}</span>`;
+        row.innerHTML = `<span class="font-bold text-pop">${escapeHtml(msg.user)}:</span> <span class="text-ink">${escapeHtml(msg.text)}</span>`;
         chatBox.appendChild(row);
         chatBox.scrollTop = chatBox.scrollHeight;
       });
@@ -334,22 +373,18 @@
         player.loadVideoById({ videoId: data.videoId, startSeconds: Math.max(0, targetTime) });
       } else {
         const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
-        if (Math.abs(cur - targetTime) > 1.5) {
-          player.seekTo(Math.max(0, targetTime), true);
-        }
+        if (Math.abs(cur - targetTime) > 1.5) player.seekTo(Math.max(0, targetTime), true);
       }
 
       if (data.isPlaying) player.playVideo();
       else player.pauseVideo();
     }
 
-    // Animasi Mode Landscape + Fullscreen API fallback
     function toggleLandscape() {
       haptic(20);
       const wrapper = document.getElementById('player-wrapper');
       const exitBtn = document.getElementById('exit-landscape-btn');
       isLandscape = !isLandscape;
-
       wrapper.classList.toggle('is-landscape', isLandscape);
       exitBtn.classList.toggle('hidden', !isLandscape);
       setActiveNav(isLandscape ? 'nav-landscape' : 'nav-chat');
@@ -376,7 +411,7 @@
     }
 
     function sendEmoji(emoji) {
-      haptic(25);
+      haptic(24);
       if (!roomId) return;
       document.getElementById('emoji-popup').classList.add('hidden');
       setActiveNav('nav-chat');
