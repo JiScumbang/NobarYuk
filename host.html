@@ -35,6 +35,7 @@
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
+    body.fs-mode { overflow: hidden; }
     h1, h2, h3, .font-heading {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
@@ -341,41 +342,41 @@
         </div>
 
         <div id="fs-overlay">
-        <div id="fs-controls">
-          <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
-            <i class="bi bi-fullscreen-exit"></i>
-          </button>
-          <div id="fs-menu">
-            <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
-            <button type="button" class="fs-btn" onclick="togglePlayPause()" aria-label="Play/Pause"><i id="fs-play-icon" class="bi bi-pause-fill"></i></button>
-            <button type="button" class="fs-btn" onclick="syncToRoom(true, true)" aria-label="Sync"><i class="bi bi-arrow-repeat"></i></button>
-            <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
-            <button type="button" class="fs-btn" onclick="toggleFsEmoji()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
-            <button type="button" class="fs-btn" onclick="toggleFsChat()" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button>
+          <div id="fs-controls">
+            <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
+              <i class="bi bi-fullscreen-exit"></i>
+            </button>
+            <div id="fs-menu">
+              <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
+              <button type="button" class="fs-btn" onclick="togglePlayPause()" aria-label="Play/Pause"><i id="fs-play-icon" class="bi bi-pause-fill"></i></button>
+              <button type="button" class="fs-btn" onclick="syncToRoom(true, true)" aria-label="Sync"><i class="bi bi-arrow-repeat"></i></button>
+              <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
+              <button type="button" class="fs-btn" onclick="toggleFsEmoji()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
+              <button type="button" class="fs-btn" onclick="toggleFsChat()" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button>
+            </div>
           </div>
-        </div>
 
-        <div id="fs-chat">
-          <div id="fs-chat-head">
-            <span>Live Chat</span>
-            <button type="button" onclick="toggleFsChat()" aria-label="Tutup Chat"><i class="bi bi-x-lg"></i></button>
+          <div id="fs-chat">
+            <div id="fs-chat-head">
+              <span>Live Chat</span>
+              <button type="button" onclick="toggleFsChat()" aria-label="Tutup Chat"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div id="fs-chat-messages"></div>
+            <form id="fs-chat-form">
+              <input id="fs-chat-input" type="text" placeholder="Tulis pesan..." />
+              <button type="submit" class="px-3 rounded-xl bg-pop text-white text-xs font-bold shrink-0">Kirim</button>
+            </form>
           </div>
-          <div id="fs-chat-messages"></div>
-          <form id="fs-chat-form">
-            <input id="fs-chat-input" type="text" placeholder="Tulis pesan..." />
-            <button type="submit" class="px-3 rounded-xl bg-pop text-white text-xs font-bold shrink-0">Kirim</button>
-          </form>
-        </div>
 
-        <div id="fs-emoji">
-          <button type="button" onclick="sendEmoji('😂')">😂</button>
-          <button type="button" onclick="sendEmoji('🔥')">🔥</button>
-          <button type="button" onclick="sendEmoji('❤️')">❤️</button>
-          <button type="button" onclick="sendEmoji('😮')">😮</button>
-          <button type="button" onclick="sendEmoji('😭')">😭</button>
-          <button type="button" onclick="sendEmoji('👏')">👏</button>
-          <button type="button" onclick="sendEmoji('🍿')">🍿</button>
-        </div>
+          <div id="fs-emoji">
+            <button type="button" onclick="sendEmoji('😂')">😂</button>
+            <button type="button" onclick="sendEmoji('🔥')">🔥</button>
+            <button type="button" onclick="sendEmoji('❤️')">❤️</button>
+            <button type="button" onclick="sendEmoji('😮')">😮</button>
+            <button type="button" onclick="sendEmoji('😭')">😭</button>
+            <button type="button" onclick="sendEmoji('👏')">👏</button>
+            <button type="button" onclick="sendEmoji('🍿')">🍿</button>
+          </div>
         </div>
       </div>
     </section>
@@ -510,6 +511,8 @@
       window.history.replaceState({}, '', `?${params}`);
     }
 
+    let playlistFolderId = null;
+
     function loadPlaylistFromStorage() {
       try {
         const folders = JSON.parse(localStorage.getItem('nobar_folders') || '[]');
@@ -536,7 +539,6 @@
     let cssRot = false;
     let fsIdleTimer = null;
     let inviteText = '';
-    let playlistFolderId = null;
     let playlist = loadPlaylistFromStorage();
     const savedIndex = localStorage.getItem('nobar_active_folder') === playlistFolderId
       ? Number(localStorage.getItem('nobar_selected_idx'))
@@ -602,7 +604,7 @@
 
     function togglePlayPause() {
       haptic(20);
-      setActiveNav('nav-play');
+      if (!isFs) setActiveNav('nav-play');
       if (!player || !currentVideoId) return;
       if (isCurrentlyPlaying) {
         player.pauseVideo();
@@ -665,7 +667,6 @@
     function syncToRoom(isPlaying = true, fromButton = false) {
       if (fromButton) {
         haptic(25);
-        setActiveNav('nav-sync');
         const icon = document.getElementById('icon-sync');
         icon.style.transition = 'transform 0.5s ease';
         icon.style.transform = 'rotate(360deg)';
@@ -707,23 +708,42 @@
     async function enterFs() {
       const w = document.getElementById('player-wrapper');
       isFs = true;
+      document.body.classList.add('fs-mode');
       w.classList.add('fs-on');
       setThemeColor('#000000');
+      setActiveNav('nav-landscape');
+
+      const root = document.documentElement;
+      try {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) await req.call(root);
+      } catch (_) {}
+
       await lockOrientation();
       fsTouch();
     }
 
     async function exitFs() {
+      if (!isFs) return;
       isFs = false;
       const w = document.getElementById('player-wrapper');
       w.classList.remove('fs-on', 'css-rot');
+      document.body.classList.remove('fs-mode');
       document.getElementById('fs-menu').classList.remove('open');
       document.getElementById('fs-chat').classList.remove('open');
       document.getElementById('fs-emoji').classList.remove('open');
       clearTimeout(fsIdleTimer);
       document.getElementById('fs-toggle').classList.remove('faded');
       setThemeColor('#FF5D22');
+      setActiveNav('nav-play');
+
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fsEl && exitFn) {
+        try { await exitFn.call(document); } catch (_) {}
+      }
     }
 
     function toggleLandscape() {
@@ -888,7 +908,7 @@
       haptic(24);
       document.getElementById('emoji-popup').classList.add('hidden');
       document.getElementById('fs-emoji').classList.remove('open');
-      setActiveNav('nav-play');
+      if (!isFs) setActiveNav('nav-play');
       db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: hostName, ts: Date.now() });
     }
 
