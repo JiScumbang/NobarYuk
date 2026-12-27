@@ -261,6 +261,18 @@
         });
       });
     })();
+
+    function haptic(pattern = 12) {
+      if ("vibrate" in navigator) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest("button, a, .di-item");
+      if (!target || target.disabled) return;
+      if (target.classList.contains("di-item")) haptic(10);
+      else haptic(14);
+    }, { passive: true });
   </script>
 </body>
 </html>
