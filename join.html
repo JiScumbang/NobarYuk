@@ -15,6 +15,26 @@
       color: #1c1917;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+    /* Efek sobekan tiket kiri & kanan */
+    .ticket-notch {
+      position: relative;
+    }
+    .ticket-notch::before,
+    .ticket-notch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      background-color: #fbfaf8;
+      border: 1px solid #e7e5e4;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+    .ticket-notch::before { left: -13px; border-left-color: transparent; border-bottom-color: transparent; transform: translateY(-50%) rotate(45deg); }
+    .ticket-notch::after { right: -13px; border-right-color: transparent; border-top-color: transparent; transform: translateY(-50%) rotate(45deg); }
+
     /* Tameng transparan agar penonton tidak bisa pause/seek manual */
     #player-shield {
       position: absolute;
@@ -39,18 +59,44 @@
 </head>
 <body class="min-h-screen flex flex-col pb-28">
 
-  <!-- Layar Awal Masuk (Wajib agar Browser Mengizinkan Autoplay) -->
-  <div id="entry-overlay" class="fixed inset-0 z-50 bg-[#fbfaf8]/95 backdrop-blur flex flex-col items-center justify-center p-6 text-center">
-    <div class="text-xs font-bold tracking-widest text-orange-500 uppercase mb-1">NobarYuk</div>
-    <h1 class="text-2xl font-extrabold text-stone-900 mb-2">Gabung Nonton Bareng</h1>
-    <p class="text-sm text-stone-500 mb-5 max-w-xs">Video akan otomatis sinkron mengikuti posisi waktu host.</p>
-    <input id="username-input" type="text" placeholder="Masukkan nama kamu..." class="w-64 bg-white border border-stone-300 rounded-full px-4 py-2.5 text-center text-sm mb-4 shadow-sm focus:outline-none focus:border-orange-500" />
-    <button id="join-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-7 py-2.5 rounded-full shadow-md transition">
-      Masuk &amp; Mulai Nonton
-    </button>
+  <!-- Layar Awal: Bentuk Tiket Masuk + Input Kode Room & Nama -->
+  <div id="entry-overlay" class="fixed inset-0 z-50 bg-[#fbfaf8] flex flex-col items-center justify-center p-5"
+       style="background-image: linear-gradient(to right, #ebe6df 1px, transparent 1px), linear-gradient(to bottom, #ebe6df 1px, transparent 1px); background-size: 28px 28px;">
+    <div class="w-full max-w-sm bg-white rounded-3xl border border-stone-200 shadow-xl overflow-hidden">
+      <!-- Bagian Atas Tiket -->
+      <div class="p-6 pb-5 text-center bg-gradient-to-b from-orange-50/70 to-white">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100 text-orange-600 text-[11px] font-bold tracking-widest uppercase mb-3">
+          🎟️ Tiket Nobar
+        </div>
+        <h1 class="text-2xl font-extrabold text-stone-900">NobarYuk</h1>
+        <p class="text-xs text-stone-500 mt-1">Masukkan kode room dari Host &amp; namamu</p>
+      </div>
+
+      <!-- Garis Sobekan Tiket -->
+      <div class="ticket-notch px-6 py-2 flex items-center">
+        <div class="w-full border-t-2 border-dashed border-stone-200"></div>
+      </div>
+
+      <!-- Bagian Bawah Tiket: Form Kode & Nama -->
+      <form id="join-form" class="p-6 pt-3 space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Kode Room</label>
+          <input id="room-input" type="text" placeholder="Contoh: NOBAR-XXXX" required
+                 class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-2.5 text-center font-mono font-bold tracking-widest uppercase text-stone-900 focus:outline-none focus:border-orange-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1">Nama Kamu</label>
+          <input id="username-input" type="text" placeholder="Masukkan nama kamu..." required
+                 class="w-full bg-stone-50 border border-stone-300 rounded-xl px-4 py-2.5 text-center text-sm text-stone-900 focus:outline-none focus:border-orange-500 focus:bg-white" />
+        </div>
+        <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md transition active:scale-[0.98]">
+          Masuk &amp; Mulai Nonton
+        </button>
+      </form>
+    </div>
   </div>
 
-  <!-- Header Atas -->
+  <!-- Header Atas (Sama dengan Host) -->
   <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
       <a href="index.html" class="w-10 h-10 rounded-full bg-white shadow-sm border border-stone-200 flex items-center justify-center shrink-0">
@@ -61,7 +107,7 @@
         <h1 id="video-title" class="text-sm font-bold text-stone-900 truncate">Menunggu host memutar video...</h1>
       </div>
     </div>
-    <span class="bg-white border border-stone-200 text-stone-600 text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm shrink-0">
+    <span class="bg-white border border-stone-200 text-stone-600 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-sm shrink-0">
       Penonton
     </span>
   </header>
@@ -74,7 +120,7 @@
     </div>
   </section>
 
-  <!-- Live Chat (Langsung Terbuka karena Penonton Hanya Emoji & Chat) -->
+  <!-- Live Chat (Penonton hanya bisa Chat & Emoji) -->
   <section class="px-4 mt-4 flex-1 flex flex-col">
     <div class="bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-72">
       <div class="px-4 py-2.5 border-b border-stone-100 text-xs font-bold text-stone-700 flex items-center gap-1.5">
@@ -102,14 +148,14 @@
   <!-- Layer Emoji Melayang -->
   <div id="emoji-layer"></div>
 
-  <!-- Floating Bottom Bar (Khusus Join: TANPA Pause & TANPA Sync) -->
-  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-stone-900/95 backdrop-blur text-white rounded-full px-4 py-2 shadow-2xl flex items-center gap-4 z-40">
+  <!-- Floating Bottom Bar (Bentuk & ukuran SAMA dengan Host, TANPA tombol Pause & Sync) -->
+  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-stone-900/95 backdrop-blur text-white rounded-full px-3 py-2 shadow-2xl flex items-center justify-around gap-2 z-40">
     <button onclick="toggleFullscreen()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Layar Penuh">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
     </button>
 
     <button onclick="toggleEmojiPopup()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Emoji">
-      <span class="text-xl">😊</span>
+      <span class="text-lg">😊</span>
     </button>
 
     <button onclick="document.getElementById('chat-input').focus()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Chat">
@@ -125,8 +171,12 @@
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const roomId = (params.get('room') || 'DEFAULT').toUpperCase();
-    document.getElementById('room-code-label').textContent = roomId;
+    let roomId = (params.get('room') || '').toUpperCase();
+    const roomInput = document.getElementById('room-input');
+    if (roomId) {
+      roomInput.value = roomId;
+      document.getElementById('room-code-label').textContent = roomId;
+    }
 
     let username = 'Penonton';
     let player = null;
@@ -140,8 +190,8 @@
         height: '100%',
         playerVars: {
           autoplay: 0,
-          controls: 0,     // Sembunyikan kontrol YouTube
-          disablekb: 1,    // Matikan shortcut spasi/panah
+          controls: 0,
+          disablekb: 1,
           rel: 0,
           modestbranding: 1,
           playsinline: 1
@@ -155,36 +205,67 @@
       });
     }
 
-    document.getElementById('join-btn').addEventListener('click', () => {
-      const name = document.getElementById('username-input').value.trim();
-      if (name) username = name;
+    // Saat penonton submit tiket (Kode Room + Nama)
+    document.getElementById('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputRoom = roomInput.value.trim().toUpperCase();
+      const inputName = document.getElementById('username-input').value.trim();
+      if (!inputRoom || !inputName) return;
+
+      roomId = inputRoom;
+      username = inputName;
       hasJoined = true;
+
+      document.getElementById('room-code-label').textContent = roomId;
+      window.history.replaceState({}, '', `?room=${roomId}`);
       document.getElementById('entry-overlay').classList.add('hidden');
-      if (isPlayerReady && latestSyncData) applySync(latestSyncData);
+
+      startRoomListeners(roomId);
     });
 
-    // Terima perintah Sync dari Host (Read-Only)
-    db.ref(`rooms/${roomId}/sync`).on('value', (snapshot) => {
-      const data = snapshot.val();
-      if (!data) return;
-      latestSyncData = data;
-      if (data.title) document.getElementById('video-title').textContent = data.title;
-      if (hasJoined && isPlayerReady) applySync(data);
-    });
+    function startRoomListeners(code) {
+      // Terima Sync dari Host (Read-Only)
+      db.ref(`rooms/${code}/sync`).on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+        latestSyncData = data;
+        if (data.title) document.getElementById('video-title').textContent = data.title;
+        if (hasJoined && isPlayerReady) applySync(data);
+      });
+
+      // Terima Emoji Melayang
+      db.ref(`rooms/${code}/reactions`).limitToLast(1).on('child_added', (snap) => {
+        const data = snap.val();
+        if (!data || Date.now() - (data.ts || 0) > 5000) return;
+        const el = document.createElement('div');
+        el.className = 'emoji-float';
+        el.textContent = data.emoji;
+        el.style.left = `${15 + Math.random() * 70}%`;
+        document.getElementById('emoji-layer').appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      });
+
+      // Terima Live Chat
+      const chatBox = document.getElementById('chat-messages');
+      chatBox.innerHTML = '';
+      db.ref(`rooms/${code}/chat`).limitToLast(50).on('child_added', (snap) => {
+        const msg = snap.val();
+        if (!msg) return;
+        const row = document.createElement('div');
+        row.innerHTML = `<span class="font-bold text-orange-500">${escapeHtml(msg.user)}:</span> <span class="text-stone-800">${escapeHtml(msg.text)}</span>`;
+        chatBox.appendChild(row);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+    }
 
     function applySync(data) {
       if (!player || !data.videoId) return;
-
       const lagSeconds = data.updatedAt ? (Date.now() - data.updatedAt) / 1000 : 0;
       const targetTime = data.isPlaying ? (Number(data.time) || 0) + lagSeconds : (Number(data.time) || 0);
       const currentVid = player.getVideoData ? player.getVideoData().video_id : '';
 
-      // Langsung mulai dari titik waktu host (bukan dari 0)
       if (currentVid !== data.videoId) {
-        player.loadVideoById({
-          videoId: data.videoId,
-          startSeconds: Math.max(0, targetTime)
-        });
+        player.loadVideoById({ videoId: data.videoId, startSeconds: Math.max(0, targetTime) });
       } else {
         const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
         if (Math.abs(cur - targetTime) > 1.5) {
@@ -207,38 +288,19 @@
     }
 
     function sendEmoji(emoji) {
+      if (!roomId) return;
       document.getElementById('emoji-popup').classList.add('hidden');
       db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: username, ts: Date.now() });
     }
 
-    db.ref(`rooms/${roomId}/reactions`).limitToLast(1).on('child_added', (snap) => {
-      const data = snap.val();
-      if (!data || Date.now() - (data.ts || 0) > 5000) return;
-      const el = document.createElement('div');
-      el.className = 'emoji-float';
-      el.textContent = data.emoji;
-      el.style.left = `${15 + Math.random() * 70}%`;
-      document.getElementById('emoji-layer').appendChild(el);
-      setTimeout(() => el.remove(), 2200);
-    });
-
-    const chatBox = document.getElementById('chat-messages');
     document.getElementById('chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!roomId) return;
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
       db.ref(`rooms/${roomId}/chat`).push({ user: username, text, ts: Date.now() });
       input.value = '';
-    });
-
-    db.ref(`rooms/${roomId}/chat`).limitToLast(50).on('child_added', (snap) => {
-      const msg = snap.val();
-      if (!msg) return;
-      const row = document.createElement('div');
-      row.innerHTML = `<span class="font-bold text-orange-500">${escapeHtml(msg.user)}:</span> <span class="text-stone-800">${escapeHtml(msg.text)}</span>`;
-      chatBox.appendChild(row);
-      chatBox.scrollTop = chatBox.scrollHeight;
     });
 
     function escapeHtml(s) {
