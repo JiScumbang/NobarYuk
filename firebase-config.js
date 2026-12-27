@@ -1,12 +1,14 @@
-export const firebaseConfig = {
-  apiKey: "ISI_API_KEY_KAMU",
-  authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://ISI_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "ISI_PROJECT_ID",
-  storageBucket: "ISI_PROJECT_ID.appspot.com",
-  messagingSenderId: "ISI_SENDER_ID",
-  appId: "ISI_APP_ID"
+const firebaseConfig = {
+  apiKey: "AIzaSyDTB3PVN47zQLWhaYyEuIoxyIL-AboiYvI",
+  authDomain: "nobaryuk-a5f55.firebaseapp.com",
+  databaseURL: "https://nobaryuk-a5f55-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "nobaryuk-a5f55",
+  storageBucket: "nobaryuk-a5f55.firebasestorage.app",
+  messagingSenderId: "518209691325",
+  appId: "1:518209691325:web:6847095b4de5ca67e2a1d4"
 };
 
-// Atur set emoji kamu di sini (maksimal 10 emoji)
-export const EMOJI_SET = ["😂", "🔥", "❤️", "😱", "👏", "😭", "💀", "🤣", "😍", "🙏"].slice(0, 10);
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const EMOJI_SET = ["😂", "🔥", "❤️", "😮", "👏", "😭", "💀", "🤣", "😍", "🙏"].slice(0, 10);
