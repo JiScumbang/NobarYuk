@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="chat-keyboard.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -165,6 +166,32 @@
       padding: 8px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
+    .app-keyboard {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px;
+      background: rgba(12, 12, 13, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .app-keyboard.open { display: flex; }
+    .app-key-row { display: flex; justify-content: center; gap: 4px; }
+    .app-key-row[hidden] { display: none; }
+    .app-key {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      border-radius: 7px;
+      background: #3a3a3c;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .app-key.key-wide { flex: 1.5; background: #555558; }
+    .app-key.key-space { flex: 4; }
     #fs-chat-input {
       flex: 1;
       min-width: 0;
@@ -212,16 +239,16 @@
       transform: translateX(-50%);
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
-      width: max-content;
-      max-width: calc(100% - 28px);
+      width: min(520px, calc(100% - 28px));
     }
     .di-bar {
       position: relative;
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: repeat(var(--nav-count, 5), minmax(0, 1fr));
       align-items: center;
-      gap: 6px;
-      max-width: 100%;
-      padding: 6px 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px;
       background: #141414;
       border-radius: 999px;
       box-shadow:
@@ -230,43 +257,47 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14),
         inset 0 -3px 6px rgba(0, 0, 0, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      touch-action: pan-x;
+      touch-action: manipulation;
       user-select: none;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-    .di-bar::-webkit-scrollbar { display: none; }
+    .di-slider {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: calc((100% - 12px) / var(--nav-count, 5));
+      border-radius: 999px;
+      background: #2C2C2E;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
     .di-item {
       position: relative;
       z-index: 2;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 44px;
-      min-width: 46px;
-      padding: 0 12px;
+      gap: 2px;
+      height: 48px;
+      min-width: 0;
+      width: 100%;
+      padding: 0 2px;
       border-radius: 999px;
       color: #737373;
       background: transparent;
       border: 0;
       font-size: 12px;
       font-weight: 700;
-      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+      transition: color 0.22s ease, transform 0.18s ease;
       -webkit-tap-highlight-color: transparent;
-      flex: 0 0 auto;
     }
-    .di-item i { font-size: 18px; line-height: 1; }
-    .di-item .di-label { display: none; white-space: nowrap; }
+    .di-item i { font-size: 17px; line-height: 1; }
+    .di-item .di-label { display: block; white-space: nowrap; font-size: 9px; line-height: 1; }
     .di-item.is-selected {
-      background: #2C2C2E;
-      color: #E5E5E5;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 4px 10px rgba(0, 0, 0, 0.35);
-      transform: translateY(-1px);
+      color: #FFFFFF;
     }
-    .di-item.is-selected .di-label { display: inline; }
     .di-item:active { transform: scale(0.94); }
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
@@ -392,6 +423,7 @@
 
   <nav class="di-wrap" aria-label="Navigasi Host">
     <div class="di-bar">
+      <span class="di-slider" aria-hidden="true"></span>
       <button type="button" id="nav-play" class="di-item is-selected" onclick="togglePlayPause()" aria-label="Play/Pause">
         <i id="icon-play-toggle" class="bi bi-pause-fill"></i>
         <span id="label-play" class="di-label">Pause</span>
@@ -459,10 +491,16 @@
     }
 
     function setActiveNav(id) {
-      ['nav-play', 'nav-sync', 'nav-landscape', 'nav-emoji', 'nav-chat'].forEach(btnId => {
+      const ids = ['nav-play', 'nav-sync', 'nav-landscape', 'nav-emoji', 'nav-chat'];
+      ids.forEach(btnId => {
         document.getElementById(btnId).classList.toggle('is-selected', btnId === id);
       });
+      const index = ids.indexOf(id);
+      if (index >= 0) document.querySelector('.di-bar .di-slider').style.transform = `translateX(${index * 100}%)`;
     }
+    setActiveNav('nav-play');
+    setupChatKeyboard(document.getElementById('chat-input'));
+    setupChatKeyboard(document.getElementById('fs-chat-input'));
 
     const params = new URLSearchParams(window.location.search);
     const roomId = (params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 6)).toUpperCase();
@@ -490,6 +528,8 @@
     }
 
     let player = null;
+    let playerReady = false;
+    let pendingVideoId = null;
     let isCurrentlyPlaying = false;
     let isFs = false;
     let orient = 'landscape-primary';
@@ -517,8 +557,15 @@
         playerVars: { autoplay: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1 },
         events: {
           onReady: () => {
+            playerReady = true;
             if (currentVideoId) {
-              player.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
+              if (pendingVideoId === currentVideoId) {
+                player.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
+                pendingVideoId = null;
+                syncToRoom(true, false);
+              } else {
+                player.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
+              }
             }
           },
           onStateChange: (e) => {
@@ -577,8 +624,10 @@
         localStorage.setItem('nobar_selected_idx', String(selectedIndex));
       }
       if (found) document.getElementById('video-title').textContent = found.title;
-      if (player && player.loadVideoById) {
+      pendingVideoId = videoId;
+      if (playerReady && player && player.loadVideoById) {
         player.loadVideoById({ videoId, startSeconds: 0 });
+        pendingVideoId = null;
         syncToRoom(true, false);
       }
       renderPlaylist();

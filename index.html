@@ -67,16 +67,16 @@
       transform: translateX(-50%);
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
-      width: max-content;
-      max-width: calc(100% - 28px);
+      width: min(520px, calc(100% - 28px));
     }
     .di-bar {
       position: relative;
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: repeat(var(--nav-count, 4), minmax(0, 1fr));
       align-items: center;
-      gap: 6px;
-      max-width: 100%;
-      padding: 6px 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px;
       background: #141414;
       border-radius: 999px;
       box-shadow:
@@ -85,43 +85,47 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.14),
         inset 0 -3px 6px rgba(0, 0, 0, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      touch-action: pan-x;
+      touch-action: manipulation;
       user-select: none;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-    .di-bar::-webkit-scrollbar { display: none; }
+    .di-slider {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: calc((100% - 12px) / var(--nav-count, 4));
+      border-radius: 999px;
+      background: #2C2C2E;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
     .di-item {
       position: relative;
       z-index: 2;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 44px;
-      min-width: 48px;
-      padding: 0 14px;
+      gap: 2px;
+      height: 48px;
+      min-width: 0;
+      width: 100%;
+      padding: 0 2px;
       border-radius: 999px;
       color: #737373;
       background: transparent;
       border: 0;
       font-size: 12px;
       font-weight: 700;
-      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+      transition: color 0.22s ease, transform 0.18s ease;
       -webkit-tap-highlight-color: transparent;
-      flex: 0 0 auto;
     }
-    .di-item i { font-size: 18px; line-height: 1; }
-    .di-item .di-label { display: none; white-space: nowrap; }
+    .di-item i { font-size: 17px; line-height: 1; }
+    .di-item .di-label { display: block; white-space: nowrap; font-size: 9px; line-height: 1; }
     .di-item.is-selected {
-      background: #2C2C2E;
-      color: #E5E5E5;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        0 4px 10px rgba(0, 0, 0, 0.35);
-      transform: translateY(-1px);
+      color: #FFFFFF;
     }
-    .di-item.is-selected .di-label { display: inline; }
     .di-item:active { transform: scale(0.94); }
   </style>
 </head>
@@ -136,6 +140,7 @@
 
   <nav class="di-wrap" aria-label="Navigasi Utama">
     <div class="di-bar" id="diBar">
+      <span class="di-slider" aria-hidden="true"></span>
       <button type="button" class="di-item is-selected" data-action="draft" aria-label="Draft">
         <i class="bi bi-folder-plus"></i>
         <span class="di-label">Draft</span>
@@ -531,12 +536,14 @@
     (function () {
       const bar = document.getElementById("diBar");
       const items = Array.from(bar.querySelectorAll(".di-item"));
-      let selectedIdx = 0;
+      const slider = bar.querySelector(".di-slider");
+      bar.style.setProperty("--nav-count", items.length);
 
       function setSelected(idx) {
-        selectedIdx = idx;
         items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
+        slider.style.transform = `translateX(${idx * 100}%)`;
       }
+      setSelected(0);
 
       function runAction(action) {
         if (action === "draft") openCreateFolderModal();

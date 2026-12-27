@@ -1,5 +1,5 @@
-const CACHE_NAME = "nobaryuk-v1";
-const ASSETS = ["./", "./index.html", "./host.html", "./join.html", "./manifest.json"];
+const CACHE_NAME = "nobaryuk-v2";
+const ASSETS = ["./", "./index.html", "./host.html", "./join.html", "./chat-keyboard.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
