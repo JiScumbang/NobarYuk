@@ -74,6 +74,21 @@
       background: transparent;
       pointer-events: auto;
     }
+    #tap-to-play {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    #tap-to-play.show { display: flex; }
     #player-wrapper.fs-on {
       position: fixed;
       top: 0;
@@ -379,6 +394,7 @@
           <div id="fs-emoji-layer"></div>
         </div>
         <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
+        <button id="tap-to-play" type="button" onclick="manualPlay()">Ketuk untuk putar</button>
 
         <div id="fs-overlay">
           <div id="fs-controls">
@@ -500,7 +516,9 @@
     let orient = 'landscape-primary';
     let cssRot = false;
     let fsIdleTimer = null;
+    let playCheckTimer = null;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const tapToPlay = document.getElementById('tap-to-play');
 
     const chatBox = document.getElementById('chat-messages');
     const fsChatBox = document.getElementById('fs-chat-messages');
@@ -514,6 +532,9 @@
           onReady: () => {
             isPlayerReady = true;
             if (hasJoined && latestSyncData) applySync(latestSyncData);
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) tapToPlay.classList.remove('show');
           }
         }
       });
@@ -588,8 +609,25 @@
         if (Math.abs(cur - targetTime) > 1.5) player.seekTo(Math.max(0, targetTime), true);
       }
 
-      if (data.isPlaying) player.playVideo();
-      else player.pauseVideo();
+      clearTimeout(playCheckTimer);
+      if (data.isPlaying) {
+        player.playVideo();
+        playCheckTimer = setTimeout(() => {
+          const state = player.getPlayerState();
+          if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+            tapToPlay.classList.add('show');
+          }
+        }, 2500);
+      } else {
+        player.pauseVideo();
+        tapToPlay.classList.remove('show');
+      }
+    }
+
+    function manualPlay() {
+      haptic(20);
+      if (player) player.playVideo();
+      tapToPlay.classList.remove('show');
     }
 
     function setThemeColor(color) {
