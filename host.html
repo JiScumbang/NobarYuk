@@ -40,6 +40,7 @@
       letter-spacing: -0.03em;
     }
     #player-wrapper {
+      position: relative;
       transition: border-radius 0.35s ease;
     }
     #fs-stage {
@@ -195,7 +196,7 @@
       transform: translateX(-50%);
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
-      width: auto;
+      width: max-content;
       max-width: calc(100% - 28px);
     }
     .di-bar {
@@ -203,6 +204,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
       padding: 6px 8px;
       background: #141414;
       border-radius: 999px;
@@ -214,7 +216,10 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       touch-action: pan-x;
       user-select: none;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .di-bar::-webkit-scrollbar { display: none; }
     .di-item {
       position: relative;
       z-index: 2;
@@ -233,6 +238,7 @@
       font-weight: 700;
       transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
       -webkit-tap-highlight-color: transparent;
+      flex: 0 0 auto;
     }
     .di-item i { font-size: 18px; line-height: 1; }
     .di-item .di-label { display: none; white-space: nowrap; }
@@ -325,11 +331,11 @@
       </div>
     </section>
 
-    <div class="mt-4 flex items-center gap-2">
-      <button id="tab-playlist" onclick="switchTab('playlist')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition">
+    <div class="mt-4 flex items-center gap-2" role="tablist" aria-label="Panel Pemutar">
+      <button id="tab-playlist" role="tab" aria-selected="true" aria-controls="panel-playlist" onclick="switchTab('playlist')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition">
         Playlist
       </button>
-      <button id="tab-chat" onclick="switchTab('chat')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+      <button id="tab-chat" role="tab" aria-selected="false" aria-controls="panel-chat" onclick="switchTab('chat')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition">
         <i class="bi bi-chat-dots-fill"></i>
         <span>Chat</span>
       </button>
@@ -536,6 +542,13 @@
         syncToRoom(true, false);
       }
       renderPlaylist();
+      requestAnimationFrame(() => {
+        document.querySelector(`[data-playlist-id="${CSS.escape(videoId)}"]`)?.scrollIntoView({
+          behavior: 'smooth',
+          inline: 'nearest',
+          block: 'nearest'
+        });
+      });
     }
 
     function renderPlaylist() {
@@ -547,7 +560,9 @@
       container.innerHTML = playlist.map((item) => {
         const active = item.id === currentVideoId;
         return `
-          <button onclick="playVideoById('${item.id}')" class="flex items-center gap-2.5 p-2 rounded-2xl bg-white border ${active ? 'border-pop ring-1 ring-pop/30' : 'border-neutral-200'} shadow-sm shrink-0 w-48 text-left active:scale-95 transition">
+          <button type="button" data-playlist-id="${item.id}" onclick="playVideoById('${item.id}')"
+            aria-pressed="${active ? 'true' : 'false'}"
+            class="flex items-center gap-2.5 p-2 rounded-2xl bg-white border-2 ${active ? 'border-pop ring-2 ring-pop/30 shadow-[0_8px_20px_rgba(255,93,34,0.18)]' : 'border-neutral-200 shadow-sm'} shrink-0 w-48 text-left active:scale-95 transition-all duration-200">
             <img src="https://img.youtube.com/vi/${item.id}/mqdefault.jpg" class="w-16 h-10 object-cover rounded-xl shrink-0" />
             <div class="min-w-0">
               <div class="text-xs font-bold text-ink truncate">${escapeHtml(item.title)}</div>
@@ -605,10 +620,6 @@
       isFs = true;
       w.classList.add('fs-on');
       setThemeColor('#000000');
-      try {
-        const req = w.requestFullscreen || w.webkitRequestFullscreen;
-        if (req) await req.call(w);
-      } catch (_) {}
       await lockOrientation();
       fsTouch();
     }
@@ -624,10 +635,6 @@
       document.getElementById('fs-toggle').classList.remove('faded');
       setThemeColor('#FF5D22');
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        try { await exit.call(document); } catch (_) {}
-      }
     }
 
     function toggleLandscape() {
@@ -759,6 +766,8 @@
       const isPlaylist = tab === 'playlist';
       document.getElementById('panel-playlist').classList.toggle('hidden', !isPlaylist);
       document.getElementById('panel-chat').classList.toggle('hidden', isPlaylist);
+      document.getElementById('tab-playlist').setAttribute('aria-selected', isPlaylist ? 'true' : 'false');
+      document.getElementById('tab-chat').setAttribute('aria-selected', isPlaylist ? 'false' : 'true');
       document.getElementById('tab-playlist').className = isPlaylist
         ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition'
         : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm active:scale-95 transition';

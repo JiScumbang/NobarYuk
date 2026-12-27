@@ -55,6 +55,7 @@
     .ticket-notch::before { left: -13px; border-left-color: transparent; border-bottom-color: transparent; transform: translateY(-50%) rotate(45deg); }
     .ticket-notch::after { right: -13px; border-right-color: transparent; border-top-color: transparent; transform: translateY(-50%) rotate(45deg); }
     #player-wrapper {
+      position: relative;
       transition: border-radius 0.35s ease;
     }
     #fs-stage {
@@ -217,7 +218,7 @@
       transform: translateX(-50%);
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
-      width: auto;
+      width: max-content;
       max-width: calc(100% - 28px);
     }
     .di-bar {
@@ -225,6 +226,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
       padding: 6px 8px;
       background: #141414;
       border-radius: 999px;
@@ -236,7 +238,10 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       touch-action: pan-x;
       user-select: none;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .di-bar::-webkit-scrollbar { display: none; }
     .di-item {
       position: relative;
       z-index: 2;
@@ -255,6 +260,7 @@
       font-weight: 700;
       transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
       -webkit-tap-highlight-color: transparent;
+      flex: 0 0 auto;
     }
     .di-item i { font-size: 18px; line-height: 1; }
     .di-item .di-label { display: none; white-space: nowrap; }
@@ -572,10 +578,6 @@
       isFs = true;
       w.classList.add('fs-on');
       setThemeColor('#000000');
-      try {
-        const req = w.requestFullscreen || w.webkitRequestFullscreen;
-        if (req) await req.call(w);
-      } catch (_) {}
       await lockOrientation();
       fsTouch();
     }
@@ -591,10 +593,6 @@
       document.getElementById('fs-toggle').classList.remove('faded');
       setThemeColor('#FF5D22');
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        try { await exit.call(document); } catch (_) {}
-      }
     }
 
     function toggleLandscape() {

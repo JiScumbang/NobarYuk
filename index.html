@@ -67,7 +67,7 @@
       transform: translateX(-50%);
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
-      width: auto;
+      width: max-content;
       max-width: calc(100% - 28px);
     }
     .di-bar {
@@ -75,6 +75,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      max-width: 100%;
       padding: 6px 8px;
       background: #141414;
       border-radius: 999px;
@@ -86,7 +87,10 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       touch-action: pan-x;
       user-select: none;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .di-bar::-webkit-scrollbar { display: none; }
     .di-item {
       position: relative;
       z-index: 2;
@@ -105,6 +109,7 @@
       font-weight: 700;
       transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
       -webkit-tap-highlight-color: transparent;
+      flex: 0 0 auto;
     }
     .di-item i { font-size: 18px; line-height: 1; }
     .di-item .di-label { display: none; white-space: nowrap; }
@@ -149,6 +154,10 @@
       </button>
     </div>
   </nav>
+
+  <div id="app-toast" role="status" aria-live="polite"
+    class="fixed left-1/2 -translate-x-1/2 bottom-[88px] z-[80] w-[calc(100%-32px)] max-w-[390px] px-4 py-3 rounded-2xl bg-ink text-white text-xs font-bold text-center shadow-2xl opacity-0 pointer-events-none translate-y-3 transition-all duration-200">
+  </div>
 
   <div id="createFolderModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-[390px] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
@@ -462,7 +471,7 @@
       const input = document.getElementById("ytLinkInput");
       const btn = document.getElementById("addVideoBtn");
       const videoId = extractYouTubeId(input.value.trim());
-      if (!videoId) return alert("Link YouTube tidak valid.");
+      if (!videoId) return showToast("Link YouTube tidak valid.");
       const folder = folders.find((f) => f.id === activeFolderId);
       if (!folder) return;
 
@@ -492,7 +501,7 @@
 
     function playCurrentFolder() {
       const folder = folders.find((f) => f.id === activeFolderId);
-      if (!folder || !folder.videos.length) return alert("Tambahkan minimal 1 video YouTube dulu.");
+      if (!folder || !folder.videos.length) return showToast("Tambahkan minimal 1 video YouTube dulu.");
       localStorage.setItem("nobar_playlist", JSON.stringify(folder.videos));
       localStorage.setItem("nobar_selected_idx", "0");
       window.location.href = "host.html";
@@ -504,7 +513,18 @@
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
     async function installApp() {
       if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-      else alert("Menu browser (⋮) → Tambahkan ke layar utama");
+      else showToast("Menu browser (⋮) → Tambahkan ke layar utama");
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("app-toast");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0", "pointer-events-none", "translate-y-3");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "pointer-events-none", "translate-y-3");
+      }, 2600);
     }
 
     (function () {
@@ -526,8 +546,8 @@
 
       items.forEach((item, idx) => {
         item.addEventListener("click", () => {
-          if (idx === selectedIdx) runAction(item.dataset.action);
-          else setSelected(idx);
+          setSelected(idx);
+          runAction(item.dataset.action);
         });
       });
     })();
