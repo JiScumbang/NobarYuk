@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NobarYuk — Saved</title>
+  <title>NobarYuk — Nobar List</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FAF6F0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23FF5D22'/%3E%3Cpath d='M14 11l12 7-12 7V11z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
@@ -67,7 +67,7 @@
     .drag-handle { touch-action: none; cursor: grab; user-select: none; }
     .drag-handle:active { cursor: grabbing; }
 
-    /* Dynamic Island 3D Depth Nav (tanpa efek cahaya/shine, tanpa tombol Home, tanpa teks hint) */
+    /* Dynamic Island 3D Depth Nav */
     .di-wrap {
       position: fixed;
       left: 50%;
@@ -113,15 +113,8 @@
       transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .di-item i {
-      font-size: 18px;
-      line-height: 1;
-    }
-    .di-item .di-label {
-      display: none;
-      white-space: nowrap;
-    }
-    /* State fokus (tap 1x): kapsul dalam abu-abu 3D */
+    .di-item i { font-size: 18px; line-height: 1; }
+    .di-item .di-label { display: none; white-space: nowrap; }
     .di-item.is-selected {
       background: #2C2C2E;
       color: #E5E5E5;
@@ -130,21 +123,16 @@
         0 4px 10px rgba(0, 0, 0, 0.35);
       transform: translateY(-1px);
     }
-    .di-item.is-selected .di-label {
-      display: inline;
-    }
-    /* State aktif tap 2x (press feedback) */
-    .di-item:active {
-      transform: scale(0.94);
-    }
+    .di-item.is-selected .di-label { display: inline; }
+    .di-item:active { transform: scale(0.94); }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-28">
 
   <main class="w-full max-w-[430px] mx-auto px-5 pt-7">
     <div>
-      <h1 class="text-[clamp(2.4rem,10vw,3.1rem)] leading-[0.9] text-ink">Saved</h1>
-      <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">0 draft folder</p>
+      <h1 class="text-[clamp(2.4rem,10vw,3.1rem)] leading-[0.9] text-ink">Nobar List</h1>
+      <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">Nol playlist. Yuk spill tontonan kamu!</p>
     </div>
 
     <div class="mt-4 flex items-center gap-2.5 bg-white/85 border border-neutral-200/90 rounded-full px-4 py-2.5 shadow-sm">
@@ -156,7 +144,7 @@
     <section id="folderGrid" class="grid grid-cols-2 gap-x-4 gap-y-7 mt-8"></section>
   </main>
 
-  <!-- Dynamic Island Navigation (tanpa Home, tanpa shine, tanpa teks hint, Bootstrap Icons) -->
+  <!-- Dynamic Island Navigation -->
   <nav class="di-wrap" aria-label="Navigasi Utama">
     <div class="di-bar" id="diBar">
       <button type="button" class="di-item is-selected" data-action="draft" aria-label="Draft">
@@ -182,16 +170,16 @@
   <div id="createFolderModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-[390px] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-heading text-ink">Buat Draft Folder</h2>
+        <h2 class="text-lg font-heading text-ink">Bikin List Baru</h2>
         <button onclick="closeCreateFolderModal()" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center">
           <i class="bi bi-x-lg text-xs"></i>
         </button>
       </div>
-      <input id="folderNameInput" type="text" placeholder="Contoh: Anime Weekend, Film Santai..."
+      <input id="folderNameInput" type="text" placeholder="Contoh: Anime Weekend, Maraton Santai..."
         class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-pop" />
       <button onclick="createFolder()"
         class="w-full py-3.5 rounded-2xl bg-ink hover:bg-neutral-800 text-white text-sm font-bold active:scale-[0.98] transition">
-        Simpan Draft
+        Simpan List
       </button>
     </div>
   </div>
@@ -281,7 +269,9 @@
 
     function renderFolders() {
       const grid = document.getElementById("folderGrid");
-      document.getElementById("folderCount").textContent = `${folders.length} draft folder`;
+      document.getElementById("folderCount").textContent = folders.length
+        ? `${folders.length} list siap putar. No wacana, langsung gas.`
+        : "Nol playlist. Yuk spill tontonan kamu!";
       grid.innerHTML = "";
 
       if (!folders.length) {
@@ -290,7 +280,7 @@
             <span class="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center shadow-sm">
               <i class="bi bi-folder-plus text-xl"></i>
             </span>
-            <span class="text-xs font-bold">Buat draft folder pertama</span>
+            <span class="text-xs font-bold">Gas bikin list pertama</span>
           </button>`;
         return;
       }
@@ -337,7 +327,7 @@
     }
     function closeCreateFolderModal() { document.getElementById("createFolderModal").classList.add("hidden"); }
     function createFolder() {
-      const name = document.getElementById("folderNameInput").value.trim() || `Draft #${folders.length + 1}`;
+      const name = document.getElementById("folderNameInput").value.trim() || `List #${folders.length + 1}`;
       const newFolder = { id: "f_" + Date.now(), name, coverVideoId: "", videos: [] };
       folders.unshift(newFolder);
       saveFolders();
@@ -347,7 +337,7 @@
       openFolderDetail(newFolder.id);
     }
     function deleteFolder(id) {
-      if (!confirm("Hapus draft folder ini beserta isinya?")) return;
+      if (!confirm("Hapus list ini beserta isinya?")) return;
       folders = folders.filter((f) => f.id !== id);
       saveFolders();
       renderFolders();
@@ -373,7 +363,7 @@
       renderFolders();
     }
 
-    /* Smooth Pointer Drag & Drop (mulus naik maupun turun + auto-scroll) */
+    /* Smooth Pointer Drag & Drop */
     function attachDragAndDrop() {
       const list = document.getElementById("detailVideoList");
       list.querySelectorAll(".drag-handle").forEach((handle) => {
@@ -402,10 +392,8 @@
           handle.setPointerCapture(e.pointerId);
 
           const onMove = (ev) => {
-            const newTop = ev.clientY - offsetY;
-            draggedRow.style.top = newTop + "px";
+            draggedRow.style.top = (ev.clientY - offsetY) + "px";
 
-            // Auto-scroll container kalau dekat atas/bawah
             if (ev.clientY < listRect.top + 36) list.scrollTop -= 8;
             else if (ev.clientY > listRect.bottom - 36) list.scrollTop += 8;
 
@@ -413,8 +401,7 @@
             let inserted = false;
             for (const sib of siblings) {
               const box = sib.getBoundingClientRect();
-              const mid = box.top + box.height / 2;
-              if (ev.clientY < mid) {
+              if (ev.clientY < box.top + box.height / 2) {
                 list.insertBefore(placeholder, sib);
                 inserted = true;
                 break;
@@ -464,7 +451,7 @@
       list.innerHTML = "";
 
       if (!folder.videos.length) {
-        list.innerHTML = `<div class="py-10 text-center text-xs text-neutral-400 border-2 border-dashed border-neutral-200 rounded-2xl bg-white/50">Folder masih kosong. Tempel link YouTube di atas.</div>`;
+        list.innerHTML = `<div class="py-10 text-center text-xs text-neutral-400 border-2 border-dashed border-neutral-200 rounded-2xl bg-white/50">List masih kosong. Tempel link YouTube di atas.</div>`;
         return;
       }
 
