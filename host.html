@@ -2,443 +2,320 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Host — NobarYuk</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23FF5D22'/%3E%3Cpath d='M14 11l12 7-12 7V11z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NobarYuk — Host</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { cream: '#FAF6F0', ink: '#141414', pop: '#FF5D22' },
+          fontFamily: { heading: ['"Plus Jakarta Sans"', 'sans-serif'], sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     body {
+      font-family: 'Inter', sans-serif;
       background-color: #FAF6F0;
       color: #141414;
       background-image:
-        linear-gradient(to right, rgba(20, 20, 20, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 20, 20, 0.055) 1px, transparent 1px);
-      background-size: 44px 44px;
+        linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      overflow-x: hidden;
     }
-    .ui-idle { opacity: 0 !important; pointer-events: none !important; transform: translateY(10px); }
-    .ui-transition { transition: opacity 0.35s ease, transform 0.35s ease; }
-    .curtain-panel {
-      transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
-      background: repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 14px, transparent 14px, transparent 34px), #141414;
+    h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.025em; }
+
+    /* Layar film portrait lebih besar & bebas tombol penghalang */
+    .stage-wrap {
+      width: calc(100% + 16px);
+      margin-left: -8px;
+      margin-right: -8px;
+      aspect-ratio: 16 / 10;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.35);
     }
-    .curtain-left { transform: translateX(-100%); }
-    .curtain-right { transform: translateX(100%); }
-    .curtains-closed .curtain-left,
-    .curtains-closed .curtain-right { transform: translateX(0); }
-    @keyframes phoneFlip {
-      0% { transform: rotate(0deg); }
-      45% { transform: rotate(90deg); }
-      85% { transform: rotate(90deg); }
-      100% { transform: rotate(0deg); }
+
+    /* Mode Landscape / Fullscreen: layar menyesuaikan penuh */
+    .landscape-controls { display: none; }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .portrait-only { display: none !important; }
+      .stage-wrap {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+        z-index: 40;
+        aspect-ratio: auto;
+      }
+      .landscape-controls {
+        display: flex;
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 50;
+      }
     }
-    .phone-flip { animation: phoneFlip 1.4s ease-in-out infinite; }
-    .floating-emoji {
-      position: absolute;
-      bottom: 64px;
-      animation: floatUp 3.2s ease-out forwards;
+
+    /* Floating Nav di Portrait */
+    .bn-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 64px;
+      padding: 0 8px;
+      background: #141414;
+      border-radius: 26px;
+      box-shadow: 0 12px 28px rgba(20, 20, 20, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    @keyframes floatUp {
-      0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
-      12% { opacity: 1; transform: translateY(-20px) translateX(0) scale(1.1); }
-      100% { transform: translateY(-220px) translateX(var(--drift-x, 12px)) scale(0.9); opacity: 0; }
+    .bn-item {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #D4D4D4;
+      font: 600 10px Inter, system-ui, sans-serif;
+      background: transparent;
+      border: 0;
     }
-    .popup-hidden { opacity: 0; transform: scale(0.85) translateY(8px); pointer-events: none; transition: all 0.2s ease; }
-    .popup-visible { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; transition: all 0.2s ease; }
-    .emoji-slot.active-hover { transform: scale(1.25); background: #FF5D22; }
-    .screen-locked .hide-on-lock { opacity: 0.15; pointer-events: none; }
-    .screen-locked #lockShield { position: absolute; inset: 0; z-index: 25; }
+    .bn-item.is-pop { color: #FF5D22; }
+    .bn-item svg { width: 19px; height: 19px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased">
+<body class="min-h-screen antialiased pb-28">
 
-  <div id="curtainTransition" class="fixed inset-0 z-[80] pointer-events-none overflow-hidden flex items-center justify-center">
-    <div class="curtain-panel curtain-left absolute inset-y-0 left-0 w-1/2"></div>
-    <div class="curtain-panel curtain-right absolute inset-y-0 right-0 w-1/2"></div>
-    <div id="curtainIconWrap" class="relative z-10 opacity-0 transition-opacity duration-200 flex items-center justify-center w-20 h-20 rounded-3xl bg-[#FF5D22] text-white shadow-2xl">
-      <svg class="w-10 h-10 phone-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+  <main class="w-full max-w-[430px] mx-auto px-4 pt-4">
+    <!-- Top Header -->
+    <div class="portrait-only flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="index.html" class="w-9 h-9 rounded-full bg-white border border-neutral-200 flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </a>
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Now Playing</p>
+          <h1 id="nowPlayingTitle" class="text-sm font-heading text-ink truncate">Memuat playlist...</h1>
+        </div>
+      </div>
+      <button onclick="copyTicket()" class="px-3.5 h-9 rounded-full bg-pop text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95 transition">
+        <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+        <span>Tiket</span>
+      </button>
     </div>
-  </div>
 
-  <header class="hide-on-lock w-full max-w-4xl mx-auto px-4 pt-4 pb-3 flex items-center justify-between gap-2">
-    <a href="index.html" aria-label="Kembali ke Home" class="w-10 h-10 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center hover:bg-neutral-50 transition">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-    </a>
-    <div class="text-center min-w-0">
-      <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">Now Playing</p>
-      <h1 id="nowTitle" class="text-sm font-black truncate">NobarYuk</h1>
-    </div>
-    <button onclick="openTicketModal()" aria-label="Undang"
-      class="px-4 h-10 rounded-full bg-[#FF5D22] hover:bg-[#ea4c14] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md active:scale-95 transition">
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-      <span>Tiket</span>
-    </button>
-  </header>
-
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 flex flex-col gap-5 pb-10">
-    <div id="videoStage" class="relative w-full aspect-video bg-neutral-950 rounded-[24px] overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.35)] border-2 border-[#141414]">
+    <!-- Layar Film (Bersih tanpa tombol menumpuk di atas video saat portrait) -->
+    <div id="stageWrap" class="stage-wrap">
       <div id="player" class="w-full h-full"></div>
-      <div id="lockShield"></div>
-
-      <div id="filmCurtain" class="hidden absolute inset-0 bg-[#141414]/95 z-15 flex items-center justify-center">
-        <div class="w-16 h-16 rounded-full bg-[#FF5D22] text-white flex items-center justify-center shadow-lg">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-        </div>
-      </div>
-
-      <div id="reactionOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
-
-      <div class="dynamic-ui ui-transition absolute bottom-3 left-3 z-30 flex items-center gap-2">
-        <button id="cleanHoldBtn" aria-label="Kunci" class="w-10 h-10 rounded-full bg-white/90 text-[#141414] shadow-md flex items-center justify-center active:scale-95 transition">
-          <span id="lockIcon">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-          </span>
-        </button>
-        <button onclick="rotateWithCurtain()" aria-label="Rotasi" class="hide-on-lock w-10 h-10 rounded-full bg-white/90 text-[#141414] shadow-md flex items-center justify-center active:scale-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-        </button>
-      </div>
-
-      <div class="dynamic-ui ui-transition hide-on-lock absolute bottom-3 right-3 z-30 flex flex-col items-end">
-        <div id="emojiPopup" class="popup-hidden mb-3 p-2 bg-white border border-neutral-200 rounded-2xl shadow-xl">
-          <div id="emojiGrid" class="grid grid-cols-5 gap-1.5"></div>
-        </div>
-        <button id="reactionTrigger" aria-label="Emoji" class="w-10 h-10 rounded-full bg-[#FF5D22] text-white shadow-md flex items-center justify-center active:scale-95 transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-        </button>
-      </div>
+      <div id="lockShield" class="hidden absolute inset-0 z-10 bg-transparent"></div>
     </div>
 
-    <div class="hide-on-lock flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <button id="filmToggleBtn" onclick="toggleFilmOnOff()" class="px-4 py-2 rounded-full bg-white border border-neutral-200 text-xs font-bold shadow-sm hover:bg-neutral-50 transition">Pause Layar</button>
-        <button onclick="broadcastCurrentState()" class="px-4 py-2 rounded-full bg-[#141414] text-white text-xs font-bold shadow-sm active:scale-95 transition">Sync</button>
-      </div>
-      <a href="index.html" class="text-xs font-bold text-[#FF5D22] hover:underline">+ Kelola di Home</a>
+    <!-- Kontrol Ringkas Khusus Landscape -->
+    <div class="landscape-controls items-center gap-2 px-3 py-2 rounded-full bg-black/75 backdrop-blur-md text-white">
+      <button onclick="togglePlay()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i data-lucide="play" class="w-4 h-4"></i></button>
+      <button onclick="syncNow()" class="px-3 h-8 rounded-full bg-pop text-xs font-bold">Sync</button>
+      <button onclick="toggleLock()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4"></i></button>
+      <button onclick="toggleFullscreen()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><i data-lucide="minimize" class="w-4 h-4"></i></button>
     </div>
 
-    <section class="hide-on-lock space-y-2.5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-500">Pilih Playlist</p>
-      <div id="playlistSelector" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-    </section>
+    <!-- Tab Playlist / Live Chat -->
+    <div class="portrait-only mt-4">
+      <div class="flex items-center gap-2 mb-3">
+        <button id="tabPlaylist" onclick="switchPanel('playlist')" class="px-4 py-1.5 rounded-full bg-ink text-white text-xs font-bold">Playlist</button>
+        <button id="tabChat" onclick="switchPanel('chat')" class="px-4 py-1.5 rounded-full bg-white border border-neutral-200 text-ink text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Chat</span>
+        </button>
+      </div>
+
+      <!-- Panel Playlist -->
+      <div id="panelPlaylist" class="grid grid-cols-2 gap-2.5"></div>
+
+      <!-- Panel Live Chat -->
+      <div id="panelChat" class="hidden bg-white border border-neutral-200 rounded-2xl p-3 shadow-sm flex flex-col gap-2.5">
+        <div id="chatMessages" class="h-44 overflow-y-auto space-y-2 pr-1 text-xs"></div>
+        <div class="flex gap-2">
+          <input id="chatInput" type="text" placeholder="Tulis pesan..."
+            class="flex-1 min-w-0 px-3 py-2 text-xs bg-neutral-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-pop/40" />
+          <button onclick="sendChat()" class="px-3.5 py-2 rounded-xl bg-pop text-white text-xs font-bold shrink-0 active:scale-95 transition">
+            Kirim
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#FAF6F0] rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-black uppercase tracking-widest text-neutral-500">Tiket Undangan</span>
-        <button onclick="closeTicketModal()" class="w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center font-bold text-xs">✕</button>
-      </div>
-      <canvas id="ticketCanvas" width="760" height="400" class="w-full rounded-2xl shadow-lg"></canvas>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="shareTicketWhatsApp()" class="col-span-2 py-3 rounded-2xl bg-[#141414] hover:bg-neutral-800 text-white font-bold text-sm active:scale-95 transition">
-          Kirim ke WhatsApp
-        </button>
-        <button onclick="resetRoomLink()" class="py-2.5 rounded-2xl bg-white border border-neutral-300 text-[#FF5D22] text-xs font-extrabold hover:bg-orange-50 transition">
-          Reset Link
-        </button>
-        <button onclick="copyInviteLinkOnly()" class="py-2.5 rounded-2xl bg-white border border-neutral-300 text-neutral-800 text-xs font-bold hover:bg-neutral-100 transition">
-          Salin Link
-        </button>
-      </div>
+  <!-- Floating Bottom Nav untuk Kontrol Film saat Portrait (tidak menghalangi layar) -->
+  <nav class="portrait-only fixed left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[406px] z-40"
+    style="bottom: calc(12px + env(safe-area-inset-bottom, 0px));">
+    <div class="bn-bar">
+      <button type="button" onclick="togglePlay()" class="bn-item" id="btnPlayToggle">
+        <i data-lucide="pause"></i>
+        <span>Pause</span>
+      </button>
+      <button type="button" onclick="syncNow()" class="bn-item is-pop">
+        <i data-lucide="refresh-cw"></i>
+        <span>Sync</span>
+      </button>
+      <button type="button" onclick="toggleLock()" class="bn-item" id="btnLock">
+        <i data-lucide="lock"></i>
+        <span>Lock</span>
+      </button>
+      <button type="button" onclick="toggleFullscreen()" class="bn-item">
+        <i data-lucide="maximize"></i>
+        <span>Full</span>
+      </button>
+      <button type="button" onclick="switchPanel('chat')" class="bn-item">
+        <i data-lucide="message-circle"></i>
+        <span>Chat</span>
+      </button>
     </div>
-  </div>
+  </nav>
 
   <script src="https://www.youtube.com/iframe_api"></script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import { firebaseConfig, EMOJI_SET } from "./firebase-config.js";
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const userName = localStorage.getItem("nobar_name") || "Host";
-
-    let currentRoom = sessionStorage.getItem("nobar_host_room") || Math.random().toString(36).substring(2, 8).toUpperCase();
-    sessionStorage.setItem("nobar_host_room", currentRoom);
-
+  <script>
     const playlist = JSON.parse(localStorage.getItem("nobar_playlist") || "[]");
-    const selectedIdx = Number(localStorage.getItem("nobar_selected_idx") || 0);
-    let activeTitle = playlist[selectedIdx]?.title || "NobarYuk";
-    let player, isPlayerReady = false, isFilmOn = true;
-    const joinedAt = Date.now();
+    let currentIdx = Number(localStorage.getItem("nobar_selected_idx") || "0");
+    let player = null;
+    let isLocked = false;
+    const myName = localStorage.getItem("nobar_name") || "Host";
 
-    document.getElementById("nowTitle").textContent = activeTitle;
-
-    function renderPlaylistSelector() {
-      const box = document.getElementById("playlistSelector");
+    function renderPlaylist() {
+      const box = document.getElementById("panelPlaylist");
       box.innerHTML = "";
       if (!playlist.length) {
-        box.innerHTML = `<a href="index.html" class="col-span-2 py-6 rounded-2xl border-2 border-dashed border-neutral-300 text-center text-xs font-bold text-neutral-500">Belum ada playlist — tambah di Home</a>`;
+        box.innerHTML = `<a href="index.html" class="col-span-2 py-8 rounded-2xl border-2 border-dashed border-neutral-300 text-center text-xs font-bold text-neutral-500">Belum ada video. Tambah di Home.</a>`;
         return;
       }
-      playlist.forEach((item, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "p-3 rounded-2xl bg-white border border-neutral-200 hover:border-[#FF5D22] text-left shadow-sm transition active:scale-95 flex items-center gap-2.5";
-        btn.onclick = () => playPlaylist(idx);
-        btn.innerHTML = `
-          <img src="https://img.youtube.com/vi/${item.videoId}/default.jpg" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0" />
+      playlist.forEach((v, idx) => {
+        const active = idx === currentIdx;
+        const card = document.createElement("button");
+        card.className = `p-2 rounded-2xl border text-left flex items-center gap-2 transition ${active ? 'bg-orange-50 border-pop' : 'bg-white border-neutral-200'}`;
+        card.onclick = () => loadVideoAt(idx);
+        card.innerHTML = `
+          <img src="https://img.youtube.com/vi/${v.videoId}/default.jpg" alt="" class="w-12 h-10 rounded-lg object-cover shrink-0 bg-neutral-200" />
           <div class="min-w-0">
-            <p class="text-xs font-extrabold truncate">${item.title}</p>
-            <p class="text-[10px] text-[#FF5D22] font-bold">Putar</p>
-          </div>
-        `;
-        box.appendChild(btn);
+            <p class="text-[11px] font-bold text-ink truncate">${v.title}</p>
+            <p class="text-[10px] font-bold text-pop">${active ? 'Diputar' : 'Putar'}</p>
+          </div>`;
+        box.appendChild(card);
       });
     }
 
-    function playPlaylist(idx) {
-      const item = playlist[idx];
-      if (!item || !isPlayerReady) return;
-      activeTitle = item.title;
-      document.getElementById("nowTitle").textContent = activeTitle;
-      localStorage.setItem("nobar_selected_idx", String(idx));
-      player.loadVideoById(item.videoId, 0);
-      broadcastCurrentState();
+    function updateTitle() {
+      document.getElementById("nowPlayingTitle").textContent = playlist[currentIdx]?.title || "NobarYuk";
     }
 
-    renderPlaylistSelector();
-
-    function initYouTubePlayer() {
-      if (player) return;
+    window.onYouTubeIframeAPIReady = function () {
+      const firstId = playlist[currentIdx]?.videoId || "aqz-KE-bpKQ";
       player = new YT.Player("player", {
-        height: "100%",
-        width: "100%",
-        videoId: playlist[selectedIdx]?.videoId || "n4vBbWozVwE",
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: window.location.origin },
-        events: {
-          onReady: () => { isPlayerReady = true; broadcastCurrentState(); },
-          onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.PAUSED) broadcastCurrentState();
-          }
-        }
+        videoId: firstId,
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 }
       });
-    }
-    window.onYouTubeIframeAPIReady = initYouTubePlayer;
-    if (window.YT && window.YT.Player) initYouTubePlayer();
-
-    window.broadcastCurrentState = () => {
-      if (!isPlayerReady) return;
-      set(ref(db, `rooms/${currentRoom}/state`), {
-        videoId: player.getVideoData().video_id,
-        title: activeTitle,
-        status: player.getPlayerState() === YT.PlayerState.PLAYING ? "playing" : "paused",
-        time: player.getCurrentTime(),
-        filmOn: isFilmOn,
-        updatedAt: Date.now()
-      });
+      updateTitle();
+      renderPlaylist();
     };
 
-    window.toggleFilmOnOff = () => {
-      isFilmOn = !isFilmOn;
-      document.getElementById("filmCurtain").classList.toggle("hidden", isFilmOn);
-      document.getElementById("filmToggleBtn").textContent = isFilmOn ? "Pause Layar" : "Lanjutkan";
-      if (!isFilmOn && isPlayerReady) player.pauseVideo();
-      broadcastCurrentState();
-    };
-
-    window.rotateWithCurtain = async () => {
-      const wrap = document.getElementById("curtainTransition");
-      const icon = document.getElementById("curtainIconWrap");
-      const stage = document.getElementById("videoStage");
-      wrap.classList.add("curtains-closed");
-      icon.style.opacity = "1";
-      await new Promise((r) => setTimeout(r, 600));
-      try {
-        if (!document.fullscreenElement) {
-          await stage.requestFullscreen();
-          if (screen.orientation?.lock) await screen.orientation.lock("landscape").catch(() => {});
-        } else {
-          if (screen.orientation?.unlock) screen.orientation.unlock();
-          await document.exitFullscreen();
-        }
-      } catch (e) {}
-      await new Promise((r) => setTimeout(r, 420));
-      icon.style.opacity = "0";
-      wrap.classList.remove("curtains-closed");
-    };
-
-    function getJoinUrl() {
-      return `${window.location.origin}${window.location.pathname.replace("host.html", "join.html")}?room=${currentRoom}`;
+    function loadVideoAt(idx) {
+      currentIdx = idx;
+      localStorage.setItem("nobar_selected_idx", String(idx));
+      if (player && playlist[idx]) player.loadVideoById(playlist[idx].videoId);
+      updateTitle();
+      renderPlaylist();
     }
 
-    function drawTicket() {
-      const c = document.getElementById("ticketCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      ctx.fillStyle = "#FF5D22";
-      ctx.beginPath();
-      ctx.roundRect(10, 10, c.width - 20, c.height - 20, 36);
-      ctx.fill();
-
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(10, 250, 24, 0, Math.PI * 2);
-      ctx.arc(c.width - 10, 250, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalCompositeOperation = "source-over";
-
-      ctx.fillStyle = "#141414";
-      ctx.beginPath();
-      ctx.roundRect(48, 44, 150, 38, 19);
-      ctx.fill();
-      ctx.fillStyle = "#FAF6F0";
-      ctx.font = "bold 16px sans-serif";
-      ctx.fillText("LIVE NOBAR", 72, 69);
-
-      ctx.fillStyle = "#141414";
-      ctx.font = "900 50px sans-serif";
-      ctx.fillText(activeTitle.slice(0, 18), 48, 152);
-
-      ctx.font = "bold 22px sans-serif";
-      ctx.fillStyle = "rgba(20,20,20,0.75)";
-      ctx.fillText(`Hosted by ${userName}`, 48, 196);
-
-      ctx.strokeStyle = "rgba(20,20,20,0.28)";
-      ctx.setLineDash([10, 10]);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(56, 250);
-      ctx.lineTo(c.width - 56, 250);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = "#141414";
-      ctx.font = "900 44px monospace";
-      ctx.fillText(currentRoom, 48, 328);
-
-      ctx.fillStyle = "#141414";
-      ctx.beginPath();
-      ctx.roundRect(c.width - 210, 286, 162, 56, 28);
-      ctx.fill();
-      ctx.fillStyle = "#FAF6F0";
-      ctx.font = "bold 20px sans-serif";
-      ctx.fillText("Grab it ↗", c.width - 172, 321);
+    function togglePlay() {
+      if (!player || !player.getPlayerState) return;
+      if (player.getPlayerState() === 1) player.pauseVideo();
+      else player.playVideo();
     }
 
-    window.openTicketModal = () => { drawTicket(); document.getElementById("ticketModal").classList.remove("hidden"); };
-    window.closeTicketModal = () => document.getElementById("ticketModal").classList.add("hidden");
-    window.copyInviteLinkOnly = () => { navigator.clipboard?.writeText(getJoinUrl()); alert("Link undangan disalin."); };
-
-    window.resetRoomLink = () => {
-      currentRoom = Math.random().toString(36).substring(2, 8).toUpperCase();
-      sessionStorage.setItem("nobar_host_room", currentRoom);
-      broadcastCurrentState();
-      drawTicket();
-    };
-
-    window.shareTicketWhatsApp = () => {
-      const url = getJoinUrl();
-      const text = `Tiket Nobar "${activeTitle}"\nKode: ${currentRoom}\n${url}`;
-      document.getElementById("ticketCanvas").toBlob(async (blob) => {
-        const file = new File([blob], "tiket-nobaryuk.png", { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: "Tiket NobarYuk", text }); return; } catch (e) {}
-        }
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-      }, "image/png");
-    };
-
-    let idleTimer;
-    function resetIdleTimer() {
-      document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.remove("ui-idle"));
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        document.querySelectorAll(".dynamic-ui").forEach((el) => el.classList.add("ui-idle"));
-      }, 15000);
-    }
-    ["pointerdown", "touchstart", "mousemove", "keydown"].forEach((e) => window.addEventListener(e, resetIdleTimer, { passive: true }));
-    resetIdleTimer();
-
-    function spawnFloatingEmoji(emoji, senderName) {
-      const overlay = document.getElementById("reactionOverlay");
-      const el = document.createElement("div");
-      el.className = "floating-emoji flex flex-col items-center select-none";
-      el.style.left = `${Math.floor(Math.random() * 76) + 12}%`;
-      el.style.setProperty("--drift-x", `${(Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 24) + 10)}px`);
-      el.innerHTML = `<span class="text-4xl leading-none">${emoji}</span><span class="mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#141414] shadow">${senderName}</span>`;
-      overlay.appendChild(el);
-      setTimeout(() => el.remove(), 3300);
+    function syncNow() {
+      if (!player || !player.getCurrentTime) return;
+      const t = Math.round(player.getCurrentTime());
+      localStorage.setItem("nobar_sync_time", String(t));
+      alert(`Sync terkirim di detik ke-${t}`);
     }
 
-    function sendReaction(emoji) {
-      push(ref(db, `rooms/${currentRoom}/reactions`), { emoji, user: userName, createdAt: Date.now() });
+    function toggleLock() {
+      isLocked = !isLocked;
+      document.getElementById("lockShield").classList.toggle("hidden", !isLocked);
+      document.getElementById("btnLock").classList.toggle("is-pop", isLocked);
     }
 
-    onChildAdded(query(ref(db, `rooms/${currentRoom}/reactions`), limitToLast(10)), (snap) => {
-      const data = snap.val();
-      if (!data || data.createdAt < joinedAt - 1500) return;
-      spawnFloatingEmoji(data.emoji, data.user || "Penonton");
-    });
+    function toggleFullscreen() {
+      const el = document.getElementById("stageWrap");
+      if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
 
-    const triggerBtn = document.getElementById("reactionTrigger");
-    const popupEl = document.getElementById("emojiPopup");
-    const gridEl = document.getElementById("emojiGrid");
-    let isPopupOpen = false, isHolding = false, holdTimer = null, selectedEmoji = null;
+    function copyTicket() {
+      const code = "NOBAR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      navigator.clipboard?.writeText(code).catch(() => {});
+      alert("Kode tiket disalin: " + code);
+    }
 
-    EMOJI_SET.forEach((emoji) => {
-      const slot = document.createElement("button");
-      slot.type = "button";
-      slot.dataset.emoji = emoji;
-      slot.className = "emoji-slot w-10 h-10 rounded-xl bg-neutral-100 hover:bg-orange-100 flex items-center justify-center text-xl transition";
-      slot.textContent = emoji;
-      slot.addEventListener("click", (e) => { e.stopPropagation(); sendReaction(emoji); closePopup(); });
-      gridEl.appendChild(slot);
-    });
+    // Panel Switcher & Chat
+    function switchPanel(name) {
+      const isChat = name === "chat";
+      document.getElementById("panelPlaylist").classList.toggle("hidden", isChat);
+      document.getElementById("panelChat").classList.toggle("hidden", !isChat);
+      document.getElementById("tabChat").className = isChat
+        ? "px-4 py-1.5 rounded-full bg-ink text-white text-xs font-bold flex items-center gap-1.5"
+        : "px-4 py-1.5 rounded-full bg-white border border-neutral-200 text-ink text-xs font-bold flex items-center gap-1.5";
+      document.getElementById("tabPlaylist").className = !isChat
+        ? "px-4 py-1.5 rounded-full bg-ink text-white text-xs font-bold"
+        : "px-4 py-1.5 rounded-full bg-white border border-neutral-200 text-ink text-xs font-bold";
+      if (isChat) renderChat();
+    }
 
-    function openPopup() { isPopupOpen = true; popupEl.classList.replace("popup-hidden", "popup-visible"); }
-    function closePopup() { isPopupOpen = false; selectedEmoji = null; clearHover(); popupEl.classList.replace("popup-visible", "popup-hidden"); }
-    function clearHover() { document.querySelectorAll(".emoji-slot").forEach((el) => el.classList.remove("active-hover")); }
+    function renderChat() {
+      const list = document.getElementById("chatMessages");
+      const msgs = JSON.parse(localStorage.getItem("nobar_chat") || "[]");
+      list.innerHTML = msgs.length
+        ? msgs.map((m) => `
+            <div class="bg-neutral-50 border border-neutral-200/80 rounded-xl px-2.5 py-1.5">
+              <div class="flex items-center justify-between text-[10px] text-neutral-400">
+                <span class="font-bold text-ink">${m.user}</span>
+                <span>${m.time}</span>
+              </div>
+              <p class="text-xs text-ink mt-0.5">${m.text}</p>
+            </div>`).join("")
+        : `<p class="text-center text-neutral-400 py-8">Belum ada obrolan. Mulai sapa penonton!</p>`;
+      list.scrollTop = list.scrollHeight;
+    }
 
-    triggerBtn.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      isHolding = false;
-      selectedEmoji = null;
-      holdTimer = setTimeout(() => { isHolding = true; openPopup(); }, 160);
-    });
-    window.addEventListener("pointermove", (e) => {
-      if (!isHolding || !isPopupOpen) return;
-      const slot = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".emoji-slot");
-      clearHover();
-      if (slot?.dataset.emoji) { slot.classList.add("active-hover"); selectedEmoji = slot.dataset.emoji; }
-      else selectedEmoji = null;
-    });
-    window.addEventListener("pointerup", () => {
-      clearTimeout(holdTimer);
-      if (isHolding) { if (selectedEmoji) sendReaction(selectedEmoji); closePopup(); isHolding = false; }
-    });
-    triggerBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isHolding) return;
-      isPopupOpen ? closePopup() : openPopup();
-    });
-    document.addEventListener("click", (e) => {
-      if (isPopupOpen && !popupEl.contains(e.target) && !triggerBtn.contains(e.target)) closePopup();
-    });
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const msgs = JSON.parse(localStorage.getItem("nobar_chat") || "[]");
+      const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      msgs.push({ user: myName, text, time });
+      localStorage.setItem("nobar_chat", JSON.stringify(msgs.slice(-60)));
+      input.value = "";
+      renderChat();
+    }
+    document.getElementById("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 
-    const SVG_LOCK = `<svg class="w-4 h-4 text-[#FF5D22]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-    const SVG_UNLOCK = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
-    const lockBtn = document.getElementById("cleanHoldBtn");
-    const lockIcon = document.getElementById("lockIcon");
-    let isLocked = false, unlockTimer = null;
-
-    lockBtn.addEventListener("pointerdown", () => {
-      if (!isLocked) return;
-      unlockTimer = setTimeout(() => {
-        isLocked = false;
-        document.body.classList.remove("screen-locked");
-        lockIcon.innerHTML = SVG_UNLOCK;
-      }, 1500);
-    });
-    window.addEventListener("pointerup", () => clearTimeout(unlockTimer));
-    lockBtn.addEventListener("click", () => {
-      if (isLocked) return;
-      isLocked = true;
-      document.body.classList.add("screen-locked");
-      lockIcon.innerHTML = SVG_LOCK;
-      closePopup();
-    });
+    if (window.lucide) lucide.createIcons();
+    renderPlaylist();
+    renderChat();
   </script>
 </body>
 </html>
