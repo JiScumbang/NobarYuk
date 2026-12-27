@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NobarYuk — Host</title>
+  <title>NobarYuk — Penonton</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FF5D22" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
@@ -45,6 +45,21 @@
       font-weight: 800;
       letter-spacing: -0.03em;
     }
+    .ticket-notch { position: relative; }
+    .ticket-notch::before,
+    .ticket-notch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      background: #FAF6F0;
+      border: 1px solid #e5e5e5;
+      border-radius: 9999px;
+      z-index: 2;
+    }
+    .ticket-notch::before { left: -13px; border-left-color: transparent; border-bottom-color: transparent; transform: translateY(-50%) rotate(45deg); }
+    .ticket-notch::after { right: -13px; border-right-color: transparent; border-top-color: transparent; transform: translateY(-50%) rotate(45deg); }
     #player-wrapper {
       position: relative;
       transition: border-radius 0.35s ease;
@@ -52,6 +67,13 @@
     #fs-stage {
       position: absolute;
       inset: 0;
+    }
+    #player-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: transparent;
+      pointer-events: auto;
     }
     #player-wrapper.fs-on {
       position: fixed;
@@ -249,7 +271,7 @@
     .di-bar {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(var(--nav-count, 5), minmax(0, 1fr));
+      grid-template-columns: repeat(var(--nav-count, 3), minmax(0, 1fr));
       align-items: center;
       width: 100%;
       box-sizing: border-box;
@@ -270,7 +292,7 @@
       left: 6px;
       top: 6px;
       bottom: 6px;
-      width: calc((100% - 12px) / var(--nav-count, 5));
+      width: calc((100% - 12px) / var(--nav-count, 3));
       border-radius: 999px;
       background: #2C2C2E;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 0, 0, 0.35);
@@ -316,11 +338,43 @@
       animation: floatUp 2.2s ease-out forwards;
       z-index: 95;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-28">
+
+  <div id="entry-overlay" class="fixed inset-0 z-50 bg-cream flex flex-col items-center justify-center p-5"
+       style="background-image: linear-gradient(to right, rgba(20,20,20,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(20,20,20,0.05) 1px, transparent 1px); background-size: 40px 40px;">
+    <div class="w-full max-w-[380px] bg-white rounded-[28px] border border-neutral-200 shadow-2xl overflow-hidden">
+      <div class="p-6 pb-5 text-center bg-gradient-to-b from-orange-50/70 to-white">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pop/10 text-pop text-[11px] font-bold tracking-widest uppercase mb-3">
+          <i class="bi bi-ticket-perforated-fill"></i> Tiket Nobar
+        </div>
+        <h1 class="text-2xl font-heading text-ink">NobarYuk</h1>
+        <p class="text-xs text-neutral-500 mt-1">Masukkan kode room dari Host &amp; namamu</p>
+      </div>
+
+      <div class="ticket-notch px-6 py-2 flex items-center">
+        <div class="w-full border-t-2 border-dashed border-neutral-200"></div>
+      </div>
+
+      <form id="join-form" class="p-6 pt-3 space-y-3.5">
+        <div>
+          <label for="room-input" class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">Kode Room</label>
+          <input id="room-input" type="text" placeholder="Contoh: NOBAR-XXXX" required
+                 class="w-full bg-cream border border-neutral-200 rounded-2xl px-4 py-3.5 text-center font-heading tracking-widest uppercase text-sm text-ink focus:outline-none focus:border-pop" />
+        </div>
+        <div>
+          <label for="username-input" class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">Nama Kamu</label>
+          <input id="username-input" type="text" placeholder="Masukkan nama kamu..." required
+                 class="w-full bg-cream border border-neutral-200 rounded-2xl px-4 py-3.5 text-center text-sm text-ink focus:outline-none focus:border-pop" />
+        </div>
+        <button type="submit" class="w-full h-12 rounded-2xl bg-pop hover:bg-[#ea4c14] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+          Masuk &amp; Mulai Nonton
+        </button>
+      </form>
+    </div>
+  </div>
+
   <main class="w-full max-w-[430px] mx-auto px-5 pt-5">
     <header class="flex items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-3 min-w-0">
@@ -329,13 +383,12 @@
         </a>
         <div class="min-w-0">
           <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase">NOBAR-XXXX</div>
-          <h1 id="video-title" class="text-sm font-heading text-ink truncate">Belum ada video diputar</h1>
+          <h1 id="video-title" class="text-sm font-heading text-ink truncate">Menunggu host memutar video...</h1>
         </div>
       </div>
-      <button id="invite-btn" class="px-4 h-11 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 active:scale-95 transition">
-        <i class="bi bi-send-fill text-[11px]"></i>
-        <span>Undang</span>
-      </button>
+      <span class="px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-neutral-600 text-[11px] font-bold shadow-sm shrink-0">
+        Penonton
+      </span>
     </header>
 
     <section>
@@ -344,6 +397,7 @@
           <div id="yt-player" class="w-full h-full"></div>
           <div id="fs-emoji-layer"></div>
         </div>
+        <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
 
         <div id="fs-overlay">
           <div id="fs-controls">
@@ -352,8 +406,6 @@
             </button>
             <div id="fs-menu">
               <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
-              <button type="button" class="fs-btn" onclick="togglePlayPause()" aria-label="Play/Pause"><i id="fs-play-icon" class="bi bi-pause-fill"></i></button>
-              <button type="button" class="fs-btn" onclick="syncToRoom(true, true)" aria-label="Sync"><i class="bi bi-arrow-repeat"></i></button>
               <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
               <button type="button" class="fs-btn" onclick="toggleFsEmoji()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
               <button type="button" class="fs-btn" onclick="toggleFsChat()" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button>
@@ -385,29 +437,15 @@
       </div>
     </section>
 
-    <div class="mt-4 flex items-center gap-2" role="tablist" aria-label="Panel Pemutar">
-      <button id="tab-playlist" role="tab" aria-selected="true" aria-controls="panel-playlist" onclick="switchTab('playlist')" class="px-4 py-2 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition">
-        Playlist
-      </button>
-      <button id="tab-chat" role="tab" aria-selected="false" aria-controls="panel-chat" onclick="switchTab('chat')" class="px-4 py-2 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition">
-        <i class="bi bi-chat-dots-fill"></i>
-        <span>Chat</span>
-      </button>
-    </div>
-
-    <section id="panel-playlist" class="mt-3">
-      <div id="playlist-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
-    </section>
-
-    <section id="panel-chat" class="mt-3 hidden">
-      <div class="bg-white border border-neutral-200 rounded-[24px] shadow-sm overflow-hidden flex flex-col h-64">
+    <section class="mt-4">
+      <div class="bg-white border border-neutral-200 rounded-[24px] shadow-sm overflow-hidden flex flex-col h-72">
         <div class="px-4 py-2.5 border-b border-neutral-100 text-xs font-bold text-ink flex items-center gap-1.5">
           <i class="bi bi-chat-dots-fill text-pop"></i>
           <span>Live Chat</span>
         </div>
         <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2 text-xs"></div>
         <form id="chat-form" class="p-2.5 border-t border-neutral-100 flex gap-2 bg-cream/60">
-          <input id="chat-input" type="text" placeholder="Tulis pesan sebagai Host..." aria-label="Tulis pesan" class="flex-1 bg-white border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-pop" />
+          <input id="chat-input" type="text" placeholder="Tulis pesan..." aria-label="Tulis pesan" class="flex-1 bg-white border border-neutral-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-pop" />
           <button type="submit" class="px-4 py-2.5 rounded-xl bg-pop text-white text-xs font-bold shrink-0 active:scale-95 transition">Kirim</button>
         </form>
       </div>
@@ -426,17 +464,9 @@
 
   <div id="emoji-layer"></div>
 
-  <nav class="di-wrap" aria-label="Navigasi Host">
+  <nav class="di-wrap" aria-label="Navigasi Penonton">
     <div class="di-bar">
       <span class="di-slider" aria-hidden="true"></span>
-      <button type="button" id="nav-play" class="di-item is-selected" onclick="togglePlayPause()" aria-label="Play/Pause">
-        <i id="icon-play-toggle" class="bi bi-pause-fill"></i>
-        <span id="label-play" class="di-label">Pause</span>
-      </button>
-      <button type="button" id="nav-sync" class="di-item" onclick="syncToRoom(true, true)" aria-label="Sync">
-        <i id="icon-sync" class="bi bi-arrow-repeat"></i>
-        <span class="di-label">Sync</span>
-      </button>
       <button type="button" id="nav-landscape" class="di-item" onclick="toggleLandscape()" aria-label="Layar Penuh">
         <i class="bi bi-arrows-fullscreen"></i>
         <span class="di-label">Full</span>
@@ -445,45 +475,12 @@
         <i class="bi bi-emoji-smile-fill"></i>
         <span class="di-label">Emoji</span>
       </button>
-      <button type="button" id="nav-chat" class="di-item" onclick="openChatFromNav()" aria-label="Chat">
+      <button type="button" id="nav-chat" class="di-item is-selected" onclick="focusChat()" aria-label="Chat">
         <i class="bi bi-chat-dots-fill"></i>
         <span class="di-label">Chat</span>
       </button>
     </div>
   </nav>
-
-  <div id="invite-modal" class="hidden fixed inset-0 z-[130] bg-black/50 flex items-center justify-center p-5" onclick="closeInvite(event)" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-    <div class="w-full max-w-[380px]" onclick="event.stopPropagation()">
-      <div class="bg-cream rounded-[24px] border border-neutral-200 shadow-2xl overflow-hidden">
-        <div class="p-5">
-          <div class="flex items-start justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ink text-white text-[10px] font-bold tracking-wider">
-              <span class="w-2 h-2 rounded-full bg-pop"></span>LIVE SCREEN PASS
-            </span>
-            <span class="text-[10px] font-bold text-neutral-400 shrink-0">NOBARYUK • 2026</span>
-          </div>
-          <h2 id="invite-title" class="font-heading text-xl text-ink mt-4">Undangan Nobar</h2>
-          <p id="tk-meta" class="text-xs text-neutral-500 mt-1"></p>
-        </div>
-        <div class="mx-5 border-t-2 border-dashed border-neutral-200"></div>
-        <div class="p-5 flex items-end justify-between gap-3">
-          <div class="min-w-0">
-            <div class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Kode Tiket</div>
-            <div id="tk-code" class="font-heading text-2xl text-pop mt-1 break-all"></div>
-          </div>
-          <div id="tk-barcode" class="flex items-stretch h-10 shrink-0" aria-hidden="true"></div>
-        </div>
-      </div>
-      <div class="mt-3 flex gap-2">
-        <button id="share-invite-btn" type="button" onclick="shareInvite()" class="flex-1 h-12 rounded-2xl bg-pop hover:bg-[#ea4c14] text-white text-sm font-bold shadow-sm active:scale-95 transition">
-          <i class="bi bi-share-fill"></i> Bagikan
-        </button>
-        <button type="button" id="copy-invite-btn" onclick="copyInvite()" class="px-5 h-12 rounded-2xl bg-white border border-neutral-200 text-ink text-sm font-bold shadow-sm active:scale-95 transition">
-          Salin
-        </button>
-      </div>
-    </div>
-  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -496,240 +493,124 @@
     }
 
     function setActiveNav(id) {
-      const ids = ['nav-play', 'nav-sync', 'nav-landscape', 'nav-emoji', 'nav-chat'];
+      const ids = ['nav-landscape', 'nav-emoji', 'nav-chat'];
       ids.forEach(btnId => {
         document.getElementById(btnId).classList.toggle('is-selected', btnId === id);
       });
       const index = ids.indexOf(id);
       if (index >= 0) document.querySelector('.di-bar .di-slider').style.transform = `translateX(${index * 100}%)`;
     }
-    setActiveNav('nav-play');
+    setActiveNav('nav-chat');
     setupChatKeyboard(document.getElementById('chat-input'));
     setupChatKeyboard(document.getElementById('fs-chat-input'));
 
-    let openerEl = null;
-    function showModal(id, focusSelector) {
-      openerEl = document.activeElement;
-      const modal = document.getElementById(id);
-      modal.classList.remove('hidden');
-      setTimeout(() => {
-        const target = modal.querySelector(focusSelector) || modal.querySelector('button, input');
-        if (target) target.focus();
-      }, 60);
-    }
-    function hideModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      if (openerEl && document.body.contains(openerEl)) openerEl.focus();
-      openerEl = null;
-    }
-    function isModalOpen(id) {
-      return !document.getElementById(id).classList.contains('hidden');
-    }
-    document.addEventListener('keydown', (e) => {
-      if (!isModalOpen('invite-modal')) return;
-      if (e.key === 'Escape') {
-        hideModal('invite-modal');
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const focusables = Array.from(document.getElementById('invite-modal').querySelectorAll('button:not([disabled])'))
-        .filter(el => el.offsetParent !== null);
-      if (!focusables.length) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    });
-
-    function isValidYouTubeId(id) {
-      return /^[A-Za-z0-9_-]{11}$/.test(String(id || ''));
-    }
-
     const params = new URLSearchParams(window.location.search);
-    const roomId = (params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 6)).toUpperCase();
-    document.getElementById('room-code-label').textContent = roomId;
-    if (!params.get('room')) {
-      params.set('room', roomId);
-      window.history.replaceState({}, '', `?${params}`);
+    let roomId = (params.get('room') || '').toUpperCase();
+    const roomInput = document.getElementById('room-input');
+    if (roomId) {
+      roomInput.value = roomId;
+      document.getElementById('room-code-label').textContent = roomId;
     }
 
-    let playlistFolderId = null;
-
-    function loadPlaylistFromStorage() {
-      try {
-        const folders = JSON.parse(localStorage.getItem('nobar_folders') || '[]');
-        if (!Array.isArray(folders) || folders.length === 0) return [];
-        const folderId = params.get('folder');
-        const targetFolder = folderId ? folders.find((f) => f.id === folderId) : folders[0];
-        if (!targetFolder || !Array.isArray(targetFolder.videos)) return [];
-        playlistFolderId = targetFolder.id;
-        return targetFolder.videos.map((v, i) => ({
-          id: v.videoId || v.id,
-          title: v.title || `Video #${i + 1}`
-        })).filter(v => isValidYouTubeId(v.id));
-      } catch (e) {
-        return [];
-      }
-    }
-
+    let username = 'Penonton';
     let player = null;
-    let playerReady = false;
-    let pendingVideoId = null;
-    let isCurrentlyPlaying = false;
+    let isPlayerReady = false;
+    let hasJoined = false;
+    let latestSyncData = null;
     let isFs = false;
     let orient = 'landscape-primary';
     let cssRot = false;
     let fsIdleTimer = null;
-    let inviteText = '';
-    let playlist = loadPlaylistFromStorage();
-    const savedIndex = localStorage.getItem('nobar_active_folder') === playlistFolderId
-      ? Number(localStorage.getItem('nobar_selected_idx'))
-      : 0;
-    let currentVideoId = playlist[Math.max(0, Math.min(savedIndex || 0, playlist.length - 1))]?.id || '';
-    const hostName = 'Host';
     const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-    if (playlistFolderId) localStorage.setItem('nobar_active_folder', playlistFolderId);
-    if (playlist.length > 0) {
-      document.getElementById('video-title').textContent = playlist.find(video => video.id === currentVideoId)?.title || playlist[0].title;
-    }
+    const chatBox = document.getElementById('chat-messages');
+    const fsChatBox = document.getElementById('fs-chat-messages');
 
     function onYouTubeIframeAPIReady() {
       player = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
-        playerVars: { autoplay: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { autoplay: 0, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, playsinline: 1 },
         events: {
           onReady: () => {
-            playerReady = true;
-            if (currentVideoId) {
-              if (pendingVideoId === currentVideoId) {
-                player.loadVideoById({ videoId: currentVideoId, startSeconds: 0 });
-                pendingVideoId = null;
-                syncToRoom(true, false);
-              } else {
-                player.cueVideoById({ videoId: currentVideoId, startSeconds: 0 });
-              }
-            }
-          },
-          onStateChange: (e) => {
-            if (e.data === YT.PlayerState.PLAYING) {
-              isCurrentlyPlaying = true;
-              updatePlayIcon(true);
-              const data = player.getVideoData ? player.getVideoData() : null;
-              if (data && data.video_id && playlist.some(video => video.id === data.video_id)) {
-                const changed = currentVideoId !== data.video_id;
-                currentVideoId = data.video_id;
-                if (playlistFolderId) {
-                  localStorage.setItem('nobar_active_folder', playlistFolderId);
-                  localStorage.setItem('nobar_selected_idx', String(playlist.findIndex(video => video.id === currentVideoId)));
-                }
-                if (changed) renderPlaylist();
-              }
-              if (data && data.title) document.getElementById('video-title').textContent = data.title;
-              syncToRoom(true, false);
-            } else if (e.data === YT.PlayerState.PAUSED) {
-              isCurrentlyPlaying = false;
-              updatePlayIcon(false);
-              syncToRoom(false, false);
-            }
+            isPlayerReady = true;
+            if (hasJoined && latestSyncData) applySync(latestSyncData);
           }
         }
       });
     }
 
-    function updatePlayIcon(playing) {
-      document.getElementById('icon-play-toggle').className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
-      document.getElementById('label-play').textContent = playing ? 'Pause' : 'Play';
-      document.getElementById('fs-play-icon').className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
+    document.getElementById('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      haptic(24);
+      const inputRoom = roomInput.value.trim().toUpperCase();
+      const inputName = document.getElementById('username-input').value.trim();
+      if (!inputRoom || !inputName) return;
+
+      roomId = inputRoom;
+      username = inputName;
+      hasJoined = true;
+
+      document.getElementById('room-code-label').textContent = roomId;
+      window.history.replaceState({}, '', `?room=${roomId}`);
+      document.getElementById('entry-overlay').classList.add('hidden');
+      startRoomListeners(roomId);
+    });
+
+    function renderChat(msg) {
+      [chatBox, fsChatBox].forEach(box => {
+        const row = document.createElement('div');
+        row.innerHTML = `<span class="font-bold text-pop">${escapeHtml(msg.user)}:</span> <span class="text-ink">${escapeHtml(msg.text)}</span>`;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      });
     }
 
-    function togglePlayPause() {
-      haptic(20);
-      if (!isFs) setActiveNav('nav-play');
-      if (!player || !currentVideoId) return;
-      if (isCurrentlyPlaying) {
-        player.pauseVideo();
-        syncToRoom(false, false);
+    function startRoomListeners(code) {
+      db.ref(`rooms/${code}/sync`).on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (!data) return;
+        latestSyncData = data;
+        if (data.title) document.getElementById('video-title').textContent = data.title;
+        if (hasJoined && isPlayerReady) applySync(data);
+      });
+
+      db.ref(`rooms/${code}/reactions`).limitToLast(1).on('child_added', (snap) => {
+        const data = snap.val();
+        if (!data || Date.now() - (data.ts || 0) > 5000) return;
+        const el = document.createElement('div');
+        el.className = isFs ? 'fs-float' : 'emoji-float';
+        el.textContent = data.emoji;
+        el.style.left = `${15 + Math.random() * 70}%`;
+        const layer = isFs ? document.getElementById('fs-emoji-layer') : document.getElementById('emoji-layer');
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      });
+
+      chatBox.innerHTML = '';
+      fsChatBox.innerHTML = '';
+      db.ref(`rooms/${code}/chat`).limitToLast(50).on('child_added', (snap) => {
+        const msg = snap.val();
+        if (!msg) return;
+        renderChat(msg);
+      });
+    }
+
+    function applySync(data) {
+      if (!player || !data.videoId) return;
+      const lagSeconds = data.updatedAt ? (Date.now() - data.updatedAt) / 1000 : 0;
+      const targetTime = data.isPlaying ? (Number(data.time) || 0) + lagSeconds : (Number(data.time) || 0);
+      const currentVid = player.getVideoData ? player.getVideoData().video_id : '';
+
+      if (currentVid !== data.videoId) {
+        player.loadVideoById({ videoId: data.videoId, startSeconds: Math.max(0, targetTime) });
       } else {
-        player.playVideo();
-        syncToRoom(true, false);
+        const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
+        if (Math.abs(cur - targetTime) > 1.5) player.seekTo(Math.max(0, targetTime), true);
       }
-    }
 
-    function playVideoById(videoId) {
-      haptic(18);
-      if (!isValidYouTubeId(videoId)) return;
-      const selectedIndex = playlist.findIndex(v => v.id === videoId);
-      if (selectedIndex < 0) return;
-      currentVideoId = videoId;
-      const found = playlist[selectedIndex];
-      if (playlistFolderId) {
-        localStorage.setItem('nobar_active_folder', playlistFolderId);
-        localStorage.setItem('nobar_selected_idx', String(selectedIndex));
-      }
-      if (found) document.getElementById('video-title').textContent = found.title;
-      pendingVideoId = videoId;
-      if (playerReady && player && player.loadVideoById) {
-        player.loadVideoById({ videoId, startSeconds: 0 });
-        pendingVideoId = null;
-        syncToRoom(true, false);
-      }
-      renderPlaylist();
-      requestAnimationFrame(() => {
-        document.querySelector(`[data-playlist-id="${CSS.escape(videoId)}"]`)?.scrollIntoView({
-          behavior: 'smooth',
-          inline: 'nearest',
-          block: 'nearest'
-        });
-      });
-    }
-
-    function renderPlaylist() {
-      const container = document.getElementById('playlist-list');
-      if (!playlist.length) {
-        container.innerHTML = `<div class="text-xs text-neutral-400 py-2">Belum ada playlist di Nobar List.</div>`;
-        return;
-      }
-      container.innerHTML = playlist.map((item) => {
-        const active = item.id === currentVideoId;
-        return `
-          <button type="button" data-playlist-id="${item.id}" onclick="playVideoById('${item.id}')"
-            aria-pressed="${active ? 'true' : 'false'}"
-            class="flex items-center gap-2.5 p-2 rounded-2xl bg-white border-2 ${active ? 'border-pop ring-2 ring-pop/30 shadow-[0_8px_20px_rgba(255,93,34,0.18)]' : 'border-neutral-200 shadow-sm'} shrink-0 w-48 text-left active:scale-95 transition-all duration-200">
-            <img src="https://img.youtube.com/vi/${item.id}/mqdefault.jpg" alt="" class="w-16 h-10 object-cover rounded-xl shrink-0" />
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-ink truncate">${escapeHtml(item.title)}</div>
-              <div class="text-[11px] font-bold ${active ? 'text-pop' : 'text-neutral-400'}">${active ? 'Diputar' : 'Putar'}</div>
-            </div>
-          </button>`;
-      }).join('');
-    }
-    renderPlaylist();
-
-    function syncToRoom(isPlaying = true, fromButton = false) {
-      if (fromButton) {
-        haptic(25);
-        const icon = document.getElementById('icon-sync');
-        icon.style.transition = 'transform 0.5s ease';
-        icon.style.transform = 'rotate(360deg)';
-        setTimeout(() => { icon.style.transition = 'none'; icon.style.transform = 'rotate(0deg)'; }, 520);
-      }
-      if (!player || !currentVideoId) return;
-      const currentTime = player.getCurrentTime ? player.getCurrentTime() : 0;
-      const title = (player.getVideoData && player.getVideoData().title) || document.getElementById('video-title').textContent;
-      db.ref(`rooms/${roomId}/sync`).set({
-        videoId: currentVideoId,
-        title,
-        time: currentTime,
-        isPlaying,
-        updatedAt: Date.now()
-      });
+      if (data.isPlaying) player.playVideo();
+      else player.pauseVideo();
     }
 
     function setThemeColor(color) {
@@ -783,7 +664,7 @@
       clearTimeout(fsIdleTimer);
       document.getElementById('fs-toggle').classList.remove('faded');
       setThemeColor('#FF5D22');
-      setActiveNav('nav-play');
+      setActiveNav('nav-chat');
 
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
 
@@ -844,103 +725,6 @@
 
     document.getElementById('fs-menu').addEventListener('click', fsTouch);
 
-    document.getElementById('invite-btn').addEventListener('click', openInvite);
-
-    function getListName() {
-      try {
-        const folders = JSON.parse(localStorage.getItem('nobar_folders') || '[]');
-        const folderId = params.get('folder');
-        const f = folderId ? folders.find(x => x.id === folderId) || folders[0] : folders[0];
-        return (f && f.name) || '-';
-      } catch (_) {
-        return '-';
-      }
-    }
-
-    function buildInvite() {
-      const code = roomId;
-      const link = `${window.location.origin}${window.location.pathname.replace('host.html', 'join.html')}?room=${code}`;
-      const list = getListName();
-      const text = `Gas nobar! Masuk pakai kode tiket: ${code}\nLink: ${link}`;
-      return { code, link, list, text };
-    }
-
-    function renderBarcode(code) {
-      const el = document.getElementById('tk-barcode');
-      el.innerHTML = '';
-      for (const ch of code) {
-        const n = ch.charCodeAt(0);
-        for (let i = 0; i < 3; i++) {
-          const bar = document.createElement('span');
-          bar.style.width = (((n >> i) & 3) + 1) + 'px';
-          bar.style.background = '#141414';
-          el.appendChild(bar);
-          const gap = document.createElement('span');
-          gap.style.width = '2px';
-          el.appendChild(gap);
-        }
-      }
-    }
-
-    function openInvite() {
-      haptic(20);
-      const inv = buildInvite();
-      inviteText = inv.text;
-      document.getElementById('tk-meta').textContent = `Host: ${hostName} • List: ${inv.list}`;
-      document.getElementById('tk-code').textContent = inv.code;
-      renderBarcode(inv.code);
-      showModal('invite-modal', '#share-invite-btn');
-    }
-
-    function closeInvite(e) {
-      if (e && e.target !== e.currentTarget) return;
-      hideModal('invite-modal');
-    }
-
-    async function shareInvite() {
-      haptic(20);
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: 'NobarYuk', text: inviteText });
-        } catch (_) {}
-        return;
-      }
-      window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, '_blank');
-    }
-
-    function copyInvite() {
-      haptic(20);
-      navigator.clipboard.writeText(inviteText).then(() => {
-        const btn = document.getElementById('copy-invite-btn');
-        const old = btn.textContent;
-        btn.textContent = 'Tersalin!';
-        setTimeout(() => btn.textContent = old, 1800);
-      });
-    }
-
-    function switchTab(tab) {
-      haptic(15);
-      const isPlaylist = tab === 'playlist';
-      document.getElementById('panel-playlist').classList.toggle('hidden', !isPlaylist);
-      document.getElementById('panel-chat').classList.toggle('hidden', isPlaylist);
-      document.getElementById('tab-playlist').setAttribute('aria-selected', isPlaylist ? 'true' : 'false');
-      document.getElementById('tab-chat').setAttribute('aria-selected', isPlaylist ? 'false' : 'true');
-      document.getElementById('tab-playlist').className = isPlaylist
-        ? 'px-4 py-2 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition'
-        : 'px-4 py-2 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm active:scale-95 transition';
-      document.getElementById('tab-chat').className = !isPlaylist
-        ? 'px-4 py-2 rounded-full text-xs font-bold bg-ink text-white shadow-sm flex items-center gap-1.5 active:scale-95 transition'
-        : 'px-4 py-2 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition';
-    }
-
-    function openChatFromNav() {
-      haptic(15);
-      document.getElementById('emoji-popup').classList.add('hidden');
-      setActiveNav('nav-chat');
-      switchTab('chat');
-      document.getElementById('chat-input').focus();
-    }
-
     function toggleEmojiPopup() {
       haptic(18);
       if (isFs) {
@@ -949,48 +733,33 @@
       }
       const popup = document.getElementById('emoji-popup');
       const isHidden = popup.classList.toggle('hidden');
-      setActiveNav(isHidden ? 'nav-play' : 'nav-emoji');
+      setActiveNav(isHidden ? 'nav-chat' : 'nav-emoji');
+    }
+
+    function focusChat() {
+      haptic(15);
+      document.getElementById('emoji-popup').classList.add('hidden');
+      setActiveNav('nav-chat');
+      document.getElementById('chat-input').focus();
     }
 
     function sendEmoji(emoji) {
       haptic(24);
+      if (!roomId) return;
       document.getElementById('emoji-popup').classList.add('hidden');
       document.getElementById('fs-emoji').classList.remove('open');
-      if (!isFs) setActiveNav('nav-play');
-      db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: hostName, ts: Date.now() });
-    }
-
-    db.ref(`rooms/${roomId}/reactions`).limitToLast(1).on('child_added', (snap) => {
-      const data = snap.val();
-      if (!data || Date.now() - (data.ts || 0) > 5000) return;
-      const el = document.createElement('div');
-      el.className = isFs ? 'fs-float' : 'emoji-float';
-      el.textContent = data.emoji;
-      el.style.left = `${15 + Math.random() * 70}%`;
-      const layer = isFs ? document.getElementById('fs-emoji-layer') : document.getElementById('emoji-layer');
-      layer.appendChild(el);
-      setTimeout(() => el.remove(), 2200);
-    });
-
-    const chatBox = document.getElementById('chat-messages');
-    const fsChatBox = document.getElementById('fs-chat-messages');
-
-    function renderChat(msg) {
-      [chatBox, fsChatBox].forEach(box => {
-        const row = document.createElement('div');
-        row.innerHTML = `<span class="font-bold text-pop">${escapeHtml(msg.user)}:</span> <span class="text-ink">${escapeHtml(msg.text)}</span>`;
-        box.appendChild(row);
-        box.scrollTop = box.scrollHeight;
-      });
+      if (!isFs) setActiveNav('nav-chat');
+      db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: username, ts: Date.now() });
     }
 
     function postChat(text) {
-      db.ref(`rooms/${roomId}/chat`).push({ user: hostName, text, ts: Date.now() });
+      db.ref(`rooms/${roomId}/chat`).push({ user: username, text, ts: Date.now() });
     }
 
     document.getElementById('chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
       haptic(18);
+      if (!roomId) return;
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
@@ -1001,17 +770,12 @@
     document.getElementById('fs-chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
       haptic(18);
+      if (!roomId) return;
       const input = document.getElementById('fs-chat-input');
       const text = input.value.trim();
       if (!text) return;
       postChat(text);
       input.value = '';
-    });
-
-    db.ref(`rooms/${roomId}/chat`).limitToLast(50).on('child_added', (snap) => {
-      const msg = snap.val();
-      if (!msg) return;
-      renderChat(msg);
     });
 
     function escapeHtml(s) {
