@@ -2,30 +2,51 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NobarYuk — Host</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#FF5D22" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { cream: '#FAF6F0', ink: '#141414', pop: '#FF5D22' },
+          fontFamily: { heading: ['"Plus Jakarta Sans"', 'sans-serif'], sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
   <style>
     body {
-      background-color: #fbfaf8;
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF6F0;
+      color: #141414;
       background-image:
-        linear-gradient(to right, #ebe6df 1px, transparent 1px),
-        linear-gradient(to bottom, #ebe6df 1px, transparent 1px);
-      background-size: 28px 28px;
-      color: #1c1917;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
 
-    /* Transisi halus untuk Player & Mode Landscape */
+    /* Animasi Mode Landscape */
     #player-wrapper {
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                   border-radius 0.35s ease,
                   width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                   height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    /* Mode Landscape Paksa (Animasi Smooth di Mobile) */
     #player-wrapper.is-landscape {
       position: fixed;
       top: 50%;
@@ -39,32 +60,65 @@
       background: #000;
     }
 
-    /* Navigasi bawah gaya pill identik dengan Join */
-    .nav-pill-btn {
+    /* Navigasi Bawah Persis dari index.html */
+    .di-wrap {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      width: auto;
+      max-width: calc(100% - 28px);
+    }
+    .di-bar {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #141414;
+      border-radius: 999px;
+      box-shadow:
+        0 18px 36px -8px rgba(0, 0, 0, 0.45),
+        0 6px 12px -4px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      touch-action: pan-x;
+      user-select: none;
+    }
+    .di-item {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 6px;
       height: 44px;
-      padding: 0 14px;
-      border-radius: 9999px;
-      color: #a8a29e;
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      flex-shrink: 0;
+      min-width: 46px;
+      padding: 0 12px;
+      border-radius: 999px;
+      color: #737373;
+      background: transparent;
+      border: 0;
+      font-size: 12px;
+      font-weight: 700;
+      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-    .nav-pill-btn.active {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    .di-item i { font-size: 18px; line-height: 1; }
+    .di-item .di-label { display: none; white-space: nowrap; }
+    .di-item.is-selected {
+      background: #2C2C2E;
+      color: #E5E5E5;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 4px 10px rgba(0, 0, 0, 0.35);
+      transform: translateY(-1px);
     }
-    .nav-pill-btn:active {
-      transform: scale(0.92);
-    }
+    .di-item.is-selected .di-label { display: inline; }
+    .di-item:active { transform: scale(0.94); }
 
-    /* Animasi emoji melayang */
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
@@ -81,77 +135,77 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-28">
+<body class="min-h-screen antialiased pb-28">
 
-  <!-- Header Atas -->
-  <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <a href="index.html" onclick="haptic(15)" class="w-10 h-10 rounded-full bg-white shadow-sm border border-stone-200 flex items-center justify-center shrink-0 active:scale-90 transition">
-        <svg class="w-5 h-5 text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-      </a>
-      <div class="min-w-0">
-        <div id="room-code-label" class="text-[11px] font-bold tracking-wider text-orange-500 uppercase">NOBAR-XXXX</div>
-        <h1 id="video-title" class="text-sm font-bold text-stone-900 truncate">Belum ada video diputar</h1>
+  <main class="w-full max-w-[430px] mx-auto px-5 pt-5">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" onclick="haptic(15)" class="w-10 h-10 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
+          <i class="bi bi-chevron-left text-ink"></i>
+        </a>
+        <div class="min-w-0">
+          <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase">NOBAR-XXXX</div>
+          <h1 id="video-title" class="text-sm font-heading text-ink truncate">Belum ada video diputar</h1>
+        </div>
       </div>
-    </div>
-    <button id="invite-btn" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm flex items-center gap-1.5 shrink-0 active:scale-90 transition">
-      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-      Undang
-    </button>
-  </header>
+      <button id="invite-btn" class="px-4 h-9 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 active:scale-95 transition">
+        <i class="bi bi-send-fill text-[11px]"></i>
+        <span>Undang</span>
+      </button>
+    </header>
 
-  <!-- Video Player (Host Bebas Kontrol + Animasi Landscape) -->
-  <section class="px-4">
-    <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-md">
-      <div id="yt-player" class="w-full h-full"></div>
+    <!-- Player Host -->
+    <section>
+      <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-[22px] overflow-hidden shadow-md">
+        <div id="yt-player" class="w-full h-full"></div>
+        <button id="exit-landscape-btn" onclick="toggleLandscape()" class="hidden absolute top-4 right-4 z-[95] bg-ink/75 backdrop-blur text-white px-3.5 py-1.5 rounded-full text-xs font-bold border border-white/20 active:scale-95 transition">
+          Tutup Fullscreen
+        </button>
+      </div>
+    </section>
 
-      <!-- Tombol Keluar Landscape (hanya muncul saat mode landscape aktif) -->
-      <button id="exit-landscape-btn" onclick="toggleLandscape()" class="hidden absolute top-4 right-4 z-[95] bg-black/60 backdrop-blur text-white px-3.5 py-1.5 rounded-full text-xs font-semibold border border-white/20 active:scale-90 transition">
-        Tutup Fullscreen
+    <!-- Tab Playlist / Chat -->
+    <div class="mt-4 flex items-center gap-2">
+      <button id="tab-playlist" onclick="switchTab('playlist')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition">
+        Playlist
+      </button>
+      <button id="tab-chat" onclick="switchTab('chat')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span>Chat</span>
       </button>
     </div>
-  </section>
 
-  <!-- Tab Playlist / Chat -->
-  <div class="px-4 mt-4 flex items-center gap-2">
-    <button id="tab-playlist" onclick="switchTab('playlist')" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-stone-900 text-white shadow-sm active:scale-95 transition">
-      Playlist
-    </button>
-    <button id="tab-chat" onclick="switchTab('chat')" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition">
-      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
-      Chat
-    </button>
-  </div>
-
-  <!-- Konten Tab: Playlist -->
-  <section id="panel-playlist" class="px-4 mt-3">
-    <form id="add-video-form" class="flex gap-2 mb-3">
-      <input id="yt-url-input" type="text" placeholder="Tempel link YouTube untuk putar / tambah..." class="flex-1 bg-white border border-stone-200 rounded-xl px-3 py-2 text-sm shadow-sm focus:outline-none focus:border-orange-500 transition" />
-      <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shrink-0 active:scale-90 transition">
-        Putar
-      </button>
-    </form>
-
-    <div id="playlist-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
-  </section>
-
-  <!-- Konten Tab: Chat -->
-  <section id="panel-chat" class="px-4 mt-3 hidden">
-    <div class="bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-64">
-      <div class="px-4 py-2.5 border-b border-stone-100 text-xs font-bold text-stone-700 flex items-center gap-1.5">
-        <svg class="w-4 h-4 text-stone-500" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
-        Live Chat
-      </div>
-      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
-      <form id="chat-form" class="p-2 border-t border-stone-100 flex gap-2 bg-stone-50">
-        <input id="chat-input" type="text" placeholder="Tulis pesan sebagai Host..." class="flex-1 bg-white border border-stone-200 rounded-full px-3.5 py-1.5 text-sm focus:outline-none focus:border-orange-500" />
-        <button type="submit" class="bg-orange-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full shrink-0 active:scale-90 transition">Kirim</button>
+    <!-- Panel Playlist -->
+    <section id="panel-playlist" class="mt-3">
+      <form id="add-video-form" class="flex gap-2 mb-3">
+        <input id="yt-url-input" type="text" placeholder="Tempel link YouTube di sini..."
+          class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-pop" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold shrink-0 active:scale-95 transition">
+          Putar
+        </button>
       </form>
-    </div>
-  </section>
+      <div id="playlist-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- Panel Chat -->
+    <section id="panel-chat" class="mt-3 hidden">
+      <div class="bg-white border border-neutral-200 rounded-[24px] shadow-sm overflow-hidden flex flex-col h-64">
+        <div class="px-4 py-2.5 border-b border-neutral-100 text-xs font-bold text-ink flex items-center gap-1.5">
+          <i class="bi bi-chat-dots-fill text-pop"></i>
+          <span>Live Chat</span>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2 text-xs"></div>
+        <form id="chat-form" class="p-2.5 border-t border-neutral-100 flex gap-2 bg-cream/60">
+          <input id="chat-input" type="text" placeholder="Tulis pesan sebagai Host..." class="flex-1 bg-white border border-neutral-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-pop" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-pop text-white text-xs font-bold shrink-0 active:scale-95 transition">Kirim</button>
+        </form>
+      </div>
+    </section>
+  </main>
 
   <!-- Popup Emoji -->
-  <div id="emoji-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-stone-200 rounded-full px-3 py-2 shadow-xl flex items-center gap-2 z-50">
+  <div id="emoji-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-neutral-200 rounded-full px-3 py-2 shadow-2xl flex items-center gap-2 z-50">
     <button onclick="sendEmoji('😂')" class="text-2xl active:scale-125 transition">😂</button>
     <button onclick="sendEmoji('🔥')" class="text-2xl active:scale-125 transition">🔥</button>
     <button onclick="sendEmoji('❤️')" class="text-2xl active:scale-125 transition">❤️</button>
@@ -161,63 +215,53 @@
     <button onclick="sendEmoji('🍿')" class="text-2xl active:scale-125 transition">🍿</button>
   </div>
 
-  <!-- Layer Emoji Melayang -->
   <div id="emoji-layer"></div>
 
-  <!-- Floating Bottom Bar (Seragam dengan Join, Lengkap Kontrol Host) -->
-  <nav id="bottom-nav" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-stone-900/95 backdrop-blur text-white rounded-full p-1.5 shadow-2xl flex items-center gap-1 border border-white/10 z-40 transition-all duration-300">
-    <button id="nav-play" onclick="togglePlayPause()" class="nav-pill-btn active" title="Play / Pause">
-      <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-      <svg id="icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      <span id="label-play">Pause</span>
-    </button>
-
-    <button id="nav-sync" onclick="syncToRoom(true, true)" class="nav-pill-btn" title="Sync ke Semua">
-      <svg id="icon-sync" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-    </button>
-
-    <button id="nav-landscape" onclick="toggleLandscape()" class="nav-pill-btn" title="Layar Penuh">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-    </button>
-
-    <button id="nav-emoji" onclick="toggleEmojiPopup()" class="nav-pill-btn" title="Emoji">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <path stroke-linecap="round" d="M9 10h.01M15 10h.01M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/>
-      </svg>
-    </button>
-
-    <button id="nav-chat" onclick="openChatFromNav()" class="nav-pill-btn" title="Chat">
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
-    </button>
+  <!-- Navigasi Bawah Persis index.html (Lengkap Kontrol Host) -->
+  <nav class="di-wrap" aria-label="Navigasi Host">
+    <div class="di-bar">
+      <button type="button" id="nav-play" class="di-item is-selected" onclick="togglePlayPause()" aria-label="Play/Pause">
+        <i id="icon-play-toggle" class="bi bi-pause-fill"></i>
+        <span id="label-play" class="di-label">Pause</span>
+      </button>
+      <button type="button" id="nav-sync" class="di-item" onclick="syncToRoom(true, true)" aria-label="Sync">
+        <i id="icon-sync" class="bi bi-arrow-repeat"></i>
+        <span class="di-label">Sync</span>
+      </button>
+      <button type="button" id="nav-landscape" class="di-item" onclick="toggleLandscape()" aria-label="Layar Penuh">
+        <i class="bi bi-arrows-fullscreen"></i>
+        <span class="di-label">Full</span>
+      </button>
+      <button type="button" id="nav-emoji" class="di-item" onclick="toggleEmojiPopup()" aria-label="Emoji">
+        <i class="bi bi-emoji-smile-fill"></i>
+        <span class="di-label">Emoji</span>
+      </button>
+      <button type="button" id="nav-chat" class="di-item" onclick="openChatFromNav()" aria-label="Chat">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span class="di-label">Chat</span>
+      </button>
+    </div>
   </nav>
 
-  <!-- Firebase Compat SDK & Config -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
-    // Haptic Feedback Helper
     function haptic(ms = 18) {
-      if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch (_) {}
-      }
+      if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (_) {} }
     }
-
     function setActiveNav(id) {
       ['nav-play', 'nav-sync', 'nav-landscape', 'nav-emoji', 'nav-chat'].forEach(btnId => {
-        document.getElementById(btnId).classList.toggle('active', btnId === id);
+        document.getElementById(btnId).classList.toggle('is-selected', btnId === id);
       });
     }
 
     const params = new URLSearchParams(window.location.search);
     const roomId = (params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 6)).toUpperCase();
     document.getElementById('room-code-label').textContent = roomId;
-    if (!params.get('room')) {
-      window.history.replaceState({}, '', `?room=${roomId}`);
-    }
+    if (!params.get('room')) window.history.replaceState({}, '', `?room=${roomId}`);
 
     let player = null;
     let currentVideoId = '';
@@ -230,22 +274,14 @@
       player = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
-        playerVars: {
-          autoplay: 0,
-          controls: 1,
-          rel: 0,
-          modestbranding: 1,
-          playsinline: 1
-        },
+        playerVars: { autoplay: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1 },
         events: {
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.PLAYING) {
               isCurrentlyPlaying = true;
               updatePlayIcon(true);
               const data = player.getVideoData ? player.getVideoData() : null;
-              if (data && data.title) {
-                document.getElementById('video-title').textContent = data.title;
-              }
+              if (data && data.title) document.getElementById('video-title').textContent = data.title;
               syncToRoom(true, false);
             } else if (e.data === YT.PlayerState.PAUSED) {
               isCurrentlyPlaying = false;
@@ -258,8 +294,7 @@
     }
 
     function updatePlayIcon(playing) {
-      document.getElementById('icon-pause').classList.toggle('hidden', !playing);
-      document.getElementById('icon-play').classList.toggle('hidden', playing);
+      document.getElementById('icon-play-toggle').className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
       document.getElementById('label-play').textContent = playing ? 'Pause' : 'Play';
     }
 
@@ -277,9 +312,8 @@
     }
 
     function extractYouTubeId(url) {
-      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-      const match = url.match(regExp);
-      return match ? match[1] : (url.length === 11 ? url : null);
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : (url.length === 11 ? url : null);
     }
 
     document.getElementById('add-video-form').addEventListener('submit', (e) => {
@@ -289,12 +323,8 @@
       const videoId = extractYouTubeId(raw);
       if (!videoId) return alert('Link YouTube tidak valid!');
       document.getElementById('yt-url-input').value = '';
-
-      if (!playlist.some(v => v.id === videoId)) {
-        playlist.push({ id: videoId, title: 'Video #' + (playlist.length + 1) });
-      }
+      if (!playlist.some(v => v.id === videoId)) playlist.push({ id: videoId });
       playVideoById(videoId);
-      renderPlaylist();
     });
 
     function playVideoById(videoId) {
@@ -309,26 +339,24 @@
 
     function renderPlaylist() {
       const container = document.getElementById('playlist-list');
-      if (playlist.length === 0) {
-        container.innerHTML = `<div class="text-xs text-stone-400 py-2">Tempel link YouTube di atas untuk mulai memutar.</div>`;
+      if (!playlist.length) {
+        container.innerHTML = `<div class="text-xs text-neutral-400 py-2">Tempel link YouTube di atas untuk mulai memutar.</div>`;
         return;
       }
       container.innerHTML = playlist.map((item, idx) => {
         const active = item.id === currentVideoId;
         return `
-          <button onclick="playVideoById('${item.id}')" class="flex items-center gap-2.5 p-2 rounded-xl bg-white border ${active ? 'border-orange-500 ring-1 ring-orange-500/30' : 'border-stone-200'} shadow-sm shrink-0 w-44 text-left active:scale-95 transition">
-            <img src="https://img.youtube.com/vi/${item.id}/mqdefault.jpg" class="w-16 h-10 object-cover rounded-lg shrink-0" />
+          <button onclick="playVideoById('${item.id}')" class="flex items-center gap-2.5 p-2 rounded-2xl bg-white border ${active ? 'border-pop ring-1 ring-pop/30' : 'border-neutral-200'} shadow-sm shrink-0 w-44 text-left active:scale-95 transition">
+            <img src="https://img.youtube.com/vi/${item.id}/mqdefault.jpg" class="w-16 h-10 object-cover rounded-xl shrink-0" />
             <div class="min-w-0">
-              <div class="text-xs font-bold text-stone-800 truncate">Video #${idx + 1}</div>
-              <div class="text-[11px] font-semibold ${active ? 'text-orange-500' : 'text-stone-400'}">${active ? 'Diputar' : 'Putar'}</div>
+              <div class="text-xs font-bold text-ink truncate">Video #${idx + 1}</div>
+              <div class="text-[11px] font-bold ${active ? 'text-pop' : 'text-neutral-400'}">${active ? 'Diputar' : 'Putar'}</div>
             </div>
-          </button>
-        `;
+          </button>`;
       }).join('');
     }
     renderPlaylist();
 
-    // Kirim titik waktu tepat saat host menekan Sync (bebas skip opening)
     function syncToRoom(isPlaying = true, fromButton = false) {
       if (fromButton) {
         haptic(25);
@@ -341,23 +369,20 @@
       if (!player || !currentVideoId) return;
       const currentTime = player.getCurrentTime ? player.getCurrentTime() : 0;
       const title = (player.getVideoData && player.getVideoData().title) || document.getElementById('video-title').textContent;
-
       db.ref(`rooms/${roomId}/sync`).set({
         videoId: currentVideoId,
-        title: title,
+        title,
         time: currentTime,
-        isPlaying: isPlaying,
+        isPlaying,
         updatedAt: Date.now()
       });
     }
 
-    // Animasi Mode Landscape + Fullscreen API fallback
     function toggleLandscape() {
       haptic(20);
       const wrapper = document.getElementById('player-wrapper');
       const exitBtn = document.getElementById('exit-landscape-btn');
       isLandscape = !isLandscape;
-
       wrapper.classList.toggle('is-landscape', isLandscape);
       exitBtn.classList.toggle('hidden', !isLandscape);
       setActiveNav(isLandscape ? 'nav-landscape' : 'nav-play');
@@ -369,7 +394,6 @@
       }
     }
 
-    // Undang / Salin Link Join
     document.getElementById('invite-btn').addEventListener('click', () => {
       haptic(20);
       const joinUrl = `${window.location.origin}${window.location.pathname.replace('host.html', 'join.html')}?room=${roomId}`;
@@ -386,13 +410,12 @@
       const isPlaylist = tab === 'playlist';
       document.getElementById('panel-playlist').classList.toggle('hidden', !isPlaylist);
       document.getElementById('panel-chat').classList.toggle('hidden', isPlaylist);
-
       document.getElementById('tab-playlist').className = isPlaylist
-        ? 'px-4 py-1.5 rounded-full text-sm font-semibold bg-stone-900 text-white shadow-sm active:scale-95 transition'
-        : 'px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 shadow-sm active:scale-95 transition';
+        ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm active:scale-95 transition'
+        : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm active:scale-95 transition';
       document.getElementById('tab-chat').className = !isPlaylist
-        ? 'px-4 py-1.5 rounded-full text-sm font-semibold bg-stone-900 text-white shadow-sm flex items-center gap-1.5 active:scale-95 transition'
-        : 'px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition';
+        ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-white shadow-sm flex items-center gap-1.5 active:scale-95 transition'
+        : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-700 border border-neutral-200 shadow-sm flex items-center gap-1.5 active:scale-95 transition';
     }
 
     function openChatFromNav() {
@@ -411,7 +434,7 @@
     }
 
     function sendEmoji(emoji) {
-      haptic(25);
+      haptic(24);
       document.getElementById('emoji-popup').classList.add('hidden');
       setActiveNav('nav-play');
       db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: hostName, ts: Date.now() });
@@ -443,7 +466,7 @@
       const msg = snap.val();
       if (!msg) return;
       const row = document.createElement('div');
-      row.innerHTML = `<span class="font-bold text-orange-500">${escapeHtml(msg.user)}:</span> <span class="text-stone-800">${escapeHtml(msg.text)}</span>`;
+      row.innerHTML = `<span class="font-bold text-pop">${escapeHtml(msg.user)}:</span> <span class="text-ink">${escapeHtml(msg.text)}</span>`;
       chatBox.appendChild(row);
       chatBox.scrollTop = chatBox.scrollHeight;
     });
