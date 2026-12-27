@@ -6,8 +6,8 @@
   <title>NobarYuk — Host</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FF5D22" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -302,19 +302,6 @@
             <span>Buka Layar &amp; Putar</span>
             <i class="bi bi-arrow-right-circle-fill text-base"></i>
           </button>
-
-          <div class="pt-1 flex flex-col items-center opacity-35" aria-hidden="true">
-            <div class="w-full h-6 flex items-stretch justify-between gap-[2px]">
-              <span class="bg-ink w-[3px]"></span><span class="bg-ink w-[1px]"></span><span class="bg-ink w-[4px]"></span>
-              <span class="bg-ink w-[2px]"></span><span class="bg-ink w-[1px]"></span><span class="bg-ink w-[5px]"></span>
-              <span class="bg-ink w-[2px]"></span><span class="bg-ink w-[3px]"></span><span class="bg-ink w-[1px]"></span>
-              <span class="bg-ink w-[4px]"></span><span class="bg-ink w-[2px]"></span><span class="bg-ink w-[3px]"></span>
-              <span class="bg-ink w-[1px]"></span><span class="bg-ink w-[5px]"></span><span class="bg-ink w-[2px]"></span>
-              <span class="bg-ink w-[2px]"></span><span class="bg-ink w-[4px]"></span><span class="bg-ink w-[1px]"></span>
-              <span class="bg-ink w-[3px]"></span><span class="bg-ink w-[2px]"></span><span class="bg-ink w-[4px]"></span>
-            </div>
-            <span class="font-mono text-[9px] tracking-[0.35em] mt-1">NOBARYUK-HOST</span>
-          </div>
         </div>
       </div>
     </main>
@@ -456,10 +443,23 @@
     </div>
   </section>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     const hostNameInput = document.getElementById("hostNameInput");
     hostNameInput.value = localStorage.getItem("nobar_name") || "";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isGuest = urlParams.get("mode") === "join";
+    let roomCode = (urlParams.get("code") || "").trim().toUpperCase();
+    let rtdb = null;
+    if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+      rtdb = firebase.database();
+    } else if (typeof db !== "undefined") {
+      rtdb = db;
+    }
 
     function safeJson(key, fallback) {
       try {
@@ -475,13 +475,15 @@
     let currentIdx = 0;
     let player = null;
     let ytReady = false;
+    let pendingVideoId = "";
     let sessionMessages = [];
-    let roomCode = "";
+    let lastEmojiId = 0;
 
     function makeCode() {
       return "NOBAR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
     }
     function regenerateCode() {
+      if (isGuest && roomCode) return;
       roomCode = makeCode();
       document.getElementById("generatedCodeText").textContent = roomCode;
     }
@@ -520,22 +522,18 @@
         canvas.width = 720;
         canvas.height = 420;
         const ctx = canvas.getContext("2d");
-
         ctx.fillStyle = "#141414";
         ctx.fillRect(0, 0, 720, 420);
-
         const x = 36, y = 36, w = 648, h = 348, r = 28;
         ctx.fillStyle = "#FAF6F0";
         ctx.beginPath();
         ctx.roundRect(x, y, w, h, r);
         ctx.fill();
-
         ctx.fillStyle = "#141414";
         ctx.beginPath();
         ctx.arc(x, 224, 18, 0, Math.PI * 2);
         ctx.arc(x + w, 224, 18, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.strokeStyle = "#D4D4D4";
         ctx.lineWidth = 3;
         ctx.setLineDash([10, 10]);
@@ -544,7 +542,6 @@
         ctx.lineTo(x + w - 28, 224);
         ctx.stroke();
         ctx.setLineDash([]);
-
         ctx.fillStyle = "#141414";
         ctx.beginPath();
         ctx.roundRect(72, 68, 178, 34, 17);
@@ -556,27 +553,21 @@
         ctx.fillStyle = "#FAF6F0";
         ctx.font = "bold 14px monospace";
         ctx.fillText("LIVE SCREEN PASS", 106, 90);
-
         ctx.fillStyle = "#737373";
         ctx.font = "bold 14px monospace";
         ctx.fillText("NOBARYUK • 2026", 498, 90);
-
         ctx.fillStyle = "#141414";
         ctx.font = "800 38px sans-serif";
         ctx.fillText("Undangan Nobar", 72, 152);
-
         ctx.fillStyle = "#525252";
         ctx.font = "600 18px sans-serif";
         ctx.fillText("Host: " + hostName + "  •  List: " + listName, 72, 190);
-
         ctx.fillStyle = "#737373";
         ctx.font = "bold 14px monospace";
         ctx.fillText("KODE TIKET", 72, 266);
-
         ctx.fillStyle = "#FF5D22";
         ctx.font = "800 44px monospace";
         ctx.fillText(code, 72, 318);
-
         const bars = [4, 2, 6, 3, 2, 8, 3, 5, 2, 6, 3, 4, 2, 7, 3, 4, 6, 2, 5];
         let bx = 468;
         ctx.fillStyle = "#141414";
@@ -584,7 +575,6 @@
           ctx.fillRect(bx, 258, bars[i], 68);
           bx += bars[i] + 5;
         }
-
         canvas.toBlob((blob) => resolve(blob), "image/png");
       });
     }
@@ -592,26 +582,18 @@
     async function shareInviteLink() {
       const url = new URL("join.html", window.location.href);
       url.searchParams.set("code", roomCode);
-
       const hostName = hostNameInput.value.trim() || "Host";
       const sel = document.getElementById("playlistSelect");
       const listName = (sel.options[sel.selectedIndex]?.text || "Nobar List").replace(/\s*\(\d+\s*video\)/i, "");
       const shareText = "Gas nobar! Masuk pake kode tiket: " + roomCode + "\nLink: " + url.toString();
-
       const blob = await createTicketBlob(roomCode, hostName, listName);
       const file = blob ? new File([blob], "tiket-" + roomCode + ".png", { type: "image/png" }) : null;
-
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({
-            title: "Tiket NobarYuk",
-            text: shareText,
-            files: [file]
-          });
+          await navigator.share({ title: "Tiket NobarYuk", text: shareText, files: [file] });
           return;
         } catch (e) {}
       }
-
       if (navigator.share) {
         navigator.share({ title: "NobarYuk Invite", text: shareText, url: url.toString() }).catch(() => {});
       } else {
@@ -628,7 +610,97 @@
       }
     }
 
-    window.onYouTubeIframeAPIReady = function () { ytReady = true; };
+    function ensurePlayer(videoId) {
+      if (!videoId) return;
+      if (!ytReady || !window.YT || !YT.Player) {
+        pendingVideoId = videoId;
+        return;
+      }
+      if (player && player.getVideoData) {
+        const cur = player.getVideoData().video_id;
+        if (cur !== videoId) player.loadVideoById(videoId);
+      } else {
+        player = new YT.Player("player", {
+          videoId: videoId,
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+          events: {
+            onStateChange: (e) => {
+              if (!isGuest && rtdb && roomCode) {
+                const state = e.data === 1 ? "play" : (e.data === 2 ? "pause" : null);
+                if (state) {
+                  rtdb.ref("rooms/" + roomCode + "/sync").update({
+                    state: state,
+                    time: Math.floor(player.getCurrentTime() || 0),
+                    updatedAt: Date.now()
+                  });
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytReady = true;
+      if (pendingVideoId) {
+        ensurePlayer(pendingVideoId);
+        pendingVideoId = "";
+      }
+    };
+
+    function pushRoomState(extra) {
+      if (isGuest || !rtdb || !roomCode) return;
+      const vid = playlist[currentIdx] || {};
+      const payload = Object.assign({
+        videoId: vid.videoId || "",
+        title: vid.title || "",
+        index: currentIdx,
+        time: player && player.getCurrentTime ? Math.floor(player.getCurrentTime()) : 0,
+        state: player && player.getPlayerState && player.getPlayerState() === 1 ? "play" : "pause",
+        updatedAt: Date.now()
+      }, extra || {});
+      rtdb.ref("rooms/" + roomCode + "/sync").set(payload);
+    }
+
+    function attachRoomListeners() {
+      if (!rtdb || !roomCode) return;
+      rtdb.ref("rooms/" + roomCode + "/playlist").on("value", (snap) => {
+        const val = snap.val();
+        if (Array.isArray(val) && isGuest) {
+          playlist = val;
+          renderPlaylist();
+        }
+      });
+      rtdb.ref("rooms/" + roomCode + "/sync").on("value", (snap) => {
+        const data = snap.val();
+        if (!data || !isGuest) return;
+        if (typeof data.index === "number") currentIdx = data.index;
+        if (data.title) document.getElementById("nowPlayingTitle").textContent = data.title;
+        if (data.videoId) ensurePlayer(data.videoId);
+        renderPlaylist();
+        if (player && player.seekTo && typeof data.time === "number") {
+          const curTime = player.getCurrentTime ? player.getCurrentTime() : 0;
+          if (Math.abs(curTime - data.time) > 2) player.seekTo(data.time, true);
+        }
+        if (player && player.getPlayerState) {
+          if (data.state === "play" && player.getPlayerState() !== 1) player.playVideo();
+          if (data.state === "pause" && player.getPlayerState() === 1) player.pauseVideo();
+        }
+      });
+      rtdb.ref("rooms/" + roomCode + "/messages").on("value", (snap) => {
+        const val = snap.val();
+        sessionMessages = val ? Object.values(val) : [];
+        renderChat();
+      });
+      rtdb.ref("rooms/" + roomCode + "/emoji").on("value", (snap) => {
+        const data = snap.val();
+        if (data && data.id && data.id !== lastEmojiId) {
+          lastEmojiId = data.id;
+          spawnEmoji(data.char);
+        }
+      });
+    }
 
     function openPlayerRoom() {
       const name = hostNameInput.value.trim();
@@ -651,8 +723,6 @@
 
       localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
       currentIdx = 0;
-      sessionMessages = [];
-
       document.getElementById("roomCodeBadge").textContent = roomCode;
       document.getElementById("setupScreen").classList.add("hidden");
       document.getElementById("playerScreen").classList.remove("hidden");
@@ -662,19 +732,19 @@
       renderPlaylist();
       renderChat();
 
-      const firstId = playlist[0].videoId;
-      if (ytReady && window.YT && YT.Player) {
-        if (player && player.loadVideoById) player.loadVideoById(firstId);
-        else {
-          player = new YT.Player("player", {
-            videoId: firstId,
-            playerVars: { playsinline: 1, rel: 0, modestbranding: 1 }
-          });
-        }
+      if (rtdb) {
+        rtdb.ref("rooms/" + roomCode + "/playlist").set(playlist);
+        pushRoomState({ time: 0, state: "pause" });
       }
+      attachRoomListeners();
+      ensurePlayer(playlist[0].videoId);
     }
 
     function backToSetup() {
+      if (isGuest) {
+        window.location.href = "join.html";
+        return;
+      }
       document.body.classList.remove("is-player-mode", "is-landscape");
       document.getElementById("playerScreen").classList.add("hidden");
       document.getElementById("setupScreen").classList.remove("hidden");
@@ -688,12 +758,12 @@
         const active = idx === currentIdx;
         const card = document.createElement("button");
         card.className = "p-2 rounded-2xl border text-left flex items-center gap-2 transition " + (active ? "bg-orange-50 border-pop" : "bg-white border-neutral-200");
-        card.onclick = () => loadVideoAt(idx);
+        card.onclick = () => { if (!isGuest) loadVideoAt(idx); };
         card.innerHTML =
           '<img src="https://img.youtube.com/vi/' + v.videoId + '/default.jpg" alt="" class="w-12 h-10 rounded-lg object-cover shrink-0 bg-neutral-200" />' +
           '<div class="min-w-0">' +
             '<p class="text-[11px] font-bold text-ink truncate">' + v.title + '</p>' +
-            '<p class="text-[10px] font-bold text-pop">' + (active ? 'Diputar' : 'Putar') + '</p>' +
+            '<p class="text-[10px] font-bold text-pop">' + (active ? 'Diputar' : (isGuest ? 'Host' : 'Putar')) + '</p>' +
           '</div>';
         box.appendChild(card);
       });
@@ -705,21 +775,36 @@
 
     function loadVideoAt(idx) {
       currentIdx = idx;
-      if (player && playlist[idx]) player.loadVideoById(playlist[idx].videoId);
+      if (playlist[idx]) ensurePlayer(playlist[idx].videoId);
       updateTitle();
       renderPlaylist();
+      pushRoomState({ time: 0, state: "play" });
     }
 
     function togglePlay() {
       if (!player || !player.getPlayerState) return;
-      if (player.getPlayerState() === 1) player.pauseVideo();
-      else player.playVideo();
+      if (player.getPlayerState() === 1) {
+        player.pauseVideo();
+        pushRoomState({ state: "pause" });
+      } else {
+        player.playVideo();
+        pushRoomState({ state: "play" });
+      }
     }
 
     function syncNow() {
+      if (isGuest) {
+        if (rtdb && roomCode) {
+          rtdb.ref("rooms/" + roomCode + "/sync").once("value").then((snap) => {
+            const d = snap.val();
+            if (d && player && player.seekTo) player.seekTo(d.time || 0, true);
+          });
+        }
+        return;
+      }
       if (!player || !player.getCurrentTime) return;
       const t = Math.round(player.getCurrentTime());
-      localStorage.setItem("nobar_sync_time", String(t));
+      pushRoomState({ time: t });
       alert("Sync terkirim di detik ke-" + t);
     }
 
@@ -765,7 +850,7 @@
       renderChat();
     }
 
-    function sendEmoji(char) {
+    function spawnEmoji(char) {
       const layer = document.getElementById("emojiLayer");
       const el = document.createElement("span");
       el.className = "emoji-burst";
@@ -773,6 +858,13 @@
       el.style.left = (20 + Math.random() * 60) + "%";
       layer.appendChild(el);
       setTimeout(() => el.remove(), 1550);
+    }
+
+    function sendEmoji(char) {
+      spawnEmoji(char);
+      if (rtdb && roomCode) {
+        rtdb.ref("rooms/" + roomCode + "/emoji").set({ char: char, id: Date.now() });
+      }
     }
 
     function switchPanel(name) {
@@ -804,7 +896,6 @@
           ).join("")
         : '<p class="text-center text-neutral-400 py-8">Belum ada obrolan.</p>';
       pList.scrollTop = pList.scrollHeight;
-
       if (lList) {
         lList.innerHTML = sessionMessages.slice(-10).map((m) =>
           '<div><span class="font-bold text-pop">' + m.user + ':</span> ' + m.text + '</div>'
@@ -817,14 +908,23 @@
       const input = document.getElementById(inputId);
       const text = input.value.trim();
       if (!text) return;
-      const name = hostNameInput.value.trim() || "Host";
+      const name = localStorage.getItem("nobar_name") || hostNameInput.value.trim() || (isGuest ? "Teman" : "Host");
       const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      sessionMessages.push({ user: name, text: text, time: time });
+      const msg = { user: name, text: text, time: time };
+      if (rtdb && roomCode) {
+        rtdb.ref("rooms/" + roomCode + "/messages").push(msg);
+      } else {
+        sessionMessages.push(msg);
+        renderChat();
+      }
       input.value = "";
-      renderChat();
     }
 
-    function clearSessionChat() { sessionMessages = []; renderChat(); }
+    function clearSessionChat() {
+      if (rtdb && roomCode) rtdb.ref("rooms/" + roomCode + "/messages").remove();
+      sessionMessages = [];
+      renderChat();
+    }
 
     document.getElementById("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat("chatInput"); });
     document.getElementById("lsChatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat("lsChatInput"); });
@@ -891,8 +991,18 @@
     }, { passive: true });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-    regenerateCode();
-    populatePlaylistSelect();
+
+    if (isGuest && roomCode) {
+      document.getElementById("roomCodeBadge").textContent = roomCode;
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("playerScreen").classList.remove("hidden");
+      document.body.classList.add("is-player-mode");
+      renderChat();
+      attachRoomListeners();
+    } else {
+      regenerateCode();
+      populatePlaylistSelect();
+    }
   </script>
 </body>
 </html>
