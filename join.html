@@ -35,6 +35,7 @@
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
+    body.fs-mode { overflow: hidden; }
     h1, h2, h3, .font-heading {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
@@ -395,39 +396,39 @@
         <div id="player-shield" title="Pemutaran dikontrol oleh Host"></div>
 
         <div id="fs-overlay">
-        <div id="fs-controls">
-          <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
-            <i class="bi bi-fullscreen-exit"></i>
-          </button>
-          <div id="fs-menu">
-            <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
-            <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
-            <button type="button" class="fs-btn" onclick="toggleFsEmoji()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
-            <button type="button" class="fs-btn" onclick="toggleFsChat()" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button>
+          <div id="fs-controls">
+            <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
+              <i class="bi bi-fullscreen-exit"></i>
+            </button>
+            <div id="fs-menu">
+              <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
+              <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
+              <button type="button" class="fs-btn" onclick="toggleFsEmoji()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
+              <button type="button" class="fs-btn" onclick="toggleFsChat()" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button>
+            </div>
           </div>
-        </div>
 
-        <div id="fs-chat">
-          <div id="fs-chat-head">
-            <span>Live Chat</span>
-            <button type="button" onclick="toggleFsChat()" aria-label="Tutup Chat"><i class="bi bi-x-lg"></i></button>
+          <div id="fs-chat">
+            <div id="fs-chat-head">
+              <span>Live Chat</span>
+              <button type="button" onclick="toggleFsChat()" aria-label="Tutup Chat"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div id="fs-chat-messages"></div>
+            <form id="fs-chat-form">
+              <input id="fs-chat-input" type="text" placeholder="Tulis pesan..." />
+              <button type="submit" class="px-3 rounded-xl bg-pop text-white text-xs font-bold shrink-0">Kirim</button>
+            </form>
           </div>
-          <div id="fs-chat-messages"></div>
-          <form id="fs-chat-form">
-            <input id="fs-chat-input" type="text" placeholder="Tulis pesan..." />
-            <button type="submit" class="px-3 rounded-xl bg-pop text-white text-xs font-bold shrink-0">Kirim</button>
-          </form>
-        </div>
 
-        <div id="fs-emoji">
-          <button type="button" onclick="sendEmoji('😂')">😂</button>
-          <button type="button" onclick="sendEmoji('🔥')">🔥</button>
-          <button type="button" onclick="sendEmoji('❤️')">❤️</button>
-          <button type="button" onclick="sendEmoji('😮')">😮</button>
-          <button type="button" onclick="sendEmoji('😭')">😭</button>
-          <button type="button" onclick="sendEmoji('👏')">👏</button>
-          <button type="button" onclick="sendEmoji('🍿')">🍿</button>
-        </div>
+          <div id="fs-emoji">
+            <button type="button" onclick="sendEmoji('😂')">😂</button>
+            <button type="button" onclick="sendEmoji('🔥')">🔥</button>
+            <button type="button" onclick="sendEmoji('❤️')">❤️</button>
+            <button type="button" onclick="sendEmoji('😮')">😮</button>
+            <button type="button" onclick="sendEmoji('😭')">😭</button>
+            <button type="button" onclick="sendEmoji('👏')">👏</button>
+            <button type="button" onclick="sendEmoji('🍿')">🍿</button>
+          </div>
         </div>
       </div>
     </section>
@@ -632,23 +633,42 @@
     async function enterFs() {
       const w = document.getElementById('player-wrapper');
       isFs = true;
+      document.body.classList.add('fs-mode');
       w.classList.add('fs-on');
       setThemeColor('#000000');
+      setActiveNav('nav-landscape');
+
+      const root = document.documentElement;
+      try {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) await req.call(root);
+      } catch (_) {}
+
       await lockOrientation();
       fsTouch();
     }
 
     async function exitFs() {
+      if (!isFs) return;
       isFs = false;
       const w = document.getElementById('player-wrapper');
       w.classList.remove('fs-on', 'css-rot');
+      document.body.classList.remove('fs-mode');
       document.getElementById('fs-menu').classList.remove('open');
       document.getElementById('fs-chat').classList.remove('open');
       document.getElementById('fs-emoji').classList.remove('open');
       clearTimeout(fsIdleTimer);
       document.getElementById('fs-toggle').classList.remove('faded');
       setThemeColor('#FF5D22');
+      setActiveNav('nav-chat');
+
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fsEl && exitFn) {
+        try { await exitFn.call(document); } catch (_) {}
+      }
     }
 
     function toggleLandscape() {
@@ -724,7 +744,7 @@
       if (!roomId) return;
       document.getElementById('emoji-popup').classList.add('hidden');
       document.getElementById('fs-emoji').classList.remove('open');
-      setActiveNav('nav-chat');
+      if (!isFs) setActiveNav('nav-chat');
       db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: username, ts: Date.now() });
     }
 
