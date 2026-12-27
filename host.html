@@ -2,1006 +2,250 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NobarYuk — Host</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#FF5D22" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { cream: '#FAF6F0', ink: '#141414', pop: '#FF5D22' },
-          fontFamily: {
-            heading: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-            sans: ['Inter', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #141414;
-      color: #FAF6F0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-      overflow-x: hidden;
-    }
-    body.is-player-mode {
-      background-color: #FAF6F0;
-      color: #141414;
-      background-image:
-        linear-gradient(to right, rgba(20, 20, 20, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 20, 20, 0.05) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-    h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.025em; }
-    .ticket-card {
-      position: relative;
-      background: #FAF6F0;
-      color: #141414;
-      border-radius: 26px;
-      box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.65);
-    }
-    .ticket-notch-l, .ticket-notch-r {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: #141414;
-      top: 44%;
-      transform: translateY(-50%);
-    }
-    .ticket-notch-l { left: -12px; }
-    .ticket-notch-r { right: -12px; }
-    #curtainOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: #141414;
-      transform: scaleX(0);
-      transform-origin: center;
-      pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.77, 0, 0.18, 1);
-    }
-    #curtainOverlay.is-closed { transform: scaleX(1); }
-    .stage-wrap {
-      width: calc(100% + 16px);
-      margin-left: -8px;
-      margin-right: -8px;
-      aspect-ratio: 16 / 10;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #000;
-      position: relative;
-      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.35);
-    }
+    body { background: #0b0b0f; color: #f4f4f5; overflow: hidden; }
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
-      100% { transform: translateY(-160px) scale(1.35); opacity: 0; }
+      100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
     }
-    .emoji-burst {
+    .emoji-float {
       position: absolute;
-      bottom: 18px;
-      font-size: 28px;
+      bottom: 80px;
+      font-size: 2rem;
       pointer-events: none;
-      animation: floatUp 1.5s ease-out forwards;
-      z-index: 65;
+      animation: floatUp 2.2s ease-out forwards;
+      z-index: 30;
     }
-    .ls-only { display: none; }
-    body.is-landscape .portrait-only { display: none !important; }
-    body.is-landscape .ls-only { display: block; }
-    body.is-landscape .stage-wrap {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      margin: 0;
-      border-radius: 0;
-      z-index: 40;
-      aspect-ratio: auto;
-    }
-    @media (orientation: landscape) and (max-height: 520px) {
-      body.is-player-mode .portrait-only { display: none !important; }
-      body.is-player-mode .ls-only { display: block; }
-      body.is-player-mode .stage-wrap {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        margin: 0;
-        border-radius: 0;
-        z-index: 40;
-        aspect-ratio: auto;
-      }
-    }
-    #lsDotBtn {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 80;
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
-      background: rgba(20, 20, 20, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-    #lsMenuPanel {
-      position: fixed;
-      top: 62px;
-      right: 14px;
-      z-index: 79;
-      transform-origin: top right;
-      transform: scale(0);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.38s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.22s ease;
-    }
-    #lsMenuPanel.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
-    #lsChatFloating {
-      position: fixed;
-      left: 14px;
-      bottom: 14px;
-      width: min(300px, 52vw);
-      z-index: 75;
-      transform-origin: bottom left;
-      transform: scale(0.85);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.28s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.2s ease;
-    }
-    #lsChatFloating.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
-    .di-wrap {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-      z-index: 40;
-      width: auto;
-      max-width: calc(100% - 28px);
-    }
-    .di-bar {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      background: #1F1F21;
-      border-radius: 999px;
-      box-shadow:
-        0 18px 36px -8px rgba(0, 0, 0, 0.65),
-        0 6px 12px -4px rgba(0, 0, 0, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      touch-action: pan-x;
-      user-select: none;
-    }
-    body.is-player-mode .di-bar { background: #141414; }
-    .di-item {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 44px;
-      min-width: 48px;
-      padding: 0 14px;
-      border-radius: 999px;
-      color: #737373;
-      background: transparent;
-      border: 0;
-      font-size: 12px;
-      font-weight: 700;
-      transition: color 0.22s ease, background 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .di-item i { font-size: 18px; line-height: 1; }
-    .di-item .di-label { display: none; white-space: nowrap; }
-    .di-item.is-selected {
-      background: #333336;
-      color: #E5E5E5;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.14),
-        0 4px 10px rgba(0, 0, 0, 0.4);
-      transform: translateY(-1px);
-    }
-    .di-item.is-selected .di-label { display: inline; }
-    .di-item:active { transform: scale(0.94); }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-  <div id="curtainOverlay" aria-hidden="true"></div>
+<body class="h-screen w-screen flex flex-col">
 
-  <section id="setupScreen" class="min-h-screen flex flex-col justify-center px-5 pt-8 pb-28">
-    <main class="w-full max-w-[390px] mx-auto">
-      <div class="flex items-center justify-between mb-6">
-        <a href="index.html" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="bi bi-arrow-left text-lg"></i>
-        </a>
-        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">HOST PASS • 2026</span>
-      </div>
-
-      <div class="ticket-card overflow-hidden">
-        <div class="ticket-notch-l"></div>
-        <div class="ticket-notch-r"></div>
-
-        <div class="px-6 pt-6 pb-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ink text-cream font-mono text-[10px] font-bold tracking-wider">
-              <i class="bi bi-broadcast text-pop"></i> CREATE ROOM
-            </span>
-            <span class="font-mono text-[11px] font-bold text-neutral-400">HOST • 01</span>
-          </div>
-          <h1 class="font-heading text-[32px] leading-[0.95] tracking-tight text-ink">
-            Buka<br/>Layar Bareng.
-          </h1>
-          <p class="text-xs text-neutral-500 mt-2">Siapin cemilan, drop kodenya ke grup, langsung gas.</p>
-        </div>
-
-        <div class="border-t-2 border-dashed border-neutral-300 mx-5"></div>
-
-        <div class="px-6 pt-5 pb-6 space-y-3.5">
-          <div>
-            <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Username</label>
-            <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-neutral-300 focus-within:border-ink transition">
-              <i class="bi bi-person-fill text-neutral-400"></i>
-              <input id="hostNameInput" type="text" placeholder="Username"
-                class="w-full text-sm font-semibold bg-transparent text-ink focus:outline-none placeholder:text-neutral-400" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Pilih List Tontonan</label>
-            <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-neutral-300">
-              <i class="bi bi-collection-play-fill text-pop"></i>
-              <select id="playlistSelect" class="w-full text-sm font-semibold bg-transparent text-ink focus:outline-none">
-                <option value="">Memuat list...</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Kode Tiket Undangan</label>
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200">
-              <span id="generatedCodeText" class="font-mono text-base font-bold tracking-widest text-ink">NOBAR-XXXX</span>
-              <button type="button" onclick="regenerateCode()" class="w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-ink active:scale-95 transition" title="Acak ulang kode">
-                <i class="bi bi-arrow-clockwise"></i>
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-2">
-              <button type="button" onclick="copyRoomCode()" class="py-2.5 rounded-xl bg-white border border-neutral-300 text-ink text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
-                <i class="bi bi-clipboard-check"></i>
-                <span>Salin Kode</span>
-              </button>
-              <button type="button" onclick="shareInviteLink()" class="py-2.5 rounded-xl bg-ink text-cream text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
-                <i class="bi bi-send-fill text-pop"></i>
-                <span>Kirim Link</span>
-              </button>
-            </div>
-          </div>
-
-          <button type="button" onclick="openPlayerRoom()"
-            class="w-full mt-2 py-4 rounded-xl bg-pop hover:bg-[#ea4c14] text-white font-heading font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-pop/25 active:scale-[0.98] transition">
-            <span>Buka Layar &amp; Putar</span>
-            <i class="bi bi-arrow-right-circle-fill text-base"></i>
-          </button>
-        </div>
-      </div>
-    </main>
-
-    <nav class="di-wrap" aria-label="Navigasi Utama">
-      <div class="di-bar" id="diBarSetup">
-        <button type="button" class="di-item" data-action="draft" aria-label="Draft">
-          <i class="bi bi-folder-plus"></i>
-          <span class="di-label">Draft</span>
-        </button>
-        <button type="button" class="di-item is-selected" data-action="host" aria-label="Host">
-          <i class="bi bi-play-circle-fill"></i>
-          <span class="di-label">Host</span>
-        </button>
-        <button type="button" class="di-item" data-action="join" aria-label="Join">
-          <i class="bi bi-ticket-perforated-fill"></i>
-          <span class="di-label">Join</span>
-        </button>
-        <button type="button" class="di-item" data-action="app" aria-label="App">
-          <i class="bi bi-cloud-arrow-down-fill"></i>
-          <span class="di-label">App</span>
-        </button>
-      </div>
-    </nav>
-  </section>
-
-  <section id="playerScreen" class="hidden pb-28">
-    <main class="w-full max-w-[430px] mx-auto px-4 pt-4">
-      <div class="portrait-only flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="backToSetup()" class="w-9 h-9 rounded-full bg-white border border-neutral-200 flex items-center justify-center shrink-0 shadow-sm">
-            <i class="bi bi-chevron-left text-sm"></i>
-          </button>
-          <div class="min-w-0">
-            <p id="roomCodeBadge" class="text-[10px] font-mono font-bold uppercase tracking-wider text-pop">NOBAR-XXXX</p>
-            <h1 id="nowPlayingTitle" class="text-sm font-heading text-ink truncate">Memuat playlist...</h1>
-          </div>
-        </div>
-        <button onclick="shareInviteLink()" class="px-3.5 h-9 rounded-full bg-pop text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95 transition">
-          <i class="bi bi-send-fill text-[11px]"></i>
-          <span>Undang</span>
-        </button>
-      </div>
-
-      <div id="stageWrap" class="stage-wrap">
-        <div id="player" class="w-full h-full"></div>
-        <div id="emojiLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-60"></div>
-      </div>
-
-      <div class="portrait-only mt-4">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <button id="tabPlaylist" onclick="switchPanel('playlist')" class="px-4 py-1.5 rounded-full bg-ink text-white text-xs font-bold">Playlist</button>
-            <button id="tabChat" onclick="switchPanel('chat')" class="px-4 py-1.5 rounded-full bg-white border border-neutral-200 text-ink text-xs font-bold flex items-center gap-1.5">
-              <i class="bi bi-chat-dots-fill"></i>
-              <span>Chat</span>
-            </button>
-          </div>
-          <button id="clearChatBtn" onclick="clearSessionChat()" class="hidden px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-neutral-500 text-[11px] font-bold flex items-center gap-1 hover:text-red-500">
-            <i class="bi bi-trash3"></i>
-            <span>Clear</span>
-          </button>
-        </div>
-
-        <div id="panelPlaylist" class="grid grid-cols-2 gap-2.5"></div>
-
-        <div id="panelChat" class="hidden bg-white border border-neutral-200 rounded-2xl p-3 shadow-sm flex flex-col gap-2.5">
-          <div id="chatMessages" class="h-44 overflow-y-auto space-y-2 pr-1 text-xs"></div>
-          <div class="flex gap-2">
-            <input id="chatInput" type="text" placeholder="Tulis pesan..."
-              class="flex-1 min-w-0 px-3 py-2 text-xs bg-neutral-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-pop/40" />
-            <button onclick="sendChat('chatInput')" class="px-3.5 py-2 rounded-xl bg-pop text-white text-xs font-bold shrink-0 active:scale-95 transition">
-              Kirim
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <nav class="portrait-only di-wrap" aria-label="Kontrol Pemutar">
-      <div class="di-bar" id="diBarPlayer">
-        <button type="button" class="di-item is-selected" data-action="play" aria-label="Pause">
-          <i class="bi bi-pause-fill"></i>
-          <span class="di-label">Pause</span>
-        </button>
-        <button type="button" class="di-item" data-action="sync" aria-label="Sync">
-          <i class="bi bi-arrow-repeat"></i>
-          <span class="di-label">Sync</span>
-        </button>
-        <button type="button" class="di-item" data-action="full" aria-label="Full">
-          <i class="bi bi-arrows-fullscreen"></i>
-          <span class="di-label">Full</span>
-        </button>
-        <button type="button" class="di-item" data-action="emoji" aria-label="Emoji">
-          <i class="bi bi-emoji-smile-fill"></i>
-          <span class="di-label">Emoji</span>
-        </button>
-        <button type="button" class="di-item" data-action="chat" aria-label="Chat">
-          <i class="bi bi-chat-dots-fill"></i>
-          <span class="di-label">Chat</span>
-        </button>
-      </div>
-    </nav>
-
-    <div class="ls-only">
-      <button id="lsDotBtn" onclick="toggleLsMenu()" aria-label="Menu kontrol">
-        <span class="w-2.5 h-2.5 rounded-full bg-pop block"></span>
-      </button>
-
-      <div id="lsMenuPanel" class="flex flex-col gap-2 p-2.5 rounded-2xl bg-black/80 border border-white/15 backdrop-blur-md text-white shadow-2xl min-w-[168px]">
-        <button onclick="togglePlay()" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-bold">
-          <i class="bi bi-play-pause-fill"></i><span>Play / Pause</span>
-        </button>
-        <button onclick="syncNow()" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-pop/90 text-xs font-bold">
-          <i class="bi bi-arrow-repeat"></i><span>Sync</span>
-        </button>
-        <button onclick="toggleLsChat()" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-bold">
-          <i class="bi bi-chat-dots-fill"></i><span>Chat Floating</span>
-        </button>
-        <div class="flex items-center justify-between gap-1 px-2 py-1 border-t border-white/10">
-          <button onclick="sendEmoji('🔥')" class="text-lg active:scale-125 transition">🔥</button>
-          <button onclick="sendEmoji('😂')" class="text-lg active:scale-125 transition">😂</button>
-          <button onclick="sendEmoji('👏')" class="text-lg active:scale-125 transition">👏</button>
-          <button onclick="sendEmoji('❤️')" class="text-lg active:scale-125 transition">❤️</button>
-        </div>
-        <button onclick="exitLandscapeWithCurtain()" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">
-          <i class="bi bi-fullscreen-exit"></i><span>Keluar Full</span>
-        </button>
-      </div>
-
-      <div id="lsChatFloating" class="rounded-2xl bg-black/70 border border-white/15 backdrop-blur-md p-2.5 text-white shadow-2xl flex flex-col gap-2">
-        <div id="lsChatMessages" class="max-h-32 overflow-y-auto space-y-1.5 text-[11px]"></div>
-        <div class="flex gap-1.5">
-          <input id="lsChatInput" type="text" placeholder="Ketik chat..."
-            class="flex-1 min-w-0 px-2.5 py-1.5 text-[11px] bg-white/15 rounded-lg placeholder:text-white/50 focus:outline-none" />
-          <button onclick="sendChat('lsChatInput')" class="px-2.5 py-1.5 rounded-lg bg-pop text-[11px] font-bold">Kirim</button>
-        </div>
-      </div>
+  <!-- Header Host -->
+  <header class="h-14 px-4 flex items-center justify-between gap-3 bg-zinc-950 border-b border-zinc-800 shrink-0">
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="font-bold text-amber-400 text-lg">NobarYuk</span>
+      <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-semibold">HOST</span>
+      <span id="room-badge" class="text-xs bg-zinc-800 px-2 py-0.5 rounded text-zinc-300">Room: -</span>
     </div>
-  </section>
 
+    <!-- Input Link YouTube -->
+    <form id="load-form" class="flex-1 max-w-xl flex gap-2">
+      <input id="yt-url-input" type="text" placeholder="Tempel link YouTube (contoh: https://youtu.be/...)" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500" />
+      <button type="submit" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+        Muat Video
+      </button>
+    </form>
+
+    <button id="copy-link-btn" class="bg-zinc-800 hover:bg-zinc-700 text-xs px-3 py-1.5 rounded-lg border border-zinc-700 shrink-0">
+      Salin Link Join
+    </button>
+  </header>
+
+  <!-- Area Utama: Player + Chat -->
+  <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Wadah Video + Kontrol Khusus Host -->
+    <section class="relative flex-1 flex flex-col bg-black overflow-hidden">
+      <div class="relative flex-1">
+        <div id="yt-player" class="w-full h-full"></div>
+        <!-- Layer Emoji Melayang -->
+        <div id="emoji-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+      </div>
+
+      <!-- Bar Kontrol Khusus Host -->
+      <div class="h-14 px-4 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <button onclick="syncToRoom(true)" class="bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-1.5 rounded-lg text-sm transition">
+            Sync &amp; Auto-Play ke Semua
+          </button>
+          <button onclick="syncToRoom(false)" class="bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-1.5 rounded-lg text-sm border border-zinc-700">
+            Pause Semua
+          </button>
+          <span id="time-display" class="text-xs text-zinc-400 ml-2 font-mono">00:00</span>
+        </div>
+
+        <!-- Bar Emoji Host -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="sendEmoji('😂')" class="text-lg hover:scale-125 transition">😂</button>
+          <button onclick="sendEmoji('🔥')" class="text-lg hover:scale-125 transition">🔥</button>
+          <button onclick="sendEmoji('❤️')" class="text-lg hover:scale-125 transition">❤️</button>
+          <button onclick="sendEmoji('😮')" class="text-lg hover:scale-125 transition">😮</button>
+          <button onclick="sendEmoji('👏')" class="text-lg hover:scale-125 transition">👏</button>
+          <button onclick="sendEmoji('🍿')" class="text-lg hover:scale-125 transition">🍿</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Chat Sesi -->
+    <aside class="h-64 md:h-auto md:w-80 bg-zinc-950 border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col shrink-0">
+      <div class="p-3 border-b border-zinc-800 text-sm font-semibold">Live Chat</div>
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
+      <form id="chat-form" class="p-2 border-t border-zinc-800 flex gap-2">
+        <input id="chat-input" type="text" placeholder="Tulis pesan sebagai Host..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500" />
+        <button type="submit" class="bg-amber-500 text-black font-semibold px-3 py-1.5 rounded-lg text-sm">Kirim</button>
+      </form>
+    </aside>
+
+  </main>
+
+  <!-- Firebase Compat SDK & Config -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="firebase-config.js"></script>
+
+  <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
+
   <script>
-    const hostNameInput = document.getElementById("hostNameInput");
-    hostNameInput.value = localStorage.getItem("nobar_name") || "";
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 7);
+    document.getElementById('room-badge').textContent = `Room: ${roomId}`;
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const isGuest = urlParams.get("mode") === "join";
-    let roomCode = (urlParams.get("code") || "").trim().toUpperCase();
-    let rtdb = null;
-    if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
-      rtdb = firebase.database();
-    } else if (typeof db !== "undefined") {
-      rtdb = db;
+    // Perbarui URL agar room tetap sama saat di-refresh
+    if (!params.get('room')) {
+      window.history.replaceState({}, '', `?room=${roomId}`);
     }
 
-    function safeJson(key, fallback) {
-      try {
-        const val = JSON.parse(localStorage.getItem(key) || "null");
-        return Array.isArray(val) ? val : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    const folders = safeJson("nobar_folders", []);
-    let playlist = safeJson("nobar_playlist", []);
-    let currentIdx = 0;
     let player = null;
-    let ytReady = false;
-    let pendingVideoId = "";
-    let sessionMessages = [];
-    let lastEmojiId = 0;
+    let currentVideoId = '';
+    const hostName = 'Host';
 
-    function makeCode() {
-      return "NOBAR-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-    }
-    function regenerateCode() {
-      if (isGuest && roomCode) return;
-      roomCode = makeCode();
-      document.getElementById("generatedCodeText").textContent = roomCode;
-    }
-
-    function populatePlaylistSelect() {
-      const sel = document.getElementById("playlistSelect");
-      sel.innerHTML = "";
-      if (!folders.length && !playlist.length) {
-        sel.innerHTML = '<option value="">Belum ada list (bikin di Nobar List)</option>';
-        return;
-      }
-      folders.forEach((f, i) => {
-        const opt = document.createElement("option");
-        opt.value = "folder_" + i;
-        opt.textContent = f.name + " (" + (f.videos ? f.videos.length : 0) + " video)";
-        sel.appendChild(opt);
-      });
-      if (playlist.length) {
-        const opt = document.createElement("option");
-        opt.value = "active";
-        opt.textContent = "Playlist aktif (" + playlist.length + " video)";
-        sel.appendChild(opt);
-      }
-    }
-
-    function copyRoomCode() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(roomCode).catch(() => {});
-      }
-      alert("Kode tiket disalin: " + roomCode);
-    }
-
-    function createTicketBlob(code, hostName, listName) {
-      return new Promise((resolve) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 720;
-        canvas.height = 420;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#141414";
-        ctx.fillRect(0, 0, 720, 420);
-        const x = 36, y = 36, w = 648, h = 348, r = 28;
-        ctx.fillStyle = "#FAF6F0";
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, r);
-        ctx.fill();
-        ctx.fillStyle = "#141414";
-        ctx.beginPath();
-        ctx.arc(x, 224, 18, 0, Math.PI * 2);
-        ctx.arc(x + w, 224, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#D4D4D4";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 10]);
-        ctx.beginPath();
-        ctx.moveTo(x + 28, 224);
-        ctx.lineTo(x + w - 28, 224);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = "#141414";
-        ctx.beginPath();
-        ctx.roundRect(72, 68, 178, 34, 17);
-        ctx.fill();
-        ctx.fillStyle = "#FF5D22";
-        ctx.beginPath();
-        ctx.arc(92, 85, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#FAF6F0";
-        ctx.font = "bold 14px monospace";
-        ctx.fillText("LIVE SCREEN PASS", 106, 90);
-        ctx.fillStyle = "#737373";
-        ctx.font = "bold 14px monospace";
-        ctx.fillText("NOBARYUK • 2026", 498, 90);
-        ctx.fillStyle = "#141414";
-        ctx.font = "800 38px sans-serif";
-        ctx.fillText("Undangan Nobar", 72, 152);
-        ctx.fillStyle = "#525252";
-        ctx.font = "600 18px sans-serif";
-        ctx.fillText("Host: " + hostName + "  •  List: " + listName, 72, 190);
-        ctx.fillStyle = "#737373";
-        ctx.font = "bold 14px monospace";
-        ctx.fillText("KODE TIKET", 72, 266);
-        ctx.fillStyle = "#FF5D22";
-        ctx.font = "800 44px monospace";
-        ctx.fillText(code, 72, 318);
-        const bars = [4, 2, 6, 3, 2, 8, 3, 5, 2, 6, 3, 4, 2, 7, 3, 4, 6, 2, 5];
-        let bx = 468;
-        ctx.fillStyle = "#141414";
-        for (let i = 0; i < bars.length; i++) {
-          ctx.fillRect(bx, 258, bars[i], 68);
-          bx += bars[i] + 5;
-        }
-        canvas.toBlob((blob) => resolve(blob), "image/png");
-      });
-    }
-
-    async function shareInviteLink() {
-      const url = new URL("join.html", window.location.href);
-      url.searchParams.set("code", roomCode);
-      const hostName = hostNameInput.value.trim() || "Host";
-      const sel = document.getElementById("playlistSelect");
-      const listName = (sel.options[sel.selectedIndex]?.text || "Nobar List").replace(/\s*\(\d+\s*video\)/i, "");
-      const shareText = "Gas nobar! Masuk pake kode tiket: " + roomCode + "\nLink: " + url.toString();
-      const blob = await createTicketBlob(roomCode, hostName, listName);
-      const file = blob ? new File([blob], "tiket-" + roomCode + ".png", { type: "image/png" }) : null;
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ title: "Tiket NobarYuk", text: shareText, files: [file] });
-          return;
-        } catch (e) {}
-      }
-      if (navigator.share) {
-        navigator.share({ title: "NobarYuk Invite", text: shareText, url: url.toString() }).catch(() => {});
-      } else {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareText).catch(() => {});
-        }
-        if (blob) {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "tiket-" + roomCode + ".png";
-          a.click();
-        }
-        alert("Link & kode undangan disalin:\n" + shareText);
-      }
-    }
-
-    function ensurePlayer(videoId) {
-      if (!videoId) return;
-      if (!ytReady || !window.YT || !YT.Player) {
-        pendingVideoId = videoId;
-        return;
-      }
-      if (player && player.getVideoData) {
-        const cur = player.getVideoData().video_id;
-        if (cur !== videoId) player.loadVideoById(videoId);
-      } else {
-        player = new YT.Player("player", {
-          videoId: videoId,
-          playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-          events: {
-            onStateChange: (e) => {
-              if (!isGuest && rtdb && roomCode) {
-                const state = e.data === 1 ? "play" : (e.data === 2 ? "pause" : null);
-                if (state) {
-                  rtdb.ref("rooms/" + roomCode + "/sync").update({
-                    state: state,
-                    time: Math.floor(player.getCurrentTime() || 0),
-                    updatedAt: Date.now()
-                  });
-                }
-              }
+    // 1. Inisialisasi YouTube Player dengan KONTROL PENUH untuk Host
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          autoplay: 0,
+          controls: 1,       // Host bebas geser timeline, skip opening, dll.
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            setInterval(updateTimeDisplay, 500);
+          },
+          onStateChange: (event) => {
+            // Auto-sync saat host klik Play atau Pause langsung di player YouTube
+            if (event.data === YT.PlayerState.PLAYING) {
+              syncToRoom(true);
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              syncToRoom(false);
             }
           }
-        });
-      }
+        }
+      });
     }
 
-    window.onYouTubeIframeAPIReady = function () {
-      ytReady = true;
-      if (pendingVideoId) {
-        ensurePlayer(pendingVideoId);
-        pendingVideoId = "";
-      }
-    };
+    // 2. Ekstrak Video ID dari berbagai format link YouTube
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : (url.length === 11 ? url : null);
+    }
 
-    function pushRoomState(extra) {
-      if (isGuest || !rtdb || !roomCode) return;
-      const vid = playlist[currentIdx] || {};
-      const payload = Object.assign({
-        videoId: vid.videoId || "",
-        title: vid.title || "",
-        index: currentIdx,
-        time: player && player.getCurrentTime ? Math.floor(player.getCurrentTime()) : 0,
-        state: player && player.getPlayerState && player.getPlayerState() === 1 ? "play" : "pause",
+    document.getElementById('load-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawUrl = document.getElementById('yt-url-input').value.trim();
+      const videoId = extractYouTubeId(rawUrl);
+      if (!videoId) {
+        alert('Link YouTube tidak valid!');
+        return;
+      }
+      currentVideoId = videoId;
+      if (player && player.loadVideoById) {
+        player.loadVideoById({ videoId, startSeconds: 0 });
+        syncToRoom(true);
+      }
+    });
+
+    // 3. Fungsi Inti: Kirim Titik Waktu Host Saat Ini + Status Play/Pause ke Firebase
+    function syncToRoom(isPlaying = true) {
+      if (!player || !currentVideoId) return;
+      const currentTime = player.getCurrentTime ? player.getCurrentTime() : 0;
+
+      if (isPlaying && player.playVideo) player.playVideo();
+      if (!isPlaying && player.pauseVideo) player.pauseVideo();
+
+      db.ref(`rooms/${roomId}/sync`).set({
+        videoId: currentVideoId,
+        time: currentTime,       // Titik detik bebas (misal 90.5 setelah skip opening)
+        isPlaying: isPlaying,    // Auto-play di sisi join
         updatedAt: Date.now()
-      }, extra || {});
-      rtdb.ref("rooms/" + roomCode + "/sync").set(payload);
-    }
-
-    function attachRoomListeners() {
-      if (!rtdb || !roomCode) return;
-      rtdb.ref("rooms/" + roomCode + "/playlist").on("value", (snap) => {
-        const val = snap.val();
-        if (Array.isArray(val) && isGuest) {
-          playlist = val;
-          renderPlaylist();
-        }
-      });
-      rtdb.ref("rooms/" + roomCode + "/sync").on("value", (snap) => {
-        const data = snap.val();
-        if (!data || !isGuest) return;
-        if (typeof data.index === "number") currentIdx = data.index;
-        if (data.title) document.getElementById("nowPlayingTitle").textContent = data.title;
-        if (data.videoId) ensurePlayer(data.videoId);
-        renderPlaylist();
-        if (player && player.seekTo && typeof data.time === "number") {
-          const curTime = player.getCurrentTime ? player.getCurrentTime() : 0;
-          if (Math.abs(curTime - data.time) > 2) player.seekTo(data.time, true);
-        }
-        if (player && player.getPlayerState) {
-          if (data.state === "play" && player.getPlayerState() !== 1) player.playVideo();
-          if (data.state === "pause" && player.getPlayerState() === 1) player.pauseVideo();
-        }
-      });
-      rtdb.ref("rooms/" + roomCode + "/messages").on("value", (snap) => {
-        const val = snap.val();
-        sessionMessages = val ? Object.values(val) : [];
-        renderChat();
-      });
-      rtdb.ref("rooms/" + roomCode + "/emoji").on("value", (snap) => {
-        const data = snap.val();
-        if (data && data.id && data.id !== lastEmojiId) {
-          lastEmojiId = data.id;
-          spawnEmoji(data.char);
-        }
       });
     }
 
-    function openPlayerRoom() {
-      const name = hostNameInput.value.trim();
-      if (!name) {
-        alert("Isi username dulu sebelum mulai.");
-        hostNameInput.focus();
-        return;
-      }
-      localStorage.setItem("nobar_name", name);
-      localStorage.setItem("nobar_room_code", roomCode);
-
-      const selVal = document.getElementById("playlistSelect").value;
-      if (selVal.indexOf("folder_") === 0) {
-        const f = folders[Number(selVal.replace("folder_", ""))];
-        if (f && f.videos && f.videos.length) playlist = f.videos;
-      }
-      if (!playlist.length) {
-        return alert("Pilih list yang ada videonya dulu di Nobar List.");
-      }
-
-      localStorage.setItem("nobar_playlist", JSON.stringify(playlist));
-      currentIdx = 0;
-      document.getElementById("roomCodeBadge").textContent = roomCode;
-      document.getElementById("setupScreen").classList.add("hidden");
-      document.getElementById("playerScreen").classList.remove("hidden");
-      document.body.classList.add("is-player-mode");
-
-      updateTitle();
-      renderPlaylist();
-      renderChat();
-
-      if (rtdb) {
-        rtdb.ref("rooms/" + roomCode + "/playlist").set(playlist);
-        pushRoomState({ time: 0, state: "pause" });
-      }
-      attachRoomListeners();
-      ensurePlayer(playlist[0].videoId);
-    }
-
-    function backToSetup() {
-      if (isGuest) {
-        window.location.href = "join.html";
-        return;
-      }
-      document.body.classList.remove("is-player-mode", "is-landscape");
-      document.getElementById("playerScreen").classList.add("hidden");
-      document.getElementById("setupScreen").classList.remove("hidden");
-      if (player && player.pauseVideo) player.pauseVideo();
-    }
-
-    function renderPlaylist() {
-      const box = document.getElementById("panelPlaylist");
-      box.innerHTML = "";
-      playlist.forEach((v, idx) => {
-        const active = idx === currentIdx;
-        const card = document.createElement("button");
-        card.className = "p-2 rounded-2xl border text-left flex items-center gap-2 transition " + (active ? "bg-orange-50 border-pop" : "bg-white border-neutral-200");
-        card.onclick = () => { if (!isGuest) loadVideoAt(idx); };
-        card.innerHTML =
-          '<img src="https://img.youtube.com/vi/' + v.videoId + '/default.jpg" alt="" class="w-12 h-10 rounded-lg object-cover shrink-0 bg-neutral-200" />' +
-          '<div class="min-w-0">' +
-            '<p class="text-[11px] font-bold text-ink truncate">' + v.title + '</p>' +
-            '<p class="text-[10px] font-bold text-pop">' + (active ? 'Diputar' : (isGuest ? 'Host' : 'Putar')) + '</p>' +
-          '</div>';
-        box.appendChild(card);
-      });
-    }
-
-    function updateTitle() {
-      document.getElementById("nowPlayingTitle").textContent = (playlist[currentIdx] && playlist[currentIdx].title) || "NobarYuk";
-    }
-
-    function loadVideoAt(idx) {
-      currentIdx = idx;
-      if (playlist[idx]) ensurePlayer(playlist[idx].videoId);
-      updateTitle();
-      renderPlaylist();
-      pushRoomState({ time: 0, state: "play" });
-    }
-
-    function togglePlay() {
-      if (!player || !player.getPlayerState) return;
-      if (player.getPlayerState() === 1) {
-        player.pauseVideo();
-        pushRoomState({ state: "pause" });
-      } else {
-        player.playVideo();
-        pushRoomState({ state: "play" });
-      }
-    }
-
-    function syncNow() {
-      if (isGuest) {
-        if (rtdb && roomCode) {
-          rtdb.ref("rooms/" + roomCode + "/sync").once("value").then((snap) => {
-            const d = snap.val();
-            if (d && player && player.seekTo) player.seekTo(d.time || 0, true);
-          });
-        }
-        return;
-      }
+    function updateTimeDisplay() {
       if (!player || !player.getCurrentTime) return;
-      const t = Math.round(player.getCurrentTime());
-      pushRoomState({ time: t });
-      alert("Sync terkirim di detik ke-" + t);
+      const t = Math.floor(player.getCurrentTime() || 0);
+      const mins = String(Math.floor(t / 60)).padStart(2, '0');
+      const secs = String(t % 60).padStart(2, '0');
+      document.getElementById('time-display').textContent = `${mins}:${secs}`;
     }
 
-    function runCurtain(callback) {
-      const curtain = document.getElementById("curtainOverlay");
-      curtain.classList.add("is-closed");
-      setTimeout(() => {
-        callback();
-        setTimeout(() => curtain.classList.remove("is-closed"), 180);
-      }, 360);
-    }
+    // 4. Salin Link Join untuk dibagikan ke penonton
+    document.getElementById('copy-link-btn').addEventListener('click', () => {
+      const joinUrl = `${window.location.origin}${window.location.pathname.replace('host.html', 'join.html')}?room=${roomId}`;
+      navigator.clipboard.writeText(joinUrl).then(() => {
+        const btn = document.getElementById('copy-link-btn');
+        btn.textContent = 'Link Tersalin!';
+        setTimeout(() => (btn.textContent = 'Salin Link Join'), 2000);
+      });
+    });
 
-    async function enterLandscapeWithCurtain() {
-      runCurtain(async () => {
-        document.body.classList.add("is-landscape");
-        const docEl = document.documentElement;
-        if (docEl.requestFullscreen) {
-          try { await docEl.requestFullscreen(); } catch (e) {}
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          try { await screen.orientation.lock("landscape"); } catch (e) {}
-        }
+    // 5. Emoji Melayang
+    function sendEmoji(emoji) {
+      db.ref(`rooms/${roomId}/reactions`).push({
+        emoji,
+        user: hostName,
+        ts: Date.now()
       });
     }
 
-    function exitLandscapeWithCurtain() {
-      runCurtain(async () => {
-        document.body.classList.remove("is-landscape");
-        document.getElementById("lsMenuPanel").classList.remove("is-open");
-        document.getElementById("lsChatFloating").classList.remove("is-open");
-        if (document.fullscreenElement) {
-          try { await document.exitFullscreen(); } catch (e) {}
-        }
-        if (screen.orientation && screen.orientation.unlock) {
-          try { screen.orientation.unlock(); } catch (e) {}
-        }
-      });
-    }
-
-    function toggleLsMenu() { document.getElementById("lsMenuPanel").classList.toggle("is-open"); }
-    function toggleLsChat() {
-      document.getElementById("lsChatFloating").classList.toggle("is-open");
-      renderChat();
-    }
-
-    function spawnEmoji(char) {
-      const layer = document.getElementById("emojiLayer");
-      const el = document.createElement("span");
-      el.className = "emoji-burst";
-      el.textContent = char;
-      el.style.left = (20 + Math.random() * 60) + "%";
+    db.ref(`rooms/${roomId}/reactions`).limitToLast(1).on('child_added', (snap) => {
+      const data = snap.val();
+      if (!data || Date.now() - (data.ts || 0) > 5000) return;
+      const layer = document.getElementById('emoji-layer');
+      const el = document.createElement('div');
+      el.className = 'emoji-float';
+      el.textContent = data.emoji;
+      el.style.left = `${15 + Math.random() * 70}%`;
       layer.appendChild(el);
-      setTimeout(() => el.remove(), 1550);
-    }
+      setTimeout(() => el.remove(), 2200);
+    });
 
-    function sendEmoji(char) {
-      spawnEmoji(char);
-      if (rtdb && roomCode) {
-        rtdb.ref("rooms/" + roomCode + "/emoji").set({ char: char, id: Date.now() });
-      }
-    }
+    // 6. Chat Sesi
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatBox = document.getElementById('chat-messages');
 
-    function switchPanel(name) {
-      const isChat = name === "chat";
-      document.getElementById("panelPlaylist").classList.toggle("hidden", isChat);
-      document.getElementById("panelChat").classList.toggle("hidden", !isChat);
-      document.getElementById("clearChatBtn").classList.toggle("hidden", !isChat);
-      document.getElementById("tabChat").className = isChat
-        ? "px-4 py-1.5 rounded-full bg-ink text-white text-xs font-bold flex items-center gap-1.5"
-        : "px-4 py-1.5 rounded-full bg-white border border-neutral-200 text-ink text-xs font-bold flex items-center gap-1.5";
-      document.getElementById("tabPlaylist").className = !isChat
-        ? "px-4 py-1.5 rounded-full bg-ink text-white text-xs font-bold"
-        : "px-4 py-1.5 rounded-full bg-white border border-neutral-200 text-ink text-xs font-bold";
-      if (isChat) renderChat();
-    }
-
-    function renderChat() {
-      const pList = document.getElementById("chatMessages");
-      const lList = document.getElementById("lsChatMessages");
-      pList.innerHTML = sessionMessages.length
-        ? sessionMessages.map((m) =>
-            '<div class="bg-neutral-50 border border-neutral-200/80 rounded-xl px-2.5 py-1.5">' +
-              '<div class="flex items-center justify-between text-[10px] text-neutral-400">' +
-                '<span class="font-bold text-ink">' + m.user + '</span>' +
-                '<span>' + m.time + '</span>' +
-              '</div>' +
-              '<p class="text-xs text-ink mt-0.5">' + m.text + '</p>' +
-            '</div>'
-          ).join("")
-        : '<p class="text-center text-neutral-400 py-8">Belum ada obrolan.</p>';
-      pList.scrollTop = pList.scrollHeight;
-      if (lList) {
-        lList.innerHTML = sessionMessages.slice(-10).map((m) =>
-          '<div><span class="font-bold text-pop">' + m.user + ':</span> ' + m.text + '</div>'
-        ).join("");
-        lList.scrollTop = lList.scrollHeight;
-      }
-    }
-
-    function sendChat(inputId) {
-      const input = document.getElementById(inputId);
-      const text = input.value.trim();
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
       if (!text) return;
-      const name = localStorage.getItem("nobar_name") || hostNameInput.value.trim() || (isGuest ? "Teman" : "Host");
-      const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      const msg = { user: name, text: text, time: time };
-      if (rtdb && roomCode) {
-        rtdb.ref("rooms/" + roomCode + "/messages").push(msg);
-      } else {
-        sessionMessages.push(msg);
-        renderChat();
-      }
-      input.value = "";
-    }
-
-    function clearSessionChat() {
-      if (rtdb && roomCode) rtdb.ref("rooms/" + roomCode + "/messages").remove();
-      sessionMessages = [];
-      renderChat();
-    }
-
-    document.getElementById("chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat("chatInput"); });
-    document.getElementById("lsChatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat("lsChatInput"); });
-
-    let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-    async function installApp() {
-      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-      else alert("Menu browser (⋮) → Tambahkan ke layar utama");
-    }
-
-    (function () {
-      const bar = document.getElementById("diBarSetup");
-      const items = Array.from(bar.querySelectorAll(".di-item"));
-      let selectedIdx = 1;
-      items.forEach((item, idx) => {
-        item.addEventListener("click", () => {
-          if (idx === selectedIdx) {
-            const act = item.dataset.action;
-            if (act === "draft") window.location.href = "index.html";
-            else if (act === "host") openPlayerRoom();
-            else if (act === "join") window.location.href = "join.html";
-            else if (act === "app") installApp();
-          } else {
-            selectedIdx = idx;
-            items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
-          }
-        });
+      db.ref(`rooms/${roomId}/chat`).push({
+        user: hostName,
+        text,
+        ts: Date.now()
       });
-    })();
+      chatInput.value = '';
+    });
 
-    (function () {
-      const bar = document.getElementById("diBarPlayer");
-      const items = Array.from(bar.querySelectorAll(".di-item"));
-      let selectedIdx = 0;
-      items.forEach((item, idx) => {
-        item.addEventListener("click", () => {
-          if (idx === selectedIdx) {
-            const act = item.dataset.action;
-            if (act === "play") togglePlay();
-            else if (act === "sync") syncNow();
-            else if (act === "full") enterLandscapeWithCurtain();
-            else if (act === "emoji") sendEmoji("🔥");
-            else if (act === "chat") switchPanel("chat");
-          } else {
-            selectedIdx = idx;
-            items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
-          }
-        });
-      });
-    })();
+    db.ref(`rooms/${roomId}/chat`).limitToLast(50).on('child_added', (snap) => {
+      const msg = snap.val();
+      if (!msg) return;
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="font-semibold text-amber-400">${escapeHtml(msg.user)}:</span> <span class="text-zinc-200">${escapeHtml(msg.text)}</span>`;
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
 
-    function haptic(pattern = 12) {
-      if ("vibrate" in navigator) {
-        try { navigator.vibrate(pattern); } catch (e) {}
-      }
-    }
-    document.addEventListener("pointerdown", (e) => {
-      const target = e.target.closest("button, a, .di-item");
-      if (!target || target.disabled) return;
-      if (target.classList.contains("di-item")) haptic(10);
-      else if (target.matches("[onclick*='delete'], [onclick*='remove'], [onclick*='clear']")) haptic([14, 30, 14]);
-      else haptic(14);
-    }, { passive: true });
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-
-    if (isGuest && roomCode) {
-      document.getElementById("roomCodeBadge").textContent = roomCode;
-      document.getElementById("setupScreen").classList.add("hidden");
-      document.getElementById("playerScreen").classList.remove("hidden");
-      document.body.classList.add("is-player-mode");
-      renderChat();
-      attachRoomListeners();
-    } else {
-      regenerateCode();
-      populatePlaylistSelect();
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
     }
   </script>
 </body>
