@@ -83,14 +83,13 @@
 
     .bn-thumb {
       position: absolute;
-      top: 50%;
+      top: -12px;
       left: 0;
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       background: #FF5D22;
       box-shadow: 0 0 0 6px #141414, 0 8px 18px rgba(255, 93, 34, 0.45);
-      transform: translate3d(0, -82%, 0);
       transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
       pointer-events: none;
       z-index: 1;
@@ -107,7 +106,7 @@
       align-items: center;
       justify-content: flex-end;
       padding-bottom: 10px;
-      gap: 3px;
+      gap: 4px;
       color: #A3A3A3;
       font: 600 11px Inter, system-ui, sans-serif;
       text-decoration: none;
@@ -116,16 +115,19 @@
       -webkit-tap-highlight-color: transparent;
     }
     .bn-icon {
-      display: flex; align-items: center; justify-content: center;
-      width: 32px; height: 32px;
-      transition: transform 0.3s cubic-bezier(0.34, 1.35, 0.64, 1), color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1), color 0.2s ease;
     }
     .bn-icon svg { width: 20px; height: 20px; }
     .bn-label { line-height: 1; transition: color 0.2s ease; }
 
     .bn-item.is-selected .bn-icon {
       color: #FFFFFF;
-      transform: translateY(-20px);
+      transform: translateY(-23px);
     }
     .bn-item.is-selected .bn-label {
       color: #FFFFFF;
@@ -533,10 +535,10 @@
       function positionThumb(idx, instant = false) {
         const itemRect = items[idx].getBoundingClientRect();
         const barRect = bar.getBoundingClientRect();
-        const x = (itemRect.left - barRect.left) + (itemRect.width / 2) - 24;
+        const x = (itemRect.left - barRect.left) + (itemRect.width / 2) - 25;
         if (instant) thumb.classList.add("is-dragging");
         else thumb.classList.remove("is-dragging");
-        thumb.style.transform = `translate3d(${x}px, -82%, 0)`;
+        thumb.style.transform = `translate3d(${x}px, 0, 0)`;
         items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
         selectedIdx = idx;
       }
