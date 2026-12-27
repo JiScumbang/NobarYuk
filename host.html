@@ -34,36 +34,46 @@
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-    body.fs-mode { overflow: hidden; }
     h1, h2, h3, .font-heading {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 800;
       letter-spacing: -0.03em;
     }
     #player-wrapper {
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-radius 0.35s ease,
-                  width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: border-radius 0.35s ease;
     }
-    #player-wrapper.is-landscape {
+    #fs-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #player-wrapper.fs-on {
       position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 100vh !important;
-      height: 100vw !important;
+      top: 0;
+      left: 0;
+      width: 100vw !important;
+      height: 100vh !important;
       max-width: none !important;
       border-radius: 0 !important;
-      transform: translate(-50%, -50%) rotate(var(--rot, 90deg));
       z-index: 90;
       background: #000;
     }
-    #player-wrapper.is-landscape iframe {
+    #player-wrapper.fs-on #fs-stage {
+      container-type: size;
+    }
+    #player-wrapper.fs-on.css-rot #fs-stage {
+      inset: auto;
+      left: 50%;
+      top: 50%;
+      width: 100vh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(var(--rot, 90deg));
+    }
+    #player-wrapper.fs-on iframe {
       position: absolute !important;
       top: 50% !important;
       left: 50% !important;
-      width: max(100vh, calc(100vw * 16 / 9)) !important;
-      height: calc(max(100vh, calc(100vw * 16 / 9)) * 9 / 16) !important;
+      width: max(100cqw, calc(100cqh * 16 / 9)) !important;
+      height: max(100cqh, calc(100cqw * 9 / 16)) !important;
       transform: translate(-50%, -50%);
       max-width: none;
     }
@@ -77,7 +87,7 @@
       align-items: flex-end;
       gap: 10px;
     }
-    body.fs-mode #fs-controls { display: flex; }
+    #player-wrapper.fs-on #fs-controls { display: flex; }
     .fs-btn {
       width: 46px;
       height: 46px;
@@ -272,8 +282,10 @@
 
     <section>
       <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-[22px] overflow-hidden shadow-md">
-        <div id="yt-player" class="w-full h-full"></div>
-        <div id="fs-emoji-layer"></div>
+        <div id="fs-stage">
+          <div id="yt-player" class="w-full h-full"></div>
+          <div id="fs-emoji-layer"></div>
+        </div>
 
         <div id="fs-controls">
           <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
@@ -379,7 +391,7 @@
     </div>
   </nav>
 
-  <div id="invite-modal" class="hidden fixed inset-0 z-[120] bg-black/50 flex items-center justify-center p-5" onclick="closeInvite(event)">
+  <div id="invite-modal" class="hidden fixed inset-0 z-[130] bg-black/50 flex items-center justify-center p-5" onclick="closeInvite(event)">
     <div class="w-full max-w-[380px]" onclick="event.stopPropagation()">
       <div class="bg-cream rounded-[24px] border border-neutral-200 shadow-2xl overflow-hidden">
         <div class="p-5">
@@ -453,13 +465,15 @@
 
     let player = null;
     let isCurrentlyPlaying = false;
-    let isLandscape = false;
+    let isFs = false;
+    let orient = 'landscape-primary';
+    let cssRot = false;
     let fsIdleTimer = null;
-    let rotation = 90;
     let inviteText = '';
     let playlist = loadPlaylistFromStorage();
     let currentVideoId = playlist.length > 0 ? playlist[0].id : '';
     const hostName = 'Host';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
 
     if (playlist.length > 0) {
       document.getElementById('video-title').textContent = playlist[0].title;
@@ -501,7 +515,7 @@
 
     function togglePlayPause() {
       haptic(20);
-      setActiveNav(isLandscape ? 'nav-landscape' : 'nav-play');
+      setActiveNav('nav-play');
       if (!player || !currentVideoId) return;
       if (isCurrentlyPlaying) {
         player.pauseVideo();
@@ -547,7 +561,7 @@
     function syncToRoom(isPlaying = true, fromButton = false) {
       if (fromButton) {
         haptic(25);
-        setActiveNav(isLandscape ? 'nav-landscape' : 'nav-sync');
+        setActiveNav('nav-sync');
         const icon = document.getElementById('icon-sync');
         icon.style.transition = 'transform 0.5s ease';
         icon.style.transform = 'rotate(360deg)';
@@ -565,41 +579,74 @@
       });
     }
 
-    function applyFs() {
-      document.getElementById('player-wrapper').classList.toggle('is-landscape', isLandscape);
-      document.body.classList.toggle('fs-mode', isLandscape);
-      document.getElementById('fs-menu').classList.remove('open');
-      if (!isLandscape) {
-        document.getElementById('fs-chat').classList.remove('open');
-        document.getElementById('fs-emoji').classList.remove('open');
+    function setThemeColor(color) {
+      if (themeMeta) themeMeta.setAttribute('content', color);
+    }
+
+    function applyRot() {
+      const w = document.getElementById('player-wrapper');
+      w.classList.toggle('css-rot', cssRot);
+      w.style.setProperty('--rot', orient === 'landscape-primary' ? '90deg' : '-90deg');
+    }
+
+    async function lockOrientation() {
+      try {
+        if (!screen.orientation || !screen.orientation.lock) throw new Error('unsupported');
+        await screen.orientation.lock(orient);
+        cssRot = false;
+      } catch (_) {
+        cssRot = true;
       }
-      setActiveNav(isLandscape ? 'nav-landscape' : 'nav-play');
+      applyRot();
+    }
+
+    async function enterFs() {
+      const w = document.getElementById('player-wrapper');
+      isFs = true;
+      w.classList.add('fs-on');
+      setThemeColor('#000000');
+      try {
+        const req = w.requestFullscreen || w.webkitRequestFullscreen;
+        if (req) await req.call(w);
+      } catch (_) {}
+      await lockOrientation();
+      fsTouch();
+    }
+
+    async function exitFs() {
+      isFs = false;
+      const w = document.getElementById('player-wrapper');
+      w.classList.remove('fs-on', 'css-rot');
+      document.getElementById('fs-menu').classList.remove('open');
+      document.getElementById('fs-chat').classList.remove('open');
+      document.getElementById('fs-emoji').classList.remove('open');
+      clearTimeout(fsIdleTimer);
+      document.getElementById('fs-toggle').classList.remove('faded');
+      setThemeColor('#FF5D22');
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        try { await exit.call(document); } catch (_) {}
+      }
     }
 
     function toggleLandscape() {
       haptic(20);
-      isLandscape = !isLandscape;
-      applyFs();
-      if (isLandscape) {
-        const el = document.documentElement;
-        if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
-        fsTouch();
-      } else {
-        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-        clearTimeout(fsIdleTimer);
-        document.getElementById('fs-toggle').classList.remove('faded');
-      }
+      if (isFs) exitFs();
+      else enterFs();
     }
 
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && isLandscape) toggleLandscape();
-    });
-
-    function rotateScreen() {
+    async function rotateScreen() {
       haptic(15);
-      rotation = rotation === 90 ? -90 : 90;
-      document.getElementById('player-wrapper').style.setProperty('--rot', rotation + 'deg');
+      orient = orient === 'landscape-primary' ? 'landscape-secondary' : 'landscape-primary';
+      await lockOrientation();
     }
+
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => {
+      document.addEventListener(ev, () => {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement && isFs) exitFs();
+      });
+    });
 
     function toggleFsMenu() {
       haptic(18);
@@ -608,7 +655,7 @@
     }
 
     function fsTouch() {
-      if (!isLandscape) return;
+      if (!isFs) return;
       const t = document.getElementById('fs-toggle');
       t.classList.remove('faded');
       clearTimeout(fsIdleTimer);
@@ -730,6 +777,10 @@
 
     function toggleEmojiPopup() {
       haptic(18);
+      if (isFs) {
+        toggleFsEmoji();
+        return;
+      }
       const popup = document.getElementById('emoji-popup');
       const isHidden = popup.classList.toggle('hidden');
       setActiveNav(isHidden ? 'nav-play' : 'nav-emoji');
@@ -739,7 +790,7 @@
       haptic(24);
       document.getElementById('emoji-popup').classList.add('hidden');
       document.getElementById('fs-emoji').classList.remove('open');
-      setActiveNav(isLandscape ? 'nav-landscape' : 'nav-play');
+      setActiveNav('nav-play');
       db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: hostName, ts: Date.now() });
     }
 
@@ -747,10 +798,10 @@
       const data = snap.val();
       if (!data || Date.now() - (data.ts || 0) > 5000) return;
       const el = document.createElement('div');
-      el.className = isLandscape ? 'fs-float' : 'emoji-float';
+      el.className = isFs ? 'fs-float' : 'emoji-float';
       el.textContent = data.emoji;
       el.style.left = `${15 + Math.random() * 70}%`;
-      const layer = isLandscape ? document.getElementById('fs-emoji-layer') : document.getElementById('emoji-layer');
+      const layer = isFs ? document.getElementById('fs-emoji-layer') : document.getElementById('emoji-layer');
       layer.appendChild(el);
       setTimeout(() => el.remove(), 2200);
     });
