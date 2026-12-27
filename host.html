@@ -2,138 +2,181 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NobarYuk — Host</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background: #0b0b0f; color: #f4f4f5; overflow: hidden; }
+    body {
+      background-color: #fbfaf8;
+      background-image:
+        linear-gradient(to right, #ebe6df 1px, transparent 1px),
+        linear-gradient(to bottom, #ebe6df 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #1c1917;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
     }
     .emoji-float {
-      position: absolute;
-      bottom: 80px;
-      font-size: 2rem;
+      position: fixed;
+      bottom: 96px;
+      font-size: 2.2rem;
       pointer-events: none;
       animation: floatUp 2.2s ease-out forwards;
-      z-index: 30;
+      z-index: 60;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-28">
 
-  <!-- Header Host -->
-  <header class="h-14 px-4 flex items-center justify-between gap-3 bg-zinc-950 border-b border-zinc-800 shrink-0">
-    <div class="flex items-center gap-2 shrink-0">
-      <span class="font-bold text-amber-400 text-lg">NobarYuk</span>
-      <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-semibold">HOST</span>
-      <span id="room-badge" class="text-xs bg-zinc-800 px-2 py-0.5 rounded text-zinc-300">Room: -</span>
+  <!-- Header Atas -->
+  <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="index.html" class="w-10 h-10 rounded-full bg-white shadow-sm border border-stone-200 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="min-w-0">
+        <div id="room-code-label" class="text-[11px] font-bold tracking-wider text-orange-500 uppercase">NOBAR-XXXX</div>
+        <h1 id="video-title" class="text-sm font-bold text-stone-900 truncate">Belum ada video diputar</h1>
+      </div>
     </div>
-
-    <!-- Input Link YouTube -->
-    <form id="load-form" class="flex-1 max-w-xl flex gap-2">
-      <input id="yt-url-input" type="text" placeholder="Tempel link YouTube (contoh: https://youtu.be/...)" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500" />
-      <button type="submit" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
-        Muat Video
-      </button>
-    </form>
-
-    <button id="copy-link-btn" class="bg-zinc-800 hover:bg-zinc-700 text-xs px-3 py-1.5 rounded-lg border border-zinc-700 shrink-0">
-      Salin Link Join
+    <button id="invite-btn" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm flex items-center gap-1.5 shrink-0 transition">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      Undang
     </button>
   </header>
 
-  <!-- Area Utama: Player + Chat -->
-  <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+  <!-- Video Player (Host Bebas Kontrol) -->
+  <section class="px-4">
+    <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-md">
+      <div id="yt-player" class="w-full h-full"></div>
+    </div>
+  </section>
 
-    <!-- Wadah Video + Kontrol Khusus Host -->
-    <section class="relative flex-1 flex flex-col bg-black overflow-hidden">
-      <div class="relative flex-1">
-        <div id="yt-player" class="w-full h-full"></div>
-        <!-- Layer Emoji Melayang -->
-        <div id="emoji-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
-      </div>
+  <!-- Tab Playlist / Chat -->
+  <div class="px-4 mt-4 flex items-center gap-2">
+    <button id="tab-playlist" onclick="switchTab('playlist')" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-stone-900 text-white shadow-sm transition">
+      Playlist
+    </button>
+    <button id="tab-chat" onclick="switchTab('chat')" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 shadow-sm flex items-center gap-1.5 transition">
+      <span>💬</span> Chat
+    </button>
+  </div>
 
-      <!-- Bar Kontrol Khusus Host -->
-      <div class="h-14 px-4 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2">
-          <button onclick="syncToRoom(true)" class="bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-1.5 rounded-lg text-sm transition">
-            Sync &amp; Auto-Play ke Semua
-          </button>
-          <button onclick="syncToRoom(false)" class="bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-1.5 rounded-lg text-sm border border-zinc-700">
-            Pause Semua
-          </button>
-          <span id="time-display" class="text-xs text-zinc-400 ml-2 font-mono">00:00</span>
-        </div>
+  <!-- Konten Tab: Playlist -->
+  <section id="panel-playlist" class="px-4 mt-3">
+    <!-- Input Tambah Link YouTube (Khusus Host) -->
+    <form id="add-video-form" class="flex gap-2 mb-3">
+      <input id="yt-url-input" type="text" placeholder="Tempel link YouTube untuk putar / tambah..." class="flex-1 bg-white border border-stone-200 rounded-xl px-3 py-2 text-sm shadow-sm focus:outline-none focus:border-orange-500" />
+      <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm shrink-0">
+        Putar
+      </button>
+    </form>
 
-        <!-- Bar Emoji Host -->
-        <div class="flex items-center gap-1.5">
-          <button onclick="sendEmoji('😂')" class="text-lg hover:scale-125 transition">😂</button>
-          <button onclick="sendEmoji('🔥')" class="text-lg hover:scale-125 transition">🔥</button>
-          <button onclick="sendEmoji('❤️')" class="text-lg hover:scale-125 transition">❤️</button>
-          <button onclick="sendEmoji('😮')" class="text-lg hover:scale-125 transition">😮</button>
-          <button onclick="sendEmoji('👏')" class="text-lg hover:scale-125 transition">👏</button>
-          <button onclick="sendEmoji('🍿')" class="text-lg hover:scale-125 transition">🍿</button>
-        </div>
-      </div>
-    </section>
+    <!-- Daftar Playlist Horizontal -->
+    <div id="playlist-list" class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+      <!-- Item diisi lewat JS -->
+    </div>
+  </section>
 
-    <!-- Panel Chat Sesi -->
-    <aside class="h-64 md:h-auto md:w-80 bg-zinc-950 border-t md:border-t-0 md:border-l border-zinc-800 flex flex-col shrink-0">
-      <div class="p-3 border-b border-zinc-800 text-sm font-semibold">Live Chat</div>
+  <!-- Konten Tab: Chat -->
+  <section id="panel-chat" class="px-4 mt-3 hidden">
+    <div class="bg-white border border-stone-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-64">
       <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm"></div>
-      <form id="chat-form" class="p-2 border-t border-zinc-800 flex gap-2">
-        <input id="chat-input" type="text" placeholder="Tulis pesan sebagai Host..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-amber-500" />
-        <button type="submit" class="bg-amber-500 text-black font-semibold px-3 py-1.5 rounded-lg text-sm">Kirim</button>
+      <form id="chat-form" class="p-2 border-t border-stone-100 flex gap-2 bg-stone-50">
+        <input id="chat-input" type="text" placeholder="Tulis pesan sebagai Host..." class="flex-1 bg-white border border-stone-200 rounded-full px-3.5 py-1.5 text-sm focus:outline-none focus:border-orange-500" />
+        <button type="submit" class="bg-orange-500 text-white text-sm font-semibold px-4 py-1.5 rounded-full shrink-0">Kirim</button>
       </form>
-    </aside>
+    </div>
+  </section>
 
-  </main>
+  <!-- Popup Emoji -->
+  <div id="emoji-popup" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur border border-stone-200 rounded-full px-3 py-2 shadow-xl flex items-center gap-2 z-50">
+    <button onclick="sendEmoji('😂')" class="text-2xl hover:scale-125 transition">😂</button>
+    <button onclick="sendEmoji('🔥')" class="text-2xl hover:scale-125 transition">🔥</button>
+    <button onclick="sendEmoji('❤️')" class="text-2xl hover:scale-125 transition">❤️</button>
+    <button onclick="sendEmoji('😮')" class="text-2xl hover:scale-125 transition">😮</button>
+    <button onclick="sendEmoji('😭')" class="text-2xl hover:scale-125 transition">😭</button>
+    <button onclick="sendEmoji('👏')" class="text-2xl hover:scale-125 transition">👏</button>
+    <button onclick="sendEmoji('🍿')" class="text-2xl hover:scale-125 transition">🍿</button>
+  </div>
+
+  <!-- Layer Emoji Melayang -->
+  <div id="emoji-layer"></div>
+
+  <!-- Floating Bottom Bar (Khusus Host: Ada Pause & Sync) -->
+  <nav class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-stone-900/95 backdrop-blur text-white rounded-full px-3 py-2 shadow-2xl flex items-center justify-between gap-2 z-40">
+    <button id="btn-toggle-play" onclick="togglePlayPause()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Play / Pause">
+      <svg id="icon-pause" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      <svg id="icon-play" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+
+    <button onclick="syncToRoom(true)" class="flex-1 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold py-2 px-4 rounded-full flex items-center justify-center gap-2 border border-white/15 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      Sync
+    </button>
+
+    <button onclick="toggleFullscreen()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Layar Penuh">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+    </button>
+
+    <button onclick="toggleEmojiPopup()" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Emoji">
+      <span class="text-lg">😊</span>
+    </button>
+
+    <button onclick="switchTab('chat')" class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Chat">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+    </button>
+  </nav>
 
   <!-- Firebase Compat SDK & Config -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="firebase-config.js"></script>
-
-  <!-- YouTube IFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const roomId = params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 7);
-    document.getElementById('room-badge').textContent = `Room: ${roomId}`;
-
-    // Perbarui URL agar room tetap sama saat di-refresh
+    const roomId = (params.get('room') || 'nobar-' + Math.random().toString(36).slice(2, 6)).toUpperCase();
+    document.getElementById('room-code-label').textContent = roomId;
     if (!params.get('room')) {
       window.history.replaceState({}, '', `?room=${roomId}`);
     }
 
     let player = null;
     let currentVideoId = '';
+    let isCurrentlyPlaying = false;
+    let playlist = [];
     const hostName = 'Host';
 
-    // 1. Inisialisasi YouTube Player dengan KONTROL PENUH untuk Host
     function onYouTubeIframeAPIReady() {
       player = new YT.Player('yt-player', {
         width: '100%',
         height: '100%',
         playerVars: {
           autoplay: 0,
-          controls: 1,       // Host bebas geser timeline, skip opening, dll.
+          controls: 1,
           rel: 0,
           modestbranding: 1,
           playsinline: 1
         },
         events: {
-          onReady: () => {
-            setInterval(updateTimeDisplay, 500);
-          },
-          onStateChange: (event) => {
-            // Auto-sync saat host klik Play atau Pause langsung di player YouTube
-            if (event.data === YT.PlayerState.PLAYING) {
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) {
+              isCurrentlyPlaying = true;
+              updatePlayIcon(true);
+              const data = player.getVideoData ? player.getVideoData() : null;
+              if (data && data.title) {
+                document.getElementById('video-title').textContent = data.title;
+              }
               syncToRoom(true);
-            } else if (event.data === YT.PlayerState.PAUSED) {
+            } else if (e.data === YT.PlayerState.PAUSED) {
+              isCurrentlyPlaying = false;
+              updatePlayIcon(false);
               syncToRoom(false);
             }
           }
@@ -141,111 +184,160 @@
       });
     }
 
-    // 2. Ekstrak Video ID dari berbagai format link YouTube
+    function updatePlayIcon(playing) {
+      document.getElementById('icon-pause').classList.toggle('hidden', !playing);
+      document.getElementById('icon-play').classList.toggle('hidden', playing);
+    }
+
+    function togglePlayPause() {
+      if (!player || !currentVideoId) return;
+      if (isCurrentlyPlaying) {
+        player.pauseVideo();
+        syncToRoom(false);
+      } else {
+        player.playVideo();
+        syncToRoom(true);
+      }
+    }
+
     function extractYouTubeId(url) {
       const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
       const match = url.match(regExp);
       return match ? match[1] : (url.length === 11 ? url : null);
     }
 
-    document.getElementById('load-form').addEventListener('submit', (e) => {
+    document.getElementById('add-video-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const rawUrl = document.getElementById('yt-url-input').value.trim();
-      const videoId = extractYouTubeId(rawUrl);
-      if (!videoId) {
-        alert('Link YouTube tidak valid!');
-        return;
+      const raw = document.getElementById('yt-url-input').value.trim();
+      const videoId = extractYouTubeId(raw);
+      if (!videoId) return alert('Link YouTube tidak valid!');
+      document.getElementById('yt-url-input').value = '';
+
+      if (!playlist.some(v => v.id === videoId)) {
+        playlist.push({ id: videoId, title: 'Video #' + (playlist.length + 1) });
       }
+      playVideoById(videoId);
+      renderPlaylist();
+    });
+
+    function playVideoById(videoId) {
       currentVideoId = videoId;
       if (player && player.loadVideoById) {
         player.loadVideoById({ videoId, startSeconds: 0 });
         syncToRoom(true);
       }
-    });
+      renderPlaylist();
+    }
 
-    // 3. Fungsi Inti: Kirim Titik Waktu Host Saat Ini + Status Play/Pause ke Firebase
+    function renderPlaylist() {
+      const container = document.getElementById('playlist-list');
+      if (playlist.length === 0) {
+        container.innerHTML = `<div class="text-xs text-stone-400 py-2">Tempel link YouTube di atas untuk mulai memutar.</div>`;
+        return;
+      }
+      container.innerHTML = playlist.map((item, idx) => {
+        const active = item.id === currentVideoId;
+        return `
+          <button onclick="playVideoById('${item.id}')" class="flex items-center gap-2.5 p-2 rounded-xl bg-white border ${active ? 'border-orange-500 ring-1 ring-orange-500/30' : 'border-stone-200'} shadow-sm shrink-0 w-44 text-left transition">
+            <img src="https://img.youtube.com/vi/${item.id}/mqdefault.jpg" class="w-16 h-10 object-cover rounded-lg shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-stone-800 truncate">Video #${idx + 1}</div>
+              <div class="text-[11px] font-semibold ${active ? 'text-orange-500' : 'text-stone-400'}">${active ? 'Diputar' : 'Putar'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+    renderPlaylist();
+
+    // Kirim titik waktu tepat saat host menekan Sync (bebas skip opening)
     function syncToRoom(isPlaying = true) {
       if (!player || !currentVideoId) return;
       const currentTime = player.getCurrentTime ? player.getCurrentTime() : 0;
-
-      if (isPlaying && player.playVideo) player.playVideo();
-      if (!isPlaying && player.pauseVideo) player.pauseVideo();
+      const title = (player.getVideoData && player.getVideoData().title) || document.getElementById('video-title').textContent;
 
       db.ref(`rooms/${roomId}/sync`).set({
         videoId: currentVideoId,
-        time: currentTime,       // Titik detik bebas (misal 90.5 setelah skip opening)
-        isPlaying: isPlaying,    // Auto-play di sisi join
+        title: title,
+        time: currentTime,
+        isPlaying: isPlaying,
         updatedAt: Date.now()
       });
     }
 
-    function updateTimeDisplay() {
-      if (!player || !player.getCurrentTime) return;
-      const t = Math.floor(player.getCurrentTime() || 0);
-      const mins = String(Math.floor(t / 60)).padStart(2, '0');
-      const secs = String(t % 60).padStart(2, '0');
-      document.getElementById('time-display').textContent = `${mins}:${secs}`;
-    }
-
-    // 4. Salin Link Join untuk dibagikan ke penonton
-    document.getElementById('copy-link-btn').addEventListener('click', () => {
+    // Undang / Salin Link Join
+    document.getElementById('invite-btn').addEventListener('click', () => {
       const joinUrl = `${window.location.origin}${window.location.pathname.replace('host.html', 'join.html')}?room=${roomId}`;
       navigator.clipboard.writeText(joinUrl).then(() => {
-        const btn = document.getElementById('copy-link-btn');
-        btn.textContent = 'Link Tersalin!';
-        setTimeout(() => (btn.textContent = 'Salin Link Join'), 2000);
+        const btn = document.getElementById('invite-btn');
+        const old = btn.innerHTML;
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => btn.innerHTML = old, 1800);
       });
     });
 
-    // 5. Emoji Melayang
+    // Tab Switcher
+    function switchTab(tab) {
+      const isPlaylist = tab === 'playlist';
+      document.getElementById('panel-playlist').classList.toggle('hidden', !isPlaylist);
+      document.getElementById('panel-chat').classList.toggle('hidden', isPlaylist);
+
+      document.getElementById('tab-playlist').className = isPlaylist
+        ? 'px-4 py-1.5 rounded-full text-sm font-semibold bg-stone-900 text-white shadow-sm transition'
+        : 'px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 shadow-sm transition';
+      document.getElementById('tab-chat').className = !isPlaylist
+        ? 'px-4 py-1.5 rounded-full text-sm font-semibold bg-stone-900 text-white shadow-sm flex items-center gap-1.5 transition'
+        : 'px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-stone-700 border border-stone-200 shadow-sm flex items-center gap-1.5 transition';
+    }
+
+    function toggleFullscreen() {
+      const el = document.getElementById('player-wrapper');
+      if (!document.fullscreenElement) el.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function toggleEmojiPopup() {
+      document.getElementById('emoji-popup').classList.toggle('hidden');
+    }
+
     function sendEmoji(emoji) {
-      db.ref(`rooms/${roomId}/reactions`).push({
-        emoji,
-        user: hostName,
-        ts: Date.now()
-      });
+      document.getElementById('emoji-popup').classList.add('hidden');
+      db.ref(`rooms/${roomId}/reactions`).push({ emoji, user: hostName, ts: Date.now() });
     }
 
     db.ref(`rooms/${roomId}/reactions`).limitToLast(1).on('child_added', (snap) => {
       const data = snap.val();
       if (!data || Date.now() - (data.ts || 0) > 5000) return;
-      const layer = document.getElementById('emoji-layer');
       const el = document.createElement('div');
       el.className = 'emoji-float';
       el.textContent = data.emoji;
       el.style.left = `${15 + Math.random() * 70}%`;
-      layer.appendChild(el);
+      document.getElementById('emoji-layer').appendChild(el);
       setTimeout(() => el.remove(), 2200);
     });
 
-    // 6. Chat Sesi
-    const chatForm = document.getElementById('chat-form');
-    const chatInput = document.getElementById('chat-input');
+    // Chat
     const chatBox = document.getElementById('chat-messages');
-
-    chatForm.addEventListener('submit', (e) => {
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const text = chatInput.value.trim();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
       if (!text) return;
-      db.ref(`rooms/${roomId}/chat`).push({
-        user: hostName,
-        text,
-        ts: Date.now()
-      });
-      chatInput.value = '';
+      db.ref(`rooms/${roomId}/chat`).push({ user: hostName, text, ts: Date.now() });
+      input.value = '';
     });
 
     db.ref(`rooms/${roomId}/chat`).limitToLast(50).on('child_added', (snap) => {
       const msg = snap.val();
       if (!msg) return;
       const row = document.createElement('div');
-      row.innerHTML = `<span class="font-semibold text-amber-400">${escapeHtml(msg.user)}:</span> <span class="text-zinc-200">${escapeHtml(msg.text)}</span>`;
+      row.innerHTML = `<span class="font-bold text-orange-500">${escapeHtml(msg.user)}:</span> <span class="text-stone-800">${escapeHtml(msg.text)}</span>`;
       chatBox.appendChild(row);
       chatBox.scrollTop = chatBox.scrollHeight;
     });
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
   </script>
 </body>
