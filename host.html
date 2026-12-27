@@ -42,7 +42,6 @@
     }
     h1, h2, h3, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.025em; }
 
-    /* Cinema Ticket Card (sama persis seperti join.html) */
     .ticket-card {
       position: relative;
       background: #FAF6F0;
@@ -62,7 +61,6 @@
     .ticket-notch-l { left: -12px; }
     .ticket-notch-r { right: -12px; }
 
-    /* Animasi Tirai (Curtain Wipe) */
     #curtainOverlay {
       position: fixed;
       inset: 0;
@@ -75,7 +73,6 @@
     }
     #curtainOverlay.is-closed { transform: scaleX(1); }
 
-    /* Layar film portrait */
     .stage-wrap {
       width: calc(100% + 16px);
       margin-left: -8px;
@@ -101,7 +98,6 @@
       z-index: 65;
     }
 
-    /* Mode Landscape */
     .ls-only { display: none; }
     body.is-landscape .portrait-only { display: none !important; }
     body.is-landscape .ls-only { display: block; }
@@ -175,7 +171,6 @@
     }
     #lsChatFloating.is-open { transform: scale(1); opacity: 1; pointer-events: auto; }
 
-    /* Dynamic Island 3D Depth Nav */
     .di-wrap {
       position: fixed;
       left: 50%;
@@ -202,9 +197,7 @@
       touch-action: pan-x;
       user-select: none;
     }
-    body.is-player-mode .di-bar {
-      background: #141414;
-    }
+    body.is-player-mode .di-bar { background: #141414; }
     .di-item {
       position: relative;
       z-index: 2;
@@ -242,9 +235,7 @@
 
   <div id="curtainOverlay" aria-hidden="true"></div>
 
-  <!-- =========================================================
-       STEP 1: SETUP ROOM (Cinema Ticket UI — sama seperti join.html)
-       ========================================================= -->
+  <!-- STEP 1: SETUP ROOM -->
   <section id="setupScreen" class="min-h-screen flex flex-col justify-center px-5 pt-8 pb-28">
     <main class="w-full max-w-[390px] mx-auto">
       <div class="flex items-center justify-between mb-6">
@@ -258,7 +249,6 @@
         <div class="ticket-notch-l"></div>
         <div class="ticket-notch-r"></div>
 
-        <!-- Ticket Top -->
         <div class="px-6 pt-6 pb-5">
           <div class="flex items-center justify-between mb-3">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ink text-cream font-mono text-[10px] font-bold tracking-wider">
@@ -275,7 +265,6 @@
 
         <div class="border-t-2 border-dashed border-neutral-300 mx-5"></div>
 
-        <!-- Ticket Stub / Form -->
         <div class="px-6 pt-5 pb-6 space-y-3.5">
           <div>
             <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Nama Host</label>
@@ -296,7 +285,6 @@
             </div>
           </div>
 
-          <!-- Kode Undangan + Salin Kode & Kirim Link -->
           <div>
             <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Kode Tiket Undangan</label>
             <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200">
@@ -317,7 +305,7 @@
             </div>
           </div>
 
-          <button onclick="openPlayerRoom()"
+          <button type="button" onclick="openPlayerRoom()"
             class="w-full mt-2 py-4 rounded-xl bg-pop hover:bg-[#ea4c14] text-white font-heading font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-pop/25 active:scale-[0.98] transition">
             <span>Buka Layar &amp; Putar</span>
             <i class="bi bi-arrow-right-circle-fill text-base"></i>
@@ -339,7 +327,6 @@
       </div>
     </main>
 
-    <!-- Dynamic Island Setup -->
     <nav class="di-wrap" aria-label="Navigasi Utama">
       <div class="di-bar" id="diBarSetup">
         <button type="button" class="di-item" data-action="draft" aria-label="Draft">
@@ -362,12 +349,9 @@
     </nav>
   </section>
 
-  <!-- =========================================================
-       STEP 2: PLAYER SCREEN (Aktif setelah klik Buka Layar & Putar)
-       ========================================================= -->
+  <!-- STEP 2: PLAYER SCREEN -->
   <section id="playerScreen" class="hidden pb-28">
     <main class="w-full max-w-[430px] mx-auto px-4 pt-4">
-      <!-- Top Header Portrait -->
       <div class="portrait-only flex items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="backToSetup()" class="w-9 h-9 rounded-full bg-white border border-neutral-200 flex items-center justify-center shrink-0 shadow-sm">
@@ -384,13 +368,11 @@
         </button>
       </div>
 
-      <!-- Layar Film -->
       <div id="stageWrap" class="stage-wrap">
         <div id="player" class="w-full h-full"></div>
         <div id="emojiLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-60"></div>
       </div>
 
-      <!-- Tab Playlist / Live Chat (Portrait) -->
       <div class="portrait-only mt-4">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
@@ -421,7 +403,6 @@
       </div>
     </main>
 
-    <!-- Dynamic Island Player Portrait -->
     <nav class="portrait-only di-wrap" aria-label="Kontrol Pemutar">
       <div class="di-bar" id="diBarPlayer">
         <button type="button" class="di-item is-selected" data-action="play" aria-label="Pause">
@@ -447,7 +428,6 @@
       </div>
     </nav>
 
-    <!-- Mode Landscape -->
     <div class="ls-only">
       <button id="lsDotBtn" onclick="toggleLsMenu()" aria-label="Menu kontrol">
         <span class="w-2.5 h-2.5 rounded-full bg-pop block"></span>
@@ -490,8 +470,17 @@
     const hostNameInput = document.getElementById("hostNameInput");
     hostNameInput.value = localStorage.getItem("nobar_name") || "";
 
-    const folders = JSON.parse(localStorage.getItem("nobar_folders") || "[]");
-    let playlist = JSON.parse(localStorage.getItem("nobar_playlist") || "[]");
+    function safeJson(key, fallback) {
+      try {
+        const val = JSON.parse(localStorage.getItem(key) || "null");
+        return Array.isArray(val) ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    const folders = safeJson("nobar_folders", []);
+    let playlist = safeJson("nobar_playlist", []);
     let currentIdx = 0;
     let player = null;
     let ytReady = false;
@@ -510,39 +499,41 @@
       const sel = document.getElementById("playlistSelect");
       sel.innerHTML = "";
       if (!folders.length && !playlist.length) {
-        sel.innerHTML = `<option value="">Belum ada list (bikin di Nobar List)</option>`;
+        sel.innerHTML = '<option value="">Belum ada list (bikin di Nobar List)</option>';
         return;
       }
       folders.forEach((f, i) => {
         const opt = document.createElement("option");
         opt.value = "folder_" + i;
-        opt.textContent = `${f.name} (${f.videos.length} video)`;
+        opt.textContent = f.name + " (" + (f.videos ? f.videos.length : 0) + " video)";
         sel.appendChild(opt);
       });
       if (playlist.length) {
         const opt = document.createElement("option");
         opt.value = "active";
-        opt.textContent = `Playlist aktif (${playlist.length} video)`;
+        opt.textContent = "Playlist aktif (" + playlist.length + " video)";
         sel.appendChild(opt);
       }
     }
 
     function copyRoomCode() {
-      navigator.clipboard?.writeText(roomCode).catch(() => {});
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(roomCode).catch(() => {});
+      }
       alert("Kode tiket disalin: " + roomCode);
     }
 
     function shareInviteLink() {
       const url = new URL("join.html", window.location.href);
       url.searchParams.set("code", roomCode);
-      const shareText = `Gas nobar! Masuk pake kode tiket: ${roomCode}
-Link: ${url.toString()}`;
+      const shareText = "Gas nobar! Masuk pake kode tiket: " + roomCode + "\nLink: " + url.toString();
       if (navigator.share) {
         navigator.share({ title: "NobarYuk Invite", text: shareText, url: url.toString() }).catch(() => {});
       } else {
-        navigator.clipboard?.writeText(shareText).catch(() => {});
-        alert("Link & kode undangan disalin:
-" + shareText);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).catch(() => {});
+        }
+        alert("Link & kode undangan disalin:\n" + shareText);
       }
     }
 
@@ -554,9 +545,9 @@ Link: ${url.toString()}`;
       localStorage.setItem("nobar_room_code", roomCode);
 
       const selVal = document.getElementById("playlistSelect").value;
-      if (selVal.startsWith("folder_")) {
+      if (selVal.indexOf("folder_") === 0) {
         const f = folders[Number(selVal.replace("folder_", ""))];
-        if (f && f.videos.length) playlist = f.videos;
+        if (f && f.videos && f.videos.length) playlist = f.videos;
       }
       if (!playlist.length) {
         return alert("Pilih list yang ada videonya dulu di Nobar List.");
@@ -576,7 +567,7 @@ Link: ${url.toString()}`;
       renderChat();
 
       const firstId = playlist[0].videoId;
-      if (ytReady) {
+      if (ytReady && window.YT && YT.Player) {
         if (player && player.loadVideoById) player.loadVideoById(firstId);
         else {
           player = new YT.Player("player", {
@@ -600,20 +591,20 @@ Link: ${url.toString()}`;
       playlist.forEach((v, idx) => {
         const active = idx === currentIdx;
         const card = document.createElement("button");
-        card.className = `p-2 rounded-2xl border text-left flex items-center gap-2 transition ${active ? 'bg-orange-50 border-pop' : 'bg-white border-neutral-200'}`;
+        card.className = "p-2 rounded-2xl border text-left flex items-center gap-2 transition " + (active ? "bg-orange-50 border-pop" : "bg-white border-neutral-200");
         card.onclick = () => loadVideoAt(idx);
-        card.innerHTML = `
-          <img src="https://img.youtube.com/vi/${v.videoId}/default.jpg" alt="" class="w-12 h-10 rounded-lg object-cover shrink-0 bg-neutral-200" />
-          <div class="min-w-0">
-            <p class="text-[11px] font-bold text-ink truncate">${v.title}</p>
-            <p class="text-[10px] font-bold text-pop">${active ? 'Diputar' : 'Putar'}</p>
-          </div>`;
+        card.innerHTML =
+          '<img src="https://img.youtube.com/vi/' + v.videoId + '/default.jpg" alt="" class="w-12 h-10 rounded-lg object-cover shrink-0 bg-neutral-200" />' +
+          '<div class="min-w-0">' +
+            '<p class="text-[11px] font-bold text-ink truncate">' + v.title + '</p>' +
+            '<p class="text-[10px] font-bold text-pop">' + (active ? 'Diputar' : 'Putar') + '</p>' +
+          '</div>';
         box.appendChild(card);
       });
     }
 
     function updateTitle() {
-      document.getElementById("nowPlayingTitle").textContent = playlist[currentIdx]?.title || "NobarYuk";
+      document.getElementById("nowPlayingTitle").textContent = (playlist[currentIdx] && playlist[currentIdx].title) || "NobarYuk";
     }
 
     function loadVideoAt(idx) {
@@ -633,7 +624,7 @@ Link: ${url.toString()}`;
       if (!player || !player.getCurrentTime) return;
       const t = Math.round(player.getCurrentTime());
       localStorage.setItem("nobar_sync_time", String(t));
-      alert(`Sync terkirim di detik ke-${t}`);
+      alert("Sync terkirim di detik ke-" + t);
     }
 
     function runCurtain(callback) {
@@ -706,20 +697,22 @@ Link: ${url.toString()}`;
       const pList = document.getElementById("chatMessages");
       const lList = document.getElementById("lsChatMessages");
       pList.innerHTML = sessionMessages.length
-        ? sessionMessages.map((m) => `
-            <div class="bg-neutral-50 border border-neutral-200/80 rounded-xl px-2.5 py-1.5">
-              <div class="flex items-center justify-between text-[10px] text-neutral-400">
-                <span class="font-bold text-ink">${m.user}</span>
-                <span>${m.time}</span>
-              </div>
-              <p class="text-xs text-ink mt-0.5">${m.text}</p>
-            </div>`).join("")
-        : `<p class="text-center text-neutral-400 py-8">Belum ada obrolan.</p>`;
+        ? sessionMessages.map((m) =>
+            '<div class="bg-neutral-50 border border-neutral-200/80 rounded-xl px-2.5 py-1.5">' +
+              '<div class="flex items-center justify-between text-[10px] text-neutral-400">' +
+                '<span class="font-bold text-ink">' + m.user + '</span>' +
+                '<span>' + m.time + '</span>' +
+              '</div>' +
+              '<p class="text-xs text-ink mt-0.5">' + m.text + '</p>' +
+            '</div>'
+          ).join("")
+        : '<p class="text-center text-neutral-400 py-8">Belum ada obrolan.</p>';
       pList.scrollTop = pList.scrollHeight;
 
       if (lList) {
-        lList.innerHTML = sessionMessages.slice(-10).map((m) => `
-          <div><span class="font-bold text-pop">${m.user}:</span> ${m.text}</div>`).join("");
+        lList.innerHTML = sessionMessages.slice(-10).map((m) =>
+          '<div><span class="font-bold text-pop">' + m.user + ':</span> ' + m.text + '</div>'
+        ).join("");
         lList.scrollTop = lList.scrollHeight;
       }
     }
@@ -730,7 +723,7 @@ Link: ${url.toString()}`;
       if (!text) return;
       const name = hostNameInput.value.trim() || "Host";
       const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      sessionMessages.push({ user: name, text, time });
+      sessionMessages.push({ user: name, text: text, time: time });
       input.value = "";
       renderChat();
     }
@@ -747,7 +740,6 @@ Link: ${url.toString()}`;
       else alert("Menu browser (⋮) → Tambahkan ke layar utama");
     }
 
-    // Dynamic Island untuk layar Setup
     (function () {
       const bar = document.getElementById("diBarSetup");
       const items = Array.from(bar.querySelectorAll(".di-item"));
@@ -768,7 +760,6 @@ Link: ${url.toString()}`;
       });
     })();
 
-    // Dynamic Island untuk layar Player
     (function () {
       const bar = document.getElementById("diBarPlayer");
       const items = Array.from(bar.querySelectorAll(".di-item"));
