@@ -49,8 +49,6 @@
     }
     .ticket-notch-l { left: -12px; }
     .ticket-notch-r { right: -12px; }
-
-    /* Dynamic Island 3D Depth Nav (sama persis seperti index.html & host.html) */
     .di-wrap {
       position: fixed;
       left: 50%;
@@ -142,10 +140,10 @@
 
       <div class="px-6 pt-5 pb-6 space-y-3.5">
         <div>
-          <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Nama Penonton</label>
+          <label class="block font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1.5">Username</label>
           <div class="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white border border-neutral-300 focus-within:border-ink transition">
             <i class="bi bi-person-fill text-neutral-400"></i>
-            <input id="joinName" type="text" placeholder="Contoh: Panji"
+            <input id="joinName" type="text" placeholder="Username"
               class="w-full text-sm font-semibold bg-transparent text-ink focus:outline-none placeholder:text-neutral-400" />
           </div>
         </div>
@@ -159,7 +157,7 @@
           </div>
         </div>
 
-        <button onclick="enterRoom()"
+        <button type="button" onclick="enterRoom()"
           class="w-full mt-2 py-4 rounded-xl bg-pop hover:bg-[#ea4c14] text-white font-heading font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-pop/25 active:scale-[0.98] transition">
           <span>Sobek Tiket &amp; Masuk</span>
           <i class="bi bi-arrow-right-circle-fill text-base"></i>
@@ -181,7 +179,6 @@
     </div>
   </main>
 
-  <!-- Dynamic Island Navigation (sama persis seperti index.html & host.html) -->
   <nav class="di-wrap" aria-label="Navigasi Utama">
     <div class="di-bar" id="diBar">
       <button type="button" class="di-item" data-action="draft" aria-label="Draft">
@@ -208,7 +205,6 @@
     const codeEl = document.getElementById("roomCode");
     nameEl.value = localStorage.getItem("nobar_name") || "";
 
-    // Auto-fill kode tiket jika dibuka dari link undangan (?code=NOBAR-XXXX)
     const params = new URLSearchParams(window.location.search);
     const inviteCode = params.get("code");
     if (inviteCode) {
@@ -216,9 +212,18 @@
     }
 
     function enterRoom() {
-      const name = nameEl.value.trim() || "Tamu";
+      const name = nameEl.value.trim();
+      if (!name) {
+        alert("Isi username dulu sebelum masuk.");
+        nameEl.focus();
+        return;
+      }
       const code = codeEl.value.trim().toUpperCase();
-      if (!code) return alert("Masukkan kode tiket dari host dulu.");
+      if (!code) {
+        alert("Masukkan kode tiket dari host dulu.");
+        codeEl.focus();
+        return;
+      }
       localStorage.setItem("nobar_name", name);
       localStorage.setItem("nobar_room_code", code);
       window.location.href = "host.html";
@@ -232,11 +237,10 @@
       else alert("Menu browser (⋮) → Tambahkan ke layar utama");
     }
 
-    // Dynamic Island: Tap 1x pilih (abu-abu), Tap 2x buka aksi
     (function () {
       const bar = document.getElementById("diBar");
       const items = Array.from(bar.querySelectorAll(".di-item"));
-      let selectedIdx = 2; // Join
+      let selectedIdx = 2;
 
       function setSelected(idx) {
         selectedIdx = idx;
