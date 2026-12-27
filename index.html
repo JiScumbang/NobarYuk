@@ -52,7 +52,7 @@
       opacity: 0.96;
       border-color: #FF5D22 !important;
       box-shadow: 0 18px 32px -10px rgba(0, 0, 0, 0.28);
-      z-index: 30;
+      z-index: 60;
     }
     .video-row.placeholder-slot {
       opacity: 0.35;
@@ -228,10 +228,20 @@
       { bg: "#34D399", tab: "#10B981", ink: "#141414" }
     ];
 
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function loadFolders() {
       try {
         const raw = JSON.parse(localStorage.getItem("nobar_folders") || "[]");
-        return Array.isArray(raw) ? raw : [];
+        if (!Array.isArray(raw)) return [];
+        return raw.map((f) => ({
+          id: f.id,
+          name: f.name || "Tanpa nama",
+          coverVideoId: f.coverVideoId || "",
+          videos: Array.isArray(f.videos) ? f.videos.filter(v => v && v.videoId) : []
+        }));
       } catch (e) {
         return [];
       }
@@ -242,10 +252,14 @@
     function saveFolders() {
       localStorage.setItem("nobar_folders", JSON.stringify(folders));
     }
-    function extractYouTubeId(url) {
-      const match = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|shorts\/)([^#\&\?]*).*/);
-      return (match && match[2].length === 11) ? match[2] : (url.length === 11 ? url : null);
+
+    function extractYouTubeId(input) {
+      const text = String(input || "").trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(text)) return text;
+      const match = text.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|live\/|shorts\/|watch\?v=|&v=)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : null;
     }
+
     async function fetchYouTubeTitle(videoId) {
       try {
         const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
@@ -256,6 +270,7 @@
         return `Video YouTube (${videoId})`;
       }
     }
+
     function getFolderCoverId(folder) {
       if (folder.coverVideoId && folder.videos.some((v) => v.videoId === folder.coverVideoId)) return folder.coverVideoId;
       return folder.videos[0]?.videoId || "";
@@ -302,7 +317,7 @@
           </div>
           <div class="flex items-end justify-between gap-1 mt-3">
             <div class="min-w-0">
-              <p class="font-heading font-extrabold text-sm leading-tight truncate">${folder.name}</p>
+              <p class="font-heading font-extrabold text-sm leading-tight truncate">${escapeHtml(folder.name)}</p>
               <p class="text-[11px] opacity-75 mt-0.5 font-medium">${folder.videos.length} video</p>
             </div>
             <button onclick="event.stopPropagation(); deleteFolder('${folder.id}')" aria-label="Hapus folder"
@@ -378,6 +393,7 @@
           draggedRow.style.left = rect.left + "px";
           draggedRow.style.top = rect.top + "px";
           draggedRow.style.width = rect.width + "px";
+          draggedRow.style.zIndex = "60";
           draggedRow.style.pointerEvents = "none";
 
           list.insertBefore(placeholder, draggedRow.nextSibling);
@@ -412,6 +428,7 @@
             draggedRow.style.left = "";
             draggedRow.style.top = "";
             draggedRow.style.width = "";
+            draggedRow.style.zIndex = "";
             draggedRow.style.pointerEvents = "";
 
             list.insertBefore(draggedRow, placeholder);
@@ -458,7 +475,7 @@
           </button>
           <img src="https://img.youtube.com/vi/${vid.videoId}/default.jpg" alt="" class="w-14 h-10 rounded-lg object-cover shrink-0 bg-neutral-200 ${isCover ? 'ring-2 ring-pop' : ''}" />
           <div class="min-w-0 flex-1">
-            <p class="text-[11px] font-bold text-ink line-clamp-2 leading-snug">${vid.title}</p>
+            <p class="text-[11px] font-bold text-ink line-clamp-2 leading-snug">${escapeHtml(vid.title)}</p>
           </div>
           <button type="button" onclick="setFolderCover('${vid.videoId}')" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isCover ? 'bg-pop text-white' : 'bg-neutral-100 text-neutral-500'}">
             <i class="bi bi-image text-xs"></i>
@@ -475,17 +492,21 @@
     async function addVideoToFolder() {
       const input = document.getElementById("ytLinkInput");
       const btn = document.getElementById("addVideoBtn");
-      const videoId = extractYouTubeId(input.value.trim());
+      const videoId = extractYouTubeId(input.value);
       if (!videoId) return showToast("Link YouTube tidak valid.");
       const folder = folders.find((f) => f.id === activeFolderId);
       if (!folder) return;
+      if (folder.videos.some((v) => v.videoId === videoId)) return showToast("Video ini sudah ada di list.");
 
       btn.disabled = true;
       btn.textContent = "Memuat...";
       const realTitle = await fetchYouTubeTitle(videoId);
-      folder.videos.push({ title: realTitle, videoId });
-      if (!folder.coverVideoId) folder.coverVideoId = videoId;
-      saveFolders();
+      const current = folders.find((f) => f.id === activeFolderId);
+      if (current && !current.videos.some((v) => v.videoId === videoId)) {
+        current.videos.push({ title: realTitle, videoId });
+        if (!current.coverVideoId) current.coverVideoId = videoId;
+        saveFolders();
+      }
       input.value = "";
       btn.disabled = false;
       btn.innerHTML = `<i class="bi bi-plus-lg"></i><span>Tambah</span>`;
@@ -507,7 +528,6 @@
     function playCurrentFolder() {
       const folder = folders.find((f) => f.id === activeFolderId);
       if (!folder || !folder.videos.length) return showToast("Tambahkan minimal 1 video YouTube dulu.");
-      localStorage.setItem("nobar_playlist", JSON.stringify(folder.videos));
       localStorage.setItem("nobar_selected_idx", "0");
       localStorage.setItem("nobar_active_folder", folder.id);
       window.location.href = `host.html?folder=${encodeURIComponent(folder.id)}`;
