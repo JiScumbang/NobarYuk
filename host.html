@@ -875,6 +875,19 @@
       });
     })();
 
+    function haptic(pattern = 12) {
+      if ("vibrate" in navigator) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest("button, a, .di-item");
+      if (!target || target.disabled) return;
+      if (target.classList.contains("di-item")) haptic(10);
+      else if (target.matches("[onclick*='delete'], [onclick*='remove'], [onclick*='clear']")) haptic([14, 30, 14]);
+      else haptic(14);
+    }, { passive: true });
+
     regenerateCode();
     populatePlaylistSelect();
   </script>
