@@ -53,10 +53,49 @@
       height: 100vw !important;
       max-width: none !important;
       border-radius: 0 !important;
-      transform: translate(-50%, -50%) rotate(90deg);
+      transform: translate(-50%, -50%) rotate(var(--rot, 90deg));
       z-index: 90;
       background: #000;
     }
+    #player-wrapper.is-landscape iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100vh, calc(100vw * 16 / 9));
+      height: calc(max(100vh, calc(100vw * 16 / 9)) * 9 / 16);
+      transform: translate(-50%, -50%);
+      max-width: none;
+    }
+    #fs-controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    body.fs-mode #fs-controls { display: flex; }
+    body.fs-mode #emoji-popup { z-index: 110; }
+    .fs-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 20, 20, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.4s ease, transform 0.18s ease;
+    }
+    .fs-btn i { font-size: 18px; }
+    .fs-btn:active { transform: scale(0.92); }
+    .fs-btn.faded { opacity: 0.25; }
+    #fs-menu { display: none; flex-direction: column; align-items: flex-end; gap: 10px; }
+    #fs-menu.open { display: flex; }
     .di-wrap {
       position: fixed;
       left: 50%;
@@ -151,9 +190,6 @@
     <section>
       <div id="player-wrapper" class="relative w-full aspect-video bg-black rounded-[22px] overflow-hidden shadow-md">
         <div id="yt-player" class="w-full h-full"></div>
-        <button id="exit-landscape-btn" onclick="toggleLandscape()" class="hidden absolute top-4 right-4 z-[95] bg-ink/75 backdrop-blur text-white px-3.5 py-1.5 rounded-full text-xs font-bold border border-white/20 active:scale-95 transition">
-          Tutup Fullscreen
-        </button>
       </div>
     </section>
 
@@ -223,6 +259,53 @@
     </div>
   </nav>
 
+  <div id="fs-controls">
+    <button type="button" id="fs-toggle" class="fs-btn" onclick="toggleFsMenu()" aria-label="Menu">
+      <i class="bi bi-fullscreen-exit"></i>
+    </button>
+    <div id="fs-menu">
+      <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
+      <button type="button" class="fs-btn" onclick="togglePlayPause()" aria-label="Play/Pause"><i id="fs-play-icon" class="bi bi-pause-fill"></i></button>
+      <button type="button" class="fs-btn" onclick="syncToRoom(true, true)" aria-label="Sync"><i class="bi bi-arrow-repeat"></i></button>
+      <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
+      <button type="button" class="fs-btn" onclick="toggleEmojiPopup()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
+      <button type="button" class="fs-btn" onclick="fsOpenChat()" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button>
+    </div>
+  </div>
+
+  <div id="invite-modal" class="hidden fixed inset-0 z-[120] bg-black/50 flex items-center justify-center p-5" onclick="closeInvite(event)">
+    <div class="w-full max-w-[380px]" onclick="event.stopPropagation()">
+      <div class="bg-cream rounded-[24px] border border-neutral-200 shadow-2xl overflow-hidden">
+        <div class="p-5">
+          <div class="flex items-start justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ink text-white text-[10px] font-bold tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-pop"></span>LIVE SCREEN PASS
+            </span>
+            <span class="text-[10px] font-bold text-neutral-400 shrink-0">NOBARYUK • 2026</span>
+          </div>
+          <h2 class="font-heading text-xl text-ink mt-4">Undangan Nobar</h2>
+          <p id="tk-meta" class="text-xs text-neutral-500 mt-1"></p>
+        </div>
+        <div class="mx-5 border-t-2 border-dashed border-neutral-200"></div>
+        <div class="p-5 flex items-end justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Kode Tiket</div>
+            <div id="tk-code" class="font-heading text-2xl text-pop mt-1 break-all"></div>
+          </div>
+          <div id="tk-barcode" class="flex items-stretch h-10 shrink-0"></div>
+        </div>
+      </div>
+      <div class="mt-3 flex gap-2">
+        <button type="button" onclick="shareInvite()" class="flex-1 py-3 rounded-2xl bg-pop hover:bg-[#ea4c14] text-white text-sm font-bold shadow-sm active:scale-95 transition">
+          <i class="bi bi-share-fill"></i> Bagikan
+        </button>
+        <button type="button" id="copy-invite-btn" onclick="copyInvite()" class="px-5 py-3 rounded-2xl bg-white border border-neutral-200 text-ink text-sm font-bold shadow-sm active:scale-95 transition">
+          Salin
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="firebase-config.js"></script>
@@ -264,9 +347,12 @@
     let player = null;
     let isCurrentlyPlaying = false;
     let isLandscape = false;
+    let fsIdleTimer = null;
+    let rotation = 90;
+    let inviteText = '';
     let playlist = loadPlaylistFromStorage();
     let currentVideoId = playlist.length > 0 ? playlist[0].id : '';
-    const hostName = 'Host';
+    const hostName = 'Ji';
 
     if (playlist.length > 0) {
       document.getElementById('video-title').textContent = playlist[0].title;
@@ -303,6 +389,7 @@
     function updatePlayIcon(playing) {
       document.getElementById('icon-play-toggle').className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
       document.getElementById('label-play').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('fs-play-icon').className = playing ? 'bi bi-pause-fill' : 'bi bi-play-fill';
     }
 
     function togglePlayPause() {
@@ -374,11 +461,19 @@
     function toggleLandscape() {
       haptic(20);
       const wrapper = document.getElementById('player-wrapper');
-      const exitBtn = document.getElementById('exit-landscape-btn');
       isLandscape = !isLandscape;
       wrapper.classList.toggle('is-landscape', isLandscape);
-      exitBtn.classList.toggle('hidden', !isLandscape);
+      document.body.classList.toggle('fs-mode', isLandscape);
+      document.getElementById('fs-menu').classList.remove('open');
       setActiveNav(isLandscape ? 'nav-landscape' : 'nav-play');
+
+      if (isLandscape) {
+        fsTouch();
+      } else {
+        clearTimeout(fsIdleTimer);
+        document.getElementById('fs-toggle').classList.remove('faded');
+      }
+
       if (isLandscape && screen.orientation?.lock) {
         screen.orientation.lock('landscape').catch(() => {});
       } else if (!isLandscape && screen.orientation?.unlock) {
@@ -386,16 +481,106 @@
       }
     }
 
-    document.getElementById('invite-btn').addEventListener('click', () => {
+    function rotateScreen() {
+      haptic(15);
+      rotation = rotation === 90 ? -90 : 90;
+      document.getElementById('player-wrapper').style.setProperty('--rot', rotation + 'deg');
+    }
+
+    function toggleFsMenu() {
+      haptic(18);
+      document.getElementById('fs-menu').classList.toggle('open');
+      fsTouch();
+    }
+
+    function fsTouch() {
+      if (!isLandscape) return;
+      const t = document.getElementById('fs-toggle');
+      t.classList.remove('faded');
+      clearTimeout(fsIdleTimer);
+      fsIdleTimer = setTimeout(() => t.classList.add('faded'), 15000);
+    }
+
+    function fsOpenChat() {
+      toggleLandscape();
+      openChatFromNav();
+    }
+
+    document.getElementById('fs-menu').addEventListener('click', fsTouch);
+
+    document.getElementById('invite-btn').addEventListener('click', openInvite);
+
+    function getListName() {
+      try {
+        const folders = JSON.parse(localStorage.getItem('nobar_folders') || '[]');
+        const folderId = params.get('folder');
+        const f = folderId ? folders.find(x => x.id === folderId) || folders[0] : folders[0];
+        return (f && f.name) || '-';
+      } catch (_) {
+        return '-';
+      }
+    }
+
+    function buildInvite() {
+      const code = roomId;
+      const link = `${window.location.origin}${window.location.pathname.replace('host.html', 'join.html')}?room=${code}`;
+      const list = getListName();
+      const text = `Gas nobar! Masuk pakai kode tiket: ${code}\nLink: ${link}`;
+      return { code, link, list, text };
+    }
+
+    function renderBarcode(code) {
+      const el = document.getElementById('tk-barcode');
+      el.innerHTML = '';
+      for (const ch of code) {
+        const n = ch.charCodeAt(0);
+        for (let i = 0; i < 3; i++) {
+          const bar = document.createElement('span');
+          bar.style.width = (((n >> i) & 3) + 1) + 'px';
+          bar.style.background = '#141414';
+          el.appendChild(bar);
+          const gap = document.createElement('span');
+          gap.style.width = '2px';
+          el.appendChild(gap);
+        }
+      }
+    }
+
+    function openInvite() {
       haptic(20);
-      const joinUrl = `${window.location.origin}${window.location.pathname.replace('host.html', 'join.html')}?room=${roomId}`;
-      navigator.clipboard.writeText(joinUrl).then(() => {
-        const btn = document.getElementById('invite-btn');
-        const old = btn.innerHTML;
+      const inv = buildInvite();
+      inviteText = inv.text;
+      document.getElementById('tk-meta').textContent = `Host: ${hostName} • List: ${inv.list}`;
+      document.getElementById('tk-code').textContent = inv.code;
+      renderBarcode(inv.code);
+      document.getElementById('invite-modal').classList.remove('hidden');
+    }
+
+    function closeInvite(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('invite-modal').classList.add('hidden');
+    }
+
+    async function shareInvite() {
+      haptic(20);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'NobarYuk', text: inviteText });
+        } catch (_) {}
+        return;
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(inviteText)}`, '_blank');
+    }
+
+    function copyInvite() {
+      haptic(20);
+      navigator.clipboard.writeText(inviteText).then(() => {
+        const btn = document.getElementById('copy-invite-btn');
+        const old = btn.textContent;
         btn.textContent = 'Tersalin!';
-        setTimeout(() => btn.innerHTML = old, 1800);
+        setTimeout(() => btn.textContent = old, 1800);
       });
-    });
+    }
 
     function switchTab(tab) {
       haptic(15);
