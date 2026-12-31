@@ -2,12 +2,12 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NobarYuk — Nobar List</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FF5D22" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -130,12 +130,12 @@
   </style>
 </head>
 <body class="min-h-screen antialiased pb-28">
-  <main class="w-full max-w-[430px] mx-auto px-5 pt-7">
+  <main class="w-full max-w-[430px] md:max-w-[680px] mx-auto px-4 sm:px-5 pt-7 md:pt-10">
     <div>
       <h1 class="text-[clamp(2.4rem,10vw,3.1rem)] leading-[0.9] text-ink">Nobar List</h1>
       <p id="folderCount" class="text-xs font-medium text-neutral-500 mt-1.5">Nol playlist. Yuk spill tontonan kamu!</p>
     </div>
-    <section id="folderGrid" class="grid grid-cols-2 gap-x-4 gap-y-7 mt-8"></section>
+    <section id="folderGrid" class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-7 mt-8"></section>
   </main>
 
   <nav class="di-wrap" aria-label="Navigasi Utama">
@@ -164,24 +164,24 @@
     class="fixed left-1/2 -translate-x-1/2 bottom-[88px] z-[80] w-[calc(100%-32px)] max-w-[390px] px-4 py-3 rounded-2xl bg-ink text-white text-xs font-bold text-center shadow-2xl opacity-0 pointer-events-none translate-y-3 transition-all duration-200">
   </div>
 
-  <div id="createFolderModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="createFolderModal" onclick="if (event.target === this) closeCreateFolderModal()" role="dialog" aria-modal="true" aria-labelledby="createFolderTitle" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-[390px] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-heading text-ink">Bikin List Baru</h2>
-        <button onclick="closeCreateFolderModal()" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center">
+        <h2 id="createFolderTitle" class="text-lg font-heading text-ink">Bikin List Baru</h2>
+        <button type="button" onclick="closeCreateFolderModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center">
           <i class="bi bi-x-lg text-xs"></i>
         </button>
       </div>
       <input id="folderNameInput" type="text" placeholder="Contoh: Anime Weekend, Maraton Santai..."
         class="w-full px-4 py-3 text-sm bg-white border border-neutral-200 rounded-2xl focus:outline-none focus:border-pop" />
-      <button onclick="createFolder()"
+      <button type="button" onclick="createFolder()"
         class="w-full py-3.5 rounded-2xl bg-ink hover:bg-neutral-800 text-white text-sm font-bold active:scale-[0.98] transition">
         Simpan List
       </button>
     </div>
   </div>
 
-  <div id="folderDetailModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+  <div id="folderDetailModal" onclick="if (event.target === this) closeFolderDetail()" role="dialog" aria-modal="true" aria-labelledby="detailFolderTitle" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-[410px] max-h-[86vh] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
@@ -189,11 +189,11 @@
           <h2 id="detailFolderTitle" class="text-lg font-heading text-ink truncate">Folder</h2>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="playCurrentFolder()" class="px-3.5 h-9 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+          <button type="button" onclick="playCurrentFolder()" class="px-3.5 h-9 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
             <i class="bi bi-play-fill text-sm"></i>
             <span>Putar</span>
           </button>
-          <button onclick="closeFolderDetail()" class="w-9 h-9 rounded-full bg-neutral-200/80 flex items-center justify-center">
+          <button type="button" onclick="closeFolderDetail()" aria-label="Tutup" class="w-9 h-9 rounded-full bg-neutral-200/80 flex items-center justify-center">
             <i class="bi bi-x-lg text-xs"></i>
           </button>
         </div>
@@ -202,7 +202,7 @@
       <div class="flex gap-2 shrink-0">
         <input id="ytLinkInput" type="text" placeholder="Tempel link YouTube di sini..."
           class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-pop" />
-        <button id="addVideoBtn" onclick="addVideoToFolder()"
+        <button type="button" id="addVideoBtn" onclick="addVideoToFolder()"
           class="px-4 py-2.5 rounded-xl bg-ink hover:bg-neutral-800 text-white text-xs font-bold shrink-0 active:scale-95 transition flex items-center gap-1.5">
           <i class="bi bi-plus-lg"></i>
           <span>Tambah</span>
@@ -215,6 +215,46 @@
       </p>
 
       <div id="detailVideoList" class="flex-1 overflow-y-auto space-y-2 pr-0.5 pb-2"></div>
+    </div>
+  </div>
+
+  <div id="deleteConfirmModal" onclick="if (event.target === this) closeDeleteConfirm()" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-[360px] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="deleteConfirmTitle" class="text-base font-heading text-ink">Hapus list ini?</h2>
+          <p id="deleteConfirmDesc" class="text-xs text-neutral-500 mt-1">Semua video di dalam list ikut terhapus dari perangkat ini.</p>
+        </div>
+        <button type="button" onclick="closeDeleteConfirm()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center shrink-0">
+          <i class="bi bi-x-lg text-xs"></i>
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeDeleteConfirm()" class="flex-1 py-3 rounded-2xl bg-white border border-neutral-200 text-ink text-xs font-bold active:scale-[0.98] transition">Batal</button>
+        <button type="button" onclick="confirmDeleteFolder()" class="flex-1 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold active:scale-[0.98] transition">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installAppModal" onclick="if (event.target === this) closeInstallModal()" role="dialog" aria-modal="true" aria-labelledby="installAppTitle" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-[390px] bg-cream rounded-[28px] p-5 border border-neutral-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img src="icon-192.png" alt="NobarYuk" class="w-11 h-11 rounded-2xl border border-neutral-200 shadow-sm shrink-0" />
+          <div>
+            <h2 id="installAppTitle" class="text-base font-heading text-ink leading-tight">Install NobarYuk</h2>
+            <p class="text-[11px] text-neutral-500">Akses cepat seperti aplikasi, ringan &amp; layar penuh.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallModal()" aria-label="Tutup" class="w-8 h-8 rounded-full bg-neutral-200/80 flex items-center justify-center shrink-0">
+          <i class="bi bi-x-lg text-xs"></i>
+        </button>
+      </div>
+      <div id="installAppBody" class="space-y-3 text-xs text-neutral-700"></div>
+      <button type="button" id="installPromptBtn" onclick="triggerInstallPrompt()" class="hidden w-full py-3.5 rounded-2xl bg-pop hover:bg-[#ea4c14] text-white text-sm font-bold active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <i class="bi bi-cloud-arrow-down-fill"></i>
+        <span>Pasang di Perangkat</span>
+      </button>
     </div>
   </div>
 
@@ -250,7 +290,11 @@
     let activeFolderId = null;
 
     function saveFolders() {
-      localStorage.setItem("nobar_folders", JSON.stringify(folders));
+      try {
+        localStorage.setItem("nobar_folders", JSON.stringify(folders));
+      } catch (e) {
+        showToast("Penyimpanan browser penuh atau diblokir.");
+      }
     }
 
     function extractYouTubeId(input) {
@@ -285,11 +329,12 @@
 
       if (!folders.length) {
         grid.innerHTML = `
-          <button onclick="openCreateFolderModal()" class="col-span-2 py-12 rounded-[24px] border-2 border-dashed border-neutral-300 text-neutral-500 flex flex-col items-center justify-center gap-2.5 hover:border-pop hover:text-pop transition bg-white/40">
+          <button type="button" onclick="openCreateFolderModal()" class="col-span-full py-14 px-6 rounded-[24px] border-2 border-dashed border-neutral-300 text-neutral-500 flex flex-col items-center justify-center gap-2.5 hover:border-pop hover:text-pop transition bg-white/40 text-center">
             <span class="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center shadow-sm">
               <i class="bi bi-folder-plus text-xl"></i>
             </span>
-            <span class="text-xs font-bold">Gas bikin list pertama</span>
+            <span class="text-sm font-bold text-ink">Gas bikin list pertama</span>
+            <span class="text-[11px] text-neutral-500 max-w-[260px]">Simpan link YouTube lalu langsung putar bareng teman di mode Host.</span>
           </button>`;
         return;
       }
@@ -330,11 +375,16 @@
       });
     }
 
+    let pendingDeleteId = null;
+
     function openCreateFolderModal() {
       document.getElementById("createFolderModal").classList.remove("hidden");
       setTimeout(() => document.getElementById("folderNameInput").focus(), 100);
     }
-    function closeCreateFolderModal() { document.getElementById("createFolderModal").classList.add("hidden"); }
+    function closeCreateFolderModal() {
+      document.getElementById("createFolderModal").classList.add("hidden");
+      if (window.resetDockNav) window.resetDockNav();
+    }
     function createFolder() {
       const name = document.getElementById("folderNameInput").value.trim() || `List #${folders.length + 1}`;
       const newFolder = { id: "f_" + Date.now(), name, coverVideoId: "", videos: [] };
@@ -346,10 +396,24 @@
       openFolderDetail(newFolder.id);
     }
     function deleteFolder(id) {
-      if (!confirm("Hapus list ini beserta isinya?")) return;
-      folders = folders.filter((f) => f.id !== id);
+      const folder = folders.find((f) => f.id === id);
+      if (!folder) return;
+      pendingDeleteId = id;
+      document.getElementById("deleteConfirmTitle").textContent = `Hapus "${folder.name}"?`;
+      document.getElementById("deleteConfirmDesc").textContent = `${folder.videos.length} video di dalam list ini akan dihapus dari perangkat.`;
+      document.getElementById("deleteConfirmModal").classList.remove("hidden");
+    }
+    function closeDeleteConfirm() {
+      pendingDeleteId = null;
+      document.getElementById("deleteConfirmModal").classList.add("hidden");
+    }
+    function confirmDeleteFolder() {
+      if (!pendingDeleteId) return;
+      folders = folders.filter((f) => f.id !== pendingDeleteId);
       saveFolders();
+      closeDeleteConfirm();
       renderFolders();
+      showToast("List dihapus.");
     }
     function openFolderDetail(id) {
       activeFolderId = id;
@@ -358,10 +422,14 @@
       document.getElementById("detailFolderTitle").textContent = folder.name;
       document.getElementById("folderDetailModal").classList.remove("hidden");
       renderDetailVideos();
+      if (!folder.videos.length) {
+        setTimeout(() => document.getElementById("ytLinkInput").focus(), 100);
+      }
     }
     function closeFolderDetail() {
       activeFolderId = null;
       document.getElementById("folderDetailModal").classList.add("hidden");
+      if (window.resetDockNav) window.resetDockNav();
     }
     function setFolderCover(videoId) {
       const folder = folders.find((f) => f.id === activeFolderId);
@@ -477,10 +545,10 @@
           <div class="min-w-0 flex-1">
             <p class="text-[11px] font-bold text-ink line-clamp-2 leading-snug">${escapeHtml(vid.title)}</p>
           </div>
-          <button type="button" onclick="setFolderCover('${vid.videoId}')" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isCover ? 'bg-pop text-white' : 'bg-neutral-100 text-neutral-500'}">
+          <button type="button" onclick="setFolderCover('${vid.videoId}')" aria-label="Jadikan cover" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition ${isCover ? 'bg-pop text-white' : 'bg-neutral-100 text-neutral-500'}">
             <i class="bi bi-image text-xs"></i>
           </button>
-          <button type="button" onclick="removeVideoFromFolder(${vIdx})" class="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 hover:text-red-500 flex items-center justify-center shrink-0">
+          <button type="button" onclick="removeVideoFromFolder(${vIdx})" aria-label="Hapus video" class="w-8 h-8 rounded-full bg-neutral-100 text-neutral-500 hover:text-red-500 flex items-center justify-center shrink-0">
             <i class="bi bi-x-lg text-[11px]"></i>
           </button>
         `;
@@ -536,11 +604,82 @@
     function goTo(page) { window.location.href = page; }
 
     let deferredPrompt;
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-    async function installApp() {
-      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-      else showToast("Menu browser (⋮) → Tambahkan ke layar utama");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      closeInstallModal();
+      showToast("NobarYuk berhasil dipasang!");
+    });
+
+    function isStandaloneMode() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
+
+    function openInstallModal() {
+      const body = document.getElementById("installAppBody");
+      const btn = document.getElementById("installPromptBtn");
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+      if (isStandaloneMode()) {
+        btn.classList.add("hidden");
+        body.innerHTML = `<div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2.5 font-medium"><i class="bi bi-check-circle-fill text-emerald-600 text-base"></i><span>NobarYuk sudah terpasang di perangkat ini.</span></div>`;
+      } else if (deferredPrompt) {
+        btn.classList.remove("hidden");
+        body.innerHTML = `<p class="text-neutral-600 leading-relaxed">Browser ini mendukung pemasangan langsung. Klik tombol di bawah untuk menambah NobarYuk ke layar utama.</p>`;
+      } else if (isIOS) {
+        btn.classList.add("hidden");
+        body.innerHTML = `
+          <ol class="space-y-2 list-decimal list-inside bg-white border border-neutral-200 rounded-2xl p-3.5 leading-relaxed">
+            <li>Ketuk ikon <strong>Bagikan</strong> <i class="bi bi-box-arrow-up"></i> di Safari.</li>
+            <li>Pilih <strong>Tambah ke Layar Utama</strong>.</li>
+            <li>Ketuk <strong>Tambah</strong> di pojok kanan atas.</li>
+          </ol>`;
+      } else {
+        btn.classList.add("hidden");
+        body.innerHTML = `
+          <ol class="space-y-2 list-decimal list-inside bg-white border border-neutral-200 rounded-2xl p-3.5 leading-relaxed">
+            <li>Buka menu browser (<strong>⋮</strong> atau <strong>⋯</strong>).</li>
+            <li>Pilih <strong>Install app</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
+            <li>Konfirmasi pemasangan — selesai.</li>
+          </ol>`;
+      }
+      document.getElementById("installAppModal").classList.remove("hidden");
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installAppModal").classList.add("hidden");
+      if (window.resetDockNav) window.resetDockNav();
+    }
+
+    async function triggerInstallPrompt() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (choice && choice.outcome === "accepted") closeInstallModal();
+      else openInstallModal();
+    }
+
+    function installApp() {
+      openInstallModal();
+    }
+
+    document.getElementById("folderNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); createFolder(); }
+    });
+    document.getElementById("ytLinkInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addVideoToFolder(); }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("deleteConfirmModal").classList.contains("hidden")) closeDeleteConfirm();
+      else if (!document.getElementById("createFolderModal").classList.contains("hidden")) closeCreateFolderModal();
+      else if (!document.getElementById("folderDetailModal").classList.contains("hidden")) closeFolderDetail();
+      else if (!document.getElementById("installAppModal").classList.contains("hidden")) closeInstallModal();
+    });
 
     let toastTimer;
     function showToast(message) {
@@ -563,6 +702,7 @@
         items.forEach((el, i) => el.classList.toggle("is-selected", i === idx));
         slider.style.transform = `translateX(${idx * 100}%)`;
       }
+      window.resetDockNav = () => setSelected(0);
       setSelected(0);
 
       function runAction(action) {

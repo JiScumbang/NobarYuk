@@ -4,7 +4,7 @@
   "description": "Nonton bareng YouTube makin seru tanpa ribet.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#141414",
+  "background_color": "#FAF6F0",
   "theme_color": "#FF5D22",
   "orientation": "portrait-primary",
   "icons": [
@@ -12,13 +12,25 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

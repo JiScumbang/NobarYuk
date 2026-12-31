@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FF5D22" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -302,18 +303,18 @@
   </style>
 </head>
 <body class="min-h-screen antialiased pb-28">
-  <main class="w-full max-w-[430px] mx-auto px-5 pt-5">
-    <header class="flex items-center justify-between gap-3 mb-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" onclick="haptic(15)" aria-label="Kembali" class="w-11 h-11 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
+  <main class="w-full max-w-[430px] md:max-w-[680px] mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5">
+    <header class="flex items-center justify-between gap-2 sm:gap-3 mb-4">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="index.html" onclick="haptic(15)" aria-label="Kembali" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
           <i class="bi bi-chevron-left text-ink"></i>
         </a>
         <div class="min-w-0">
-          <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase">NOBAR-XXXX</div>
-          <h1 id="video-title" class="text-sm font-heading text-ink truncate">Belum ada video diputar</h1>
+          <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase truncate">NOBAR-XXXX</div>
+          <h1 id="video-title" class="text-xs sm:text-sm font-heading text-ink truncate">Belum ada video</h1>
         </div>
       </div>
-      <button id="invite-btn" class="px-4 h-11 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 active:scale-95 transition">
+      <button id="invite-btn" class="px-3 sm:px-4 h-10 sm:h-11 rounded-full bg-pop hover:bg-[#ea4c14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 active:scale-95 transition">
         <i class="bi bi-send-fill text-[11px]"></i>
         <span>Undang</span>
       </button>
@@ -333,7 +334,7 @@
             </button>
             <div id="fs-menu">
               <button type="button" class="fs-btn" onclick="toggleLandscape()" aria-label="Keluar Fullscreen"><i class="bi bi-x-lg"></i></button>
-              <button type="button" class="fs-btn" onclick="togglePlayPause()" aria-label="Play/Pause"><i id="fs-play-icon" class="bi bi-pause-fill"></i></button>
+              <button type="button" class="fs-btn" onclick="togglePlayPause()" aria-label="Play/Pause"><i id="fs-play-icon" class="bi bi-play-fill"></i></button>
               <button type="button" class="fs-btn" onclick="syncToRoom(true, true)" aria-label="Sync"><i class="bi bi-arrow-repeat"></i></button>
               <button type="button" class="fs-btn" onclick="rotateScreen()" aria-label="Putar Layar"><i class="bi bi-phone-landscape"></i></button>
               <button type="button" class="fs-btn" onclick="toggleFsEmoji()" aria-label="Emoji"><i class="bi bi-emoji-smile-fill"></i></button>
@@ -411,8 +412,8 @@
     <div class="di-bar">
       <span class="di-slider" aria-hidden="true"></span>
       <button type="button" id="nav-play" class="di-item is-selected" onclick="togglePlayPause()" aria-label="Play/Pause">
-        <i id="icon-play-toggle" class="bi bi-pause-fill"></i>
-        <span id="label-play" class="di-label">Pause</span>
+        <i id="icon-play-toggle" class="bi bi-play-fill"></i>
+        <span id="label-play" class="di-label">Play</span>
       </button>
       <button type="button" id="nav-sync" class="di-item" onclick="syncToRoom(true, true)" aria-label="Sync">
         <i id="icon-sync" class="bi bi-arrow-repeat"></i>
@@ -441,7 +442,12 @@
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ink text-white text-[10px] font-bold tracking-wider">
               <span class="w-2 h-2 rounded-full bg-pop"></span>LIVE SCREEN PASS
             </span>
-            <span class="text-[10px] font-bold text-neutral-400 shrink-0">NOBARYUK • 2026</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="tk-year" class="text-[10px] font-bold text-neutral-400">NOBARYUK</span>
+              <button type="button" onclick="hideModal('invite-modal')" aria-label="Tutup" class="w-7 h-7 rounded-full bg-neutral-200/80 flex items-center justify-center">
+                <i class="bi bi-x-lg text-[10px]"></i>
+              </button>
+            </div>
           </div>
           <h2 id="invite-title" class="font-heading text-xl text-ink mt-4">Undangan Nobar</h2>
           <p id="tk-meta" class="text-xs text-neutral-500 mt-1"></p>
@@ -867,6 +873,8 @@
       inviteText = inv.text;
       document.getElementById('tk-meta').textContent = `Host: ${hostName} • List: ${inv.list}`;
       document.getElementById('tk-code').textContent = inv.code;
+      const tkYear = document.getElementById('tk-year');
+      if (tkYear) tkYear.textContent = `NOBARYUK • ${new Date().getFullYear()}`;
       renderBarcode(inv.code);
       showModal('invite-modal', '#share-invite-btn');
     }
@@ -996,6 +1004,7 @@
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
 </body>
 </html>

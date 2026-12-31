@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FF5D22" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23141414'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23FF5D22'/%3E%3Cpath d='M41 33l26 17-26 17V33z' fill='%23FAF6F0'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -367,19 +368,22 @@
         <button type="submit" class="w-full h-12 rounded-2xl bg-pop hover:bg-[#ea4c14] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
           Masuk &amp; Mulai Nonton
         </button>
+        <a href="index.html" class="block text-center text-xs font-bold text-neutral-500 hover:text-ink pt-1 transition">
+          <i class="bi bi-arrow-left mr-1"></i>Kembali ke Nobar List
+        </a>
       </form>
     </div>
   </div>
 
-  <main class="w-full max-w-[430px] mx-auto px-5 pt-5">
-    <header class="flex items-center justify-between gap-3 mb-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" onclick="haptic(15)" aria-label="Kembali" class="w-11 h-11 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
+  <main class="w-full max-w-[430px] md:max-w-[680px] mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5">
+    <header class="flex items-center justify-between gap-2 sm:gap-3 mb-4">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="index.html" onclick="haptic(15)" aria-label="Kembali" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-neutral-200 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
           <i class="bi bi-chevron-left text-ink"></i>
         </a>
         <div class="min-w-0">
-          <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase">NOBAR-XXXX</div>
-          <h1 id="video-title" class="text-sm font-heading text-ink truncate">Menunggu host memutar video...</h1>
+          <div id="room-code-label" class="text-[10px] font-bold tracking-widest text-pop uppercase truncate">NOBAR-XXXX</div>
+          <h1 id="video-title" class="text-xs sm:text-sm font-heading text-ink truncate">Menunggu host...</h1>
         </div>
       </div>
       <span class="px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-neutral-600 text-[11px] font-bold shadow-sm shrink-0">
@@ -798,6 +802,7 @@
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   </script>
 </body>
 </html>
